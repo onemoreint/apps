@@ -86,6 +86,9 @@ label.f{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
 .copy{padding:6px 10px;border-radius:9px;background:rgba(205,210,216,.12);color:var(--gold);font-size:12px;font-weight:700;margin-left:6px}
 .qr{display:block;width:100%;max-width:230px;margin:4px auto 8px;border-radius:14px}
 .err{margin-top:12px;padding:12px;border-radius:12px;background:rgba(226,112,111,.12);border:1px solid rgba(226,112,111,.35);color:#ffc4c3;font-size:14px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold-l);outline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.step,.done{animation:none}#toast{transition:none}}
 footer{text-align:center;color:var(--muted2);font-size:11.5px;margin-top:34px}
 #toast{position:fixed;left:50%;bottom:calc(100px + var(--sb));transform:translate(-50%,20px);background:#2b2f37;border:1px solid var(--line2);padding:11px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:.25s;z-index:20;pointer-events:none}
 #toast.show{opacity:1;transform:translate(-50%,0)}
@@ -109,18 +112,19 @@ footer{text-align:center;color:var(--muted2);font-size:11.5px;margin-top:34px}
   <main id="app">
     <section class="step"><h2><i>1</i>Elige tu servicio</h2><div id="services"><div class="empty">Cargando servicios…</div></div>
       <p class="note" id="nightNote"></p></section>
-    <section class="step" id="stepDay" hidden><h2><i>2</i>Elige el día</h2><div class="days" id="days"></div></section>
-    <section class="step" id="stepTime" hidden><h2><i>3</i>Elige la hora</h2><div id="slots"></div></section>
-    <section class="step" id="stepData" hidden><h2><i>4</i>Tus datos</h2>
+    <section class="step" id="stepDay" hidden><h2 tabindex="-1"><i>2</i>Elige el día</h2><div class="days" id="days"></div></section>
+    <section class="step" id="stepTime" hidden><h2 tabindex="-1"><i>3</i>Elige la hora</h2><p id="slotNotice" class="note" hidden></p><div id="slots" aria-busy="false"></div></section>
+    <section class="step" id="stepData" hidden><h2 tabindex="-1"><i>4</i>Tus datos</h2>
       <form id="form" autocomplete="on">
         <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label>No llenar<input id="website" name="website" tabindex="-1" autocomplete="off"></label></div>
         <label class="f" for="name">Nombre</label><input id="name" name="name" autocomplete="name" maxlength="60" placeholder="Nombre y apellido" required>
         <label class="f" for="phone">WhatsApp</label><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="300 123 4567" required>
-        <label class="check"><input type="checkbox" id="accept" required><span>Autorizo el tratamiento de mis datos personales para gestionar mi cita (Ley 1581 de 2012). <button type="button" class="link" id="togglePolicy">Leer más</button></span></label>
+        <label class="check"><input type="checkbox" id="accept" required><span>Autorizo el tratamiento de mis datos personales para gestionar mi cita (Ley 1581 de 2012).</span></label>
+        <button type="button" class="link" id="togglePolicy" aria-expanded="false" aria-controls="policy">Leer más</button>
         <div class="policy" id="policy" hidden>SH Barber Studio, como responsable, usará tu nombre y número de WhatsApp únicamente para agendar, confirmar, recordar o reprogramar tus citas. No compartimos tus datos con terceros. Puedes conocer, actualizar, rectificar o pedir que eliminemos tus datos escribiéndonos por WhatsApp. <a class="link" href="privacidad.html" target="_blank" rel="noopener">Política de tratamiento de datos</a></div>
         <div class="dep-box" id="depBox" hidden></div>
         <label class="check"><input type="checkbox" id="marketing"><span>Quiero recibir promociones e invitaciones por WhatsApp (opcional).</span></label>
-        <div class="err" id="err" hidden></div>
+        <div class="err" id="err" role="alert" hidden></div>
       </form>
     </section>
   </main>
@@ -130,6 +134,7 @@ footer{text-align:center;color:var(--muted2);font-size:11.5px;margin-top:34px}
 </div>
 
 <div class="bar" id="bar" hidden><div class="bar-in"><div id="summary"></div><button class="btn btn-gold" id="send" form="form" type="submit" disabled>Solicitar cita</button></div></div>
+<div id="slotStatus" class="sr-only" role="status"></div>
 <div id="toast" role="status" aria-live="polite"></div>
 
 <script>
@@ -161,6 +166,9 @@ async function api(path, body) {
 }
 
 const st = { services: [], info: null, svc: null, date: null, slot: null };
+let slotRequest = 0;
+let sending = false;
+const focusStep = id => $(id + ' h2').focus();
 const OPENED = Date.now();
 const NAME_RE = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ][A-Za-zÁÉÍÓÚÜÑáéíóúüñ .'-]{1,59}$/;
 let toastT;
@@ -170,7 +178,7 @@ function renderServices() {
   const ORDER = ['corte', 'bases', 'cejas', 'barba', 'corte + barba'];
   const rank = s => { const i = ORDER.indexOf(String(s.name).trim().toLowerCase()); return i < 0 ? 99 : i; };
   const list = st.services.slice().sort((a, b) => rank(a) - rank(b) || a.price - b.price);
-  $('#services').innerHTML = list.length ? '<div class="price-title"><span>Lista de precios</span></div>' + list.map(s => `<button type="button" class="svc ${st.svc && st.svc.id === s.id ? 'on' : ''}" data-svc="${esc(s.id)}" aria-label="${esc(s.name)}, ${money(s.price)}">
+  $('#services').innerHTML = list.length ? '<div class="price-title"><span>Lista de precios</span></div>' + list.map(s => `<button type="button" class="svc ${st.svc && st.svc.id === s.id ? 'on' : ''}" data-svc="${esc(s.id)}" aria-pressed="${st.svc?.id === s.id}">
     <span class="svc-line"><span class="svc-name">${esc(s.name)}</span><span class="svc-dots"></span><span class="svc-price">$${Math.round(s.price).toLocaleString('es-CO')}</span></span>
     <span class="svc-meta">${esc(s.description || '')}${s.description ? ' · ' : ''}${s.duration} min</span></button>`).join('')
     : '<div class="empty">Por ahora no hay servicios disponibles.</div>';
@@ -184,21 +192,37 @@ const seasonOf = d => seasons().find(x => x.from <= d && d <= x.to) || null;
 const shortD = d => parseD(d).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }).replace('.', '');
 function renderDays() {
   const T = today();
-  $('#days').innerHTML = Array.from({ length: 14 }, (_, i) => addDays(T, i)).map(d => `<button type="button" class="day ${st.date === d ? 'on' : ''}" data-day="${d}" ${seasonOf(d) ? `title="${esc(seasonOf(d).name)}"` : ''}>${i0(d, T)}<b>${parseD(d).getDate()}</b>${parseD(d).toLocaleDateString('es-CO', { month: 'short' }).replace('.', '')}${seasonOf(d) ? '<i class="se-dot">🎄</i>' : ''}</button>`).join('');
+  $('#days').innerHTML = Array.from({ length: 14 }, (_, i) => addDays(T, i)).map(d => `<button type="button" class="day ${st.date === d ? 'on' : ''}" data-day="${d}" aria-pressed="${st.date === d}" ${seasonOf(d) ? `title="${esc(seasonOf(d).name)}"` : ''}>${i0(d, T)}<b>${parseD(d).getDate()}</b>${parseD(d).toLocaleDateString('es-CO', { month: 'short' }).replace('.', '')}${seasonOf(d) ? '<i class="se-dot">🎄</i>' : ''}</button>`).join('');
 }
 const i0 = (d, T) => d === T ? 'Hoy' : d === addDays(T, 1) ? 'Mañana' : DAYS_S[parseD(d).getDay()];
 
-async function loadSlots() {
+async function loadSlots(notice = '') {
+  const request = ++slotRequest;
+  const date = st.date;
+  const service = st.svc.id;
+  const status = $('#slotStatus');
+  $('#slotNotice').hidden = !notice;
+  $('#slotNotice').textContent = notice;
+  status.textContent = [notice, 'Buscando horas libres…'].filter(Boolean).join(' ');
   const box = $('#slots');
+  box.setAttribute('aria-busy', 'true');
   box.innerHTML = '<div class="empty">Buscando horas libres…</div>';
   st.slot = null; updateBar();
   try {
-    const list = await api('/rest/v1/rpc/public_slots', { p_date: st.date, p_service: st.svc.id });
+    const list = await api('/rest/v1/rpc/public_slots', { p_date: date, p_service: service });
+    if (request !== slotRequest) return;
     const norm = list.filter(s => !s.special), night = list.filter(s => s.special);
-    const chip = s => `<button type="button" class="slot ${s.special ? 'night' : ''}" data-slot="${s.slot}" data-price="${s.price}">${t12(s.slot)}<small>${money(s.price)}</small></button>`;
+    const chip = s => `<button type="button" class="slot ${s.special ? 'night' : ''}" aria-pressed="false" data-slot="${s.slot}" data-price="${s.price}">${t12(s.slot)}<small>${money(s.price)}</small></button>`;
     box.innerHTML = list.length ? `${norm.length ? `<div class="slots">${norm.map(chip).join('')}</div>` : ''}${night.length ? `<p class="sub">${seasonOf(st.date) ? '🎄 ' + esc(seasonOf(st.date).name) + ' · horario especial' : '🌙 Horario especial'}</p><div class="slots">${night.map(chip).join('')}</div>` : ''}`
-      : '<div class="empty">No quedan horas libres este día. Prueba otro día.</div>';
-  } catch (e) { box.innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+      : `<div class="empty">No quedan horas libres este día. Prueba otro día.${date < addDays(today(), 13) ? '<button type="button" class="btn btn-dark" id="nextDay">Ver día siguiente</button>' : ''}</div>`;
+    status.textContent = list.length ? 'Horarios disponibles: ' + list.length + '.' : 'No quedan horas libres este día.';
+  } catch (e) {
+    if (request !== slotRequest) return;
+    box.innerHTML = `<div class="err">${esc(e.message)}</div>`;
+    status.textContent = e.message;
+  } finally {
+    if (request === slotRequest) box.setAttribute('aria-busy', 'false');
+  }
 }
 const depCfg = () => st.info && st.info.deposit;
 const depAmt = () => { const d = depCfg(); return d ? Math.min(d.amount, st.slot ? st.slot.price : d.amount) : 0; };
@@ -208,37 +232,55 @@ function renderDep() {
   const total = st.slot ? st.slot.price : 0, a = depAmt();
   box.hidden = false;
   box.innerHTML = `<b>💵 Anticipo para asegurar tu hora: <b class="amt">${money(a)}</b></b>
-    <p class="note" style="margin:6px 0 0">Se descuenta del valor total${total ? `: pagas ${money(a)} ahora y ${money(total - a)} en la barbería` : ''}.</p>
+    <p class="note" style="margin:6px 0 0">Total: <b>${money(total)}</b> · Anticipo: <b>${money(a)}</b> · Saldo en la barbería: <b>${money(total - a)}</b>.</p>
     <ol class="dep-steps"><li>Solicita la cita: tu hora queda apartada${d.holdMin ? ` por ${d.holdMin >= 60 && d.holdMin % 60 === 0 ? (d.holdMin / 60) + (d.holdMin === 60 ? ' hora' : ' horas') : d.holdMin + ' minutos'}` : ''}.</li><li>Paga el anticipo por Bre-B o transferencia.</li><li>Envía el comprobante: el barbero confirma tu cita.</li></ol>
     ${d.holdMin ? '<p class="note" style="margin:6px 0 0">Si no se paga a tiempo, la hora se libera para otro cliente.</p>' : ''}
-    <label class="check"><input type="checkbox" id="depAccept" required><span>Entiendo que mi cita se confirma al pagar el anticipo de ${money(a)}.</span></label>`;
+    <label class="check"><input type="checkbox" id="depAccept" required><span>Entiendo que debo pagar ${money(a)} y que el barbero confirmará la cita después de verificar el pago.</span></label>`;
 }
 function updateBar() {
   const ready = st.svc && st.date && st.slot;
   $('#bar').hidden = !st.svc;
   $('#summary').innerHTML = st.svc ? `<b>${esc(st.svc.name)}</b>${st.date ? longDate(st.date) : 'Elige el día'}${st.slot ? ' · ' + t12(st.slot.time) + ' · ' + money(st.slot.price) : ''}` : '';
-  $('#send').disabled = !ready;
+  $('#send').disabled = !ready || sending;
   $('#stepData').hidden = !ready;
   $('#send').textContent = depCfg() ? 'Apartar mi hora' : 'Solicitar cita';
-  if (ready) { const k = $('#depAccept') && $('#depAccept').checked; renderDep(); if (k && $('#depAccept')) $('#depAccept').checked = true; }
+  if (ready) renderDep();
 }
 
 document.addEventListener('click', e => {
   const s = e.target.closest('[data-svc]'), d = e.target.closest('[data-day]'), t = e.target.closest('[data-slot]'), c = e.target.closest('[data-copy]');
+  const nextDay = e.target.closest('#nextDay');
+  if (sending && (s || d || t || nextDay)) return;
   if (s) {
     st.svc = st.services.find(x => x.id === s.dataset.svc); renderServices();
     $('#stepDay').hidden = false; if (!st.date) st.date = today(); renderDays();
     $('#stepTime').hidden = false; loadSlots(); updateBar();
-    $('#stepDay').scrollIntoView({ behavior: 'smooth', block: 'start' });
+    focusStep('#stepDay');
   }
-  if (d) { st.date = d.dataset.day; renderDays(); loadSlots(); }
+  if (d || nextDay) {
+    st.date = d ? d.dataset.day : addDays(st.date, 1);
+    renderDays();
+    loadSlots();
+    const selected = $('#days [aria-pressed="true"]');
+    if (nextDay) focusStep('#stepTime');
+    else selected.focus();
+    selected.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
   if (t) {
+    $('#err').hidden = true;
     st.slot = { time: t.dataset.slot, price: Number(t.dataset.price) };
-    document.querySelectorAll('.slot').forEach(b => b.classList.toggle('on', b === t)); updateBar();
-    setTimeout(() => $('#stepData').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+    document.querySelectorAll('.slot').forEach(b => {
+      b.classList.toggle('on', b === t);
+      b.setAttribute('aria-pressed', String(b === t));
+    });
+    updateBar();
+    focusStep('#stepData');
   }
   if (c) copy(c.dataset.copy, c.dataset.label);
-  if (e.target.id === 'togglePolicy') $('#policy').hidden = !$('#policy').hidden;
+  if (e.target.id === 'togglePolicy') {
+    $('#policy').hidden = !$('#policy').hidden;
+    e.target.setAttribute('aria-expanded', String(!$('#policy').hidden));
+  }
   if (e.target.id === 'again') location.reload();
 });
 
@@ -250,6 +292,7 @@ function copy(v, label) {
 
 $('#form').addEventListener('submit', async e => {
   e.preventDefault();
+  if (sending || !st.slot) return;
   const err = $('#err'); err.hidden = true;
   const name = $('#name').value.trim(), phone = $('#phone').value;
   const digits = phone.replace(/\D/g, '').replace(/^57(?=\d{10}$)/, '');
@@ -258,14 +301,21 @@ $('#form').addEventListener('submit', async e => {
   if (!/^3\d{9}$/.test(digits)) { err.textContent = 'Escribe tu celular de 10 dígitos (ej. 300 123 4567).'; err.hidden = false; return; }
   if (!$('#accept').checked) { err.textContent = 'Debes autorizar el tratamiento de datos para reservar.'; err.hidden = false; return; }
   if (depCfg() && !($('#depAccept') && $('#depAccept').checked)) { err.textContent = 'Marca la casilla del anticipo para continuar.'; err.hidden = false; return; }
+  sending = true;
   const btn = $('#send'); btn.disabled = true; btn.textContent = 'Enviando…';
   try {
     const r = await api('/rest/v1/rpc/request_booking', { p_name: name, p_phone: digits, p_service: st.svc.id, p_date: st.date, p_time: st.slot.time, p_accept_data: true, p_marketing: $('#marketing').checked });
     showDone(r, name);
   } catch (ex) {
     err.textContent = ex.message; err.hidden = false;
-    btn.disabled = false; btn.textContent = depCfg() ? 'Apartar mi hora' : 'Solicitar cita';
-    if (/disponible/i.test(ex.message)) loadSlots();
+    sending = false;
+    if (/disponible/i.test(ex.message)) {
+      loadSlots('La disponibilidad cambió. Elige otra hora. Conservamos tus datos.');
+      focusStep('#stepTime');
+    } else {
+      btn.disabled = false;
+      btn.textContent = depCfg() ? 'Apartar mi hora' : 'Solicitar cita';
+    }
   }
 });
 
@@ -289,20 +339,38 @@ function showDone(r, name) {
   const okIcon = `<div class="ok"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>`;
   if (D) {
     done.innerHTML = `<div class="done">${okIcon}
-    <h2 class="script" style="font-size:40px;line-height:1.1">¡Hora apartada!</h2>
-    <p class="note" style="margin-top:6px">Para <b>confirmar</b> tu cita paga el anticipo de <b style="color:var(--gold-l)">${money(D.amount)}</b>. Se descuenta del total.</p>
+    <h2 class="script" style="font-size:40px;line-height:1.1">Hora apartada · pendiente de anticipo</h2>
+    <p class="note" style="margin-top:6px">Paga el anticipo de <b style="color:var(--gold-l)">${money(D.amount)}</b>. El barbero te confirmará la cita por WhatsApp después de verificar el pago.</p>
     ${D.dueAt ? `<p class="note" id="depTimer" style="margin-top:6px">⏳ Tienes <b class="timer" id="depLeft">—</b> para pagar (hasta las ${new Date(D.dueAt).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Bogota' })}).</p>` : ''}
     ${payCard}
     <div id="paidBox">${phone ? `<a class="btn btn-wa" style="margin-top:14px" id="paidBtn" target="_blank" rel="noopener" href="${wa(msgPaid)}">Ya pagué: enviar comprobante por WhatsApp</a>` : `<button class="btn btn-gold" style="margin-top:14px" id="paidBtn">Ya pagué el anticipo</button>`}
-    <p class="note" style="margin-top:6px">Al tocarlo le avisamos al barbero; en el chat adjunta la foto del comprobante.</p></div>
+    <p class="note" style="margin-top:6px">${phone ? 'Adjunta y envía el comprobante en el chat.' : 'Usa el botón para informar que ya pagaste.'}</p></div>
     ${resume}
     <button class="btn btn-dark" style="margin-top:10px" id="again">Pedir otra cita</button></div>`;
-    $('#paidBtn').addEventListener('click', () => {
-      fetch(SB_URL + '/rest/v1/rpc/report_deposit', { method: 'POST', keepalive: true, headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_id: r.id, p_token: D.token }) }).catch(() => {});
-      setTimeout(() => {
-        clearInterval(timerT); const t = $('#depTimer'); if (t) t.innerHTML = '✅ Avisamos al barbero. Tu hora queda reservada mientras él verifica el pago.';
-        $('#paidBox').insertAdjacentHTML('beforeend', '<p class="note" style="margin-top:6px;color:var(--gold-l)">Listo. Recibirás la confirmación por WhatsApp.</p>');
-      }, 300);
+    const paidBtn = $('#paidBtn');
+    paidBtn.insertAdjacentHTML('afterend', '<p class="note" role="status" id="paidStatus"></p>');
+    let reporting = false;
+    let reported = false;
+    paidBtn.addEventListener('click', async () => {
+      if (reporting || reported) return;
+      reporting = true;
+      if (!phone) paidBtn.disabled = true;
+      const status = $('#paidStatus');
+      status.textContent = 'Registrando el aviso de pago…';
+      try {
+        const response = await fetch(SB_URL + '/rest/v1/rpc/report_deposit', { method: 'POST', keepalive: true, headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_id: r.id, p_token: D.token }) });
+        if (!response.ok || (await response.text()).trim() === 'false') throw new Error();
+        reported = true;
+        clearInterval(timerT);
+        const timer = $('#depTimer');
+        if (timer) timer.hidden = true;
+        status.textContent = 'Aviso de pago registrado. La cita está pendiente de confirmación del barbero.';
+      } catch {
+        status.textContent = phone ? 'No se pudo registrar el aviso en el portal. Envía el comprobante en el chat de WhatsApp.' : 'No se pudo registrar el aviso de pago. Intenta de nuevo.';
+        if (!phone) paidBtn.disabled = false;
+      } finally {
+        reporting = false;
+      }
     });
     if (D.dueAt) {
       const tick = () => {
@@ -321,7 +389,10 @@ function showDone(r, name) {
     ${resume}${payCard}
     <button class="btn btn-dark" style="margin-top:10px" id="again">Pedir otra cita</button></div>`;
   }
-  window.scrollTo({ top: 0, behavior: 'smooth' });
+  const heading = done.querySelector('h2');
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
+  window.scrollTo({ top: 0 });
 }
 
 (async () => {

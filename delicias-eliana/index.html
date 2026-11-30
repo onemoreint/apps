@@ -760,7 +760,7 @@ footer .wrap{align-items:center;text-align:center}
     <div class="total"><span>Total</span><span id="cartTotal"></span></div>
     <p class="fine" id="domNote">El valor del domicilio no está incluido. Te lo confirmamos por WhatsApp.</p>
     <a class="primary wa" id="send" href="https://wa.me/573002699192" target="_blank" rel="noopener"><span>Enviar pedido por WhatsApp</span></a>
-    <p class="sent" id="sent" role="status" hidden>Abrimos WhatsApp con tu pedido. Toca enviar allá para confirmarlo.</p>
+    <p class="sent" id="sent" role="status" hidden>Estamos registrando tu pedido. Si se abrió WhatsApp, puedes enviar el mensaje preparado.</p>
   </div>
 </dialog>
 
@@ -1601,13 +1601,8 @@ $('#send').addEventListener('click',function(e){
   refreshSend();
   last=cart.map(function(l){return Object.assign({},l)});
   save();
-  T.place(orderId(),cart,total());
   $('#sent').hidden=false;
-  W.sent();
-  celebrate();
-  carry();
-  ding(2);
-  haptic([20,50,30]);
+  T.place(orderId(),cart,total());
 });
 
 /* Don Beto, el mesero */
@@ -1824,7 +1819,7 @@ var W=(function(){
     ask:function(t){mini('wmAsk',t)},
     track:function(t){mini('wmTrack',t)},
     tell:function(t,acts){return say(t,{mood:'tada',acts:acts})},
-    sent:function(){mini('wmCart','¡Gracias! Toca enviar en WhatsApp para que la cocina lo reciba.')}
+    sent:function(){mini('wmCart','Tu pedido quedó registrado. La cocina aún debe confirmarlo.')}
   };
 })();
 
@@ -1933,10 +1928,10 @@ $('#lbAdd').addEventListener('click',function(){
 var T=(function(){
   var API='https://irgsmytwebqdzmcqixln.supabase.co/rest/v1/rpc/', PUB='sb_publishable_0R8dMKSlQjKJ2WObcWOZ5A_qFHbljpn', AK='de-activo';
   var DOM=['nuevo','recibido','preparando','salio','en_camino','entregado'], REC=['nuevo','recibido','preparando','listo','entregado'];
-  var L={nuevo:'Pedido enviado',recibido:'Pedido recibido',preparando:'Preparando tu pedido',salio:'Salió de cocina',en_camino:'Va en camino',listo:'Listo para recoger',entregado:'Entregado',cancelado:'Pedido cancelado'};
+  var L={nuevo:'Pedido registrado',recibido:'Pedido recibido',preparando:'Preparando tu pedido',salio:'Salió de cocina',en_camino:'Va en camino',listo:'Listo para recoger',entregado:'Entregado',cancelado:'Pedido cancelado'};
   var D={nuevo:'Esperando que la cocina lo confirme.',recibido:'La cocina ya tiene tu pedido.',preparando:'Tus platos se están cocinando.',salio:'Empacado y listo para salir.',en_camino:'El domiciliario va hacia tu dirección.',listo:'Pasa por él cuando quieras.',entregado:'¡Buen provecho!',cancelado:'Escríbenos por WhatsApp si tienes dudas.'};
   var SAY={recibido:'¡Buenas noticias! La cocina recibió tu pedido.',preparando:'Tu pedido ya está en el fogón.',salio:'¡Tu pedido salió de cocina!',en_camino:'Tu pedido va en camino. ¡Prepárate!',listo:'Tu pedido está listo para recoger.',entregado:'¡Pedido entregado! Gracias por preferirnos.',cancelado:'Tu pedido fue cancelado. Escríbenos por WhatsApp para ayudarte.'};
-  var act=null, timer=null, busy=false, fails=0;
+  var act=null, timer=null, busy=false, fails=0, uploading=null;
   try{act=JSON.parse(localStorage.getItem(AK)||'null')}catch(e){}
   if(act&&(Date.now()-act.at>12*3600e3))act=null;
   function store(){try{if(act)localStorage.setItem(AK,JSON.stringify(act));else localStorage.removeItem(AK)}catch(e){}}
@@ -1955,9 +1950,33 @@ var T=(function(){
   }
   function upload(){
     if(!act||act.synced||!act.payload)return Promise.resolve();
-    return rpc('de_create_order',act.payload).then(function(){act.synced=true;delete act.payload;store();fails=0;paint()}).catch(function(){fails++;paint()});
+    if(uploading&&uploading.order===act)return uploading.promise;
+    var order=act;
+    var promise=rpc('de_create_order',order.payload).then(function(){
+      if(act!==order)return;
+      order.synced=true;
+      delete order.payload;
+      store();
+      fails=0;
+      paint();
+      if($('#cartSheet').open&&!$('#sent').hidden){
+        W.sent();
+        celebrate();
+        carry();
+        ding(2);
+        haptic([20,50,30]);
+      }
+    },function(){
+      if(act!==order)return;
+      fails++;
+      paint();
+    }).finally(function(){if(uploading&&uploading.order===order)uploading=null});
+    uploading={order:order,promise:promise};
+    return promise;
   }
   function place(id,lines,tot){
+    if(act&&act.token===id.token){paint();upload();return}
+    fails=0;
     act={code:id.code,token:id.token,at:Date.now(),status:'nuevo',history:{nuevo:new Date().toISOString()},entrega:form.entrega,synced:false,
       payload:{p_code:id.code,p_token:id.token,p_name:form.name.trim().slice(0,60),p_phone:phoneNorm(),p_entrega:form.entrega,
         p_address:form.entrega==='Domicilio'?form.addr.trim().slice(0,200):'',p_note:$('#cNote').value.trim().slice(0,300),p_items:items(lines),p_total:tot,p_pago:payDb()}};
@@ -1991,17 +2010,21 @@ var T=(function(){
     var b=$('#trackBtn');
     b.hidden=!live();
     if(!act)return;
-    $('#trackBtnT').textContent='Tu pedido #'+act.code+' · '+L[act.status];
+    var registration=act.synced?'Pedido registrado. La cocina aún debe confirmarlo.':fails?'No pudimos registrar el pedido en el portal.':'Estamos registrando tu pedido.';
+    var whatsapp=' Si se abrió WhatsApp, puedes enviar el mensaje preparado.';
+    var sent=$('#sent');
+    if(!sent.hidden)sent.textContent=registration+whatsapp;
+    $('#trackBtnT').textContent='Tu pedido #'+act.code+' · '+(act.synced?L[act.status]:fails?'Registro pendiente':'Registrando…');
     b.classList.toggle('done',fin(act.status));
     if(!$('#trackSheet').open)return;
     $('#trackCode').textContent='#'+act.code;
     $('#trackSub').textContent=act.entrega==='Domicilio'?'A domicilio':'Para recoger';
     var flow=act.status==='cancelado'?['nuevo','cancelado']:(act.entrega==='Domicilio'?DOM:REC), cur=flow.indexOf(act.status), hist=act.history||{};
-    $('#steps').innerHTML=flow.map(function(s,i){
+    $('#steps').innerHTML=act.synced?flow.map(function(s,i){
       var st=i<cur?'ok':i===cur?'now':'todo';
       return '<li class="'+st+(s==='cancelado'?' bad':'')+'"><i aria-hidden="true">'+(i<cur||(i===cur&&fin(s))?(s==='cancelado'?'✕':'✓'):'')+'</i><div><b>'+L[s]+'</b><small>'+(i<=cur?(hhmm(hist[s])||'')+(i===cur?' · '+D[s]:''):'')+'</small></div></li>';
-    }).join('');
-    var info=!act.synced?(fails?'No pudimos conectar el seguimiento. Tu pedido igual llega por WhatsApp.':'Conectando el seguimiento…'):fails>2?'Sin conexión por ahora. Lo intentamos de nuevo solos.':fin(act.status)?'':'Se actualiza solo. Puedes cerrar y volver cuando quieras.';
+    }).join(''):'';
+    var info=!act.synced?registration+whatsapp:fails>2?'Sin conexión por ahora. Lo intentamos de nuevo solos.':fin(act.status)?'':act.status==='nuevo'?registration+whatsapp:'Se actualiza solo. Puedes cerrar y volver cuando quieras.';
     $('#trackInfo').textContent=info;
     $('#trackRetry').hidden=!(fails&&!act.synced);
   }
@@ -2014,7 +2037,7 @@ var T=(function(){
   function open(){
     if(!act)return;
     openSheet($('#trackSheet'));paint();
-    W.track(act.status==='nuevo'?'Ya le pasé tu pedido a la cocina. Te aviso aquí cada paso.':(SAY[act.status]||L[act.status]));
+    if(act.synced)W.track(act.status==='nuevo'?'Tu pedido quedó registrado. Te aviso cuando la cocina lo confirme.':(SAY[act.status]||L[act.status]));
     tick();
   }
   $('#trackBtn').addEventListener('click',open);

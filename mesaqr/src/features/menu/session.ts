@@ -35,6 +35,7 @@ export interface SentOrder {
   totalUsd: number;
   totalBs: number | null;
   priceChanged: boolean;
+  table?: string;
   at: number;
 }
 const SENT_KEY = 'mesaqr-sent';

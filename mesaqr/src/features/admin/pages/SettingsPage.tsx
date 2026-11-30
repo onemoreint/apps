@@ -1,3 +1,4 @@
+import { TableQrCard } from './TableQrCard';
 import { useState, type FormEvent } from 'react';
 import { db } from '@/shared/lib/supabase';
 import { adminMessage } from '@/shared/lib/errors';
@@ -220,6 +221,7 @@ export default function SettingsPage() {
           Guardar configuración
         </Button>
       </div>
+      {business.dine_in_enabled && <TableQrCard />}
       <PasswordCard />
     </form>
   );

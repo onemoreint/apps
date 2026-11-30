@@ -19,7 +19,7 @@ export function SentView({ order, onContinue }: Props) {
       <div className="mx-auto flex min-h-full max-w-md flex-col px-6 pt-16 pb-8">
         <CheckCircle2 size={56} className="rise text-send" aria-hidden />
         <h1 id="sent-title" className="rise mt-4 font-display text-3xl leading-tight font-extrabold">
-          🎉 ¡Tu pedido está listo!
+          {DEMO_MODE ? 'Mensaje preparado para WhatsApp' : 'Pedido registrado. Envíalo por WhatsApp'}
         </h1>
         <p className="mt-3 text-lg text-ink-2">
           Pedido <strong className="font-display text-ink">#{order.code}</strong> por{' '}
@@ -32,7 +32,7 @@ export function SentView({ order, onContinue }: Props) {
           </p>
         )}
         <p className="mt-6 rounded-2xl bg-shelf px-4 py-3">
-          {DEMO_MODE ? 'Se abrió WhatsApp con tu pedido escrito. ' : 'Ya quedó registrado. '}
+          {order.table && <strong className="block">Mesa {order.table}</strong>}
           Pulsa <strong>Enviar</strong> en WhatsApp para que el restaurante lo reciba y te confirme.
         </p>
 
@@ -41,7 +41,7 @@ export function SentView({ order, onContinue }: Props) {
             href={order.link}
             className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-send font-display text-lg font-bold text-white"
           >
-            <WhatsAppGlyph /> {order.priceChanged ? 'Abrir WhatsApp' : 'Abrir WhatsApp otra vez'}
+            <WhatsAppGlyph /> Abrir WhatsApp
           </a>
           <button type="button" onClick={onContinue} className="h-12 w-full rounded-full bg-shelf font-display font-bold">
             Agregar otro pedido

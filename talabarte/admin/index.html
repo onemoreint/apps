@@ -97,9 +97,13 @@ async function api(path,method="GET",body){
     },body:body===undefined?undefined:JSON.stringify(body)
   });
   if(!response.ok){
-    if(response.status===401||response.status===403)throw new Error("GitHub rechazó el acceso. Revisa el token y sus permisos en onemoreint/apps.");
-    if(response.status===409||response.status===422)throw new Error("La publicación no pudo completarse. Reconecta para cargar el catálogo más reciente antes de volver a intentar.");
-    throw new Error("GitHub devolvió un error ("+response.status+"). Puedes volver a intentar.");
+    const payload=await response.json().catch(()=>null);
+    const detail=typeof payload?.message==="string"?" GitHub: "+payload.message:"";
+    const step=method==="GET"?"leer el catálogo":"guardar el cambio";
+    if(response.status===401)throw new Error("Token inválido, vencido o revocado (401). Conecta con un token vigente."+detail);
+    if(response.status===403||response.status===404)throw new Error("No se pudo "+step+" ("+response.status+"). Verifica que el token tenga acceso a onemoreint/apps y Contents: Read and write."+detail);
+    if(response.status===409||response.status===422)throw new Error("GitHub no pudo guardar ("+response.status+"). Si el catálogo cambió, vuelve a conectarte."+detail);
+    throw new Error("Error al intentar "+step+" ("+response.status+")."+detail);
   }
   return response.json();
 }

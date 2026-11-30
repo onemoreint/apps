@@ -25,7 +25,7 @@ import { UpsellSheet } from './UpsellSheet';
 import { ComboSheet } from './ComboSheet';
 import { CravingSheet } from './CravingSheet';
 import { HomeView } from './HomeView';
-import { BcvRate } from './BcvRate';
+import { BcvRate, useBcvRate } from './BcvRate';
 import { OffersView } from './OffersView';
 import { BottomNav, type View } from './BottomNav';
 import { MenuSkeleton } from './MenuSkeleton';
@@ -82,6 +82,7 @@ export default function MenuPage() {
   const comboOffered = useRef(new Set<string>());
 
   const cart = useCart();
+  const bcvRate = useBcvRate();
   const table = readTable(window.location.href);
   const totals = cartTotals(cart.lines);
 
@@ -251,6 +252,7 @@ export default function MenuPage() {
         expectedTotalCents: cartTotals(lines).totalCents,
         whatsapp: idx.menu.business.whatsapp,
         table,
+        bcvRate: bcvRate ?? null,
       });
       saveCustomer(customer);
       saveSent(result);
@@ -321,7 +323,7 @@ export default function MenuPage() {
   return (
     <>
       <div className="mx-auto max-w-3xl pb-28">
-        <BcvRate menuRate={business.show_bs ? business.exchange_rate : null} />
+        <BcvRate rate={bcvRate} menuRate={business.show_bs ? business.exchange_rate : null} />
         {current === 'inicio' && (
           <HomeView
             idx={idx}

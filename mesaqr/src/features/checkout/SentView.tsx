@@ -1,4 +1,5 @@
 import { CheckCircle2 } from 'lucide-react';
+import { formatExchangeRate, formatRateDate } from '@/shared/lib/exchangeRate';
 import { formatBs, formatUsd } from '@/shared/lib/money';
 import type { SentOrder } from '@/features/menu/session';
 import { DEMO_MODE } from '@/shared/lib/env';
@@ -26,6 +27,14 @@ export function SentView({ order, onContinue }: Props) {
           <strong className="font-display text-ink">{formatUsd(order.totalUsd)}</strong>
           {order.totalBs !== null && <span className="text-ink-3"> (≈ {formatBs(order.totalBs)})</span>}.
         </p>
+        {order.totalBs !== null && order.exchangeRate != null && (
+          <p className="mt-2 text-sm text-ink-2">Tasa aplicada al pedido: Bs. {formatExchangeRate(order.exchangeRate)} por USD.</p>
+        )}
+        {order.bcvRate && (
+          <p className="mt-1 text-sm text-ink-2">
+            Dólar BCV: Bs. {formatExchangeRate(order.bcvRate.usd)} por USD · Fecha valor {formatRateDate(order.bcvRate.effectiveDate)}.
+          </p>
+        )}
         {order.priceChanged && (
           <p role="alert" className="mt-4 rounded-2xl bg-mustard/40 px-4 py-3 text-sm font-medium">
             Algunos precios cambiaron mientras elegías. El total de arriba es el actualizado.

@@ -1,3 +1,4 @@
+import type { BcvQuote } from '@/shared/lib/exchangeRate';
 import type { CustomerInfo, OrderType } from '@/shared/types/menu';
 
 /**
@@ -36,6 +37,8 @@ export interface SentOrder {
   totalBs: number | null;
   priceChanged: boolean;
   table?: string;
+  exchangeRate?: number;
+  bcvRate?: BcvQuote | null;
   at: number;
 }
 const SENT_KEY = 'mesaqr-sent';

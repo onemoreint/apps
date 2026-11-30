@@ -1,13 +1,11 @@
 import { useEffect, useState } from 'react';
 
+import { formatExchangeRate, formatRateDate, type BcvQuote } from '@/shared/lib/exchangeRate';
+
 const endpoint = 'https://bcv.today/api/v1/rate.json';
-const rateFormat = new Intl.NumberFormat('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 4 });
-const dateFormat = new Intl.DateTimeFormat('es-VE', { day: 'numeric', month: 'short', year: 'numeric', timeZone: 'UTC' });
 
-type Rate = { usd: number; date: Date };
-
-export function BcvRate({ menuRate }: { menuRate: number | null }) {
-  const [rate, setRate] = useState<Rate | null>();
+export function useBcvRate() {
+  const [rate, setRate] = useState<BcvQuote | null>();
   useEffect(() => {
     const controller = new AbortController();
     const timeout = window.setTimeout(() => controller.abort(), 5000);
@@ -24,7 +22,7 @@ export function BcvRate({ menuRate }: { menuRate: number | null }) {
             !Number.isFinite(date.getTime()) || date.toISOString().slice(0, 10) !== effective_date) {
           throw new Error('Respuesta inválida');
         }
-        if (mounted) setRate({ usd: USD, date });
+        if (mounted) setRate({ usd: USD, effectiveDate: effective_date });
       } catch {
         if (mounted) setRate(null);
       } finally {
@@ -40,6 +38,10 @@ export function BcvRate({ menuRate }: { menuRate: number | null }) {
     };
   }, []);
 
+  return rate;
+}
+
+export function BcvRate({ rate, menuRate }: { rate: BcvQuote | null | undefined; menuRate: number | null }) {
   return (
     <aside aria-label="Tipo de cambio del dólar" className="mx-4 mt-3 rounded-xl bg-shelf px-3 py-2 text-sm">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
@@ -48,12 +50,12 @@ export function BcvRate({ menuRate }: { menuRate: number | null }) {
         </a>
         <span role="status" className="tabular-nums">
           {rate ? (
-            <>1 USD = <strong>Bs. {rateFormat.format(rate.usd)}</strong> <span className="text-ink-2">· Fecha valor {dateFormat.format(rate.date)}</span></>
+            <>1 USD = <strong>Bs. {formatExchangeRate(rate.usd)}</strong> <span className="text-ink-2">· Fecha valor {formatRateDate(rate.effectiveDate)}</span></>
           ) : rate === null ? 'Tasa no disponible' : 'Consultando tasa…'}
         </span>
       </div>
       {rate && menuRate !== null && Math.abs(menuRate - rate.usd) >= 0.00005 && (
-        <p className="mt-1 text-xs text-ink-2">Tasa aplicada por el menú: Bs. {rateFormat.format(menuRate)} por USD.</p>
+        <p className="mt-1 text-xs text-ink-2">Tasa aplicada por el menú: Bs. {formatExchangeRate(menuRate)} por USD.</p>
       )}
     </aside>
   );

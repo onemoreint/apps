@@ -1,3 +1,4 @@
+import type { BcvQuote } from '@/shared/lib/exchangeRate';
 import { createOrder, type OrderLineInput } from '@/shared/lib/rpc';
 import { buildOrderMessage, waLink } from '@/shared/lib/whatsapp';
 import { toCents } from '@/shared/lib/money';
@@ -28,6 +29,7 @@ export async function sendOrder(params: {
   expectedTotalCents: number;
   whatsapp: string;
   table?: string;
+  bcvRate?: BcvQuote | null;
 }): Promise<SentOrder> {
   const table = params.customer.type === 'dine_in' ? params.table : undefined;
   const tableNote = table ? `Mesa ${table}` : '';
@@ -38,7 +40,9 @@ export async function sendOrder(params: {
   return {
     code: order.code,
     ...(table ? { table } : {}),
-    link: waLink(params.whatsapp, buildOrderMessage(order)),
+    link: waLink(params.whatsapp, buildOrderMessage(order, params.bcvRate)),
+    exchangeRate: Number(order.exchange_rate),
+    bcvRate: params.bcvRate ?? null,
     totalUsd: Number(order.total_usd),
     totalBs: order.show_bs ? Number(order.total_bs) : null,
     priceChanged: toCents(order.total_usd) !== params.expectedTotalCents,

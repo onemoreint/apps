@@ -1,4 +1,5 @@
 import { ORDER_TYPE_EMOJI, ORDER_TYPE_LABEL, type CreatedOrder } from '@/shared/types/menu';
+import { formatExchangeRate, formatRateDate, type BcvQuote } from './exchangeRate';
 import { formatBs, formatUsd } from './money';
 import { waDigits } from './phone';
 
@@ -18,7 +19,7 @@ export function formatTime(date: Date): string {
  * Mensaje del pedido, construido SOLO con los datos que devolvió el servidor
  * (precios recalculados allí). Formato pensado para leerse rápido en la cocina.
  */
-export function buildOrderMessage(order: CreatedOrder): string {
+export function buildOrderMessage(order: CreatedOrder, bcvRate?: BcvQuote | null): string {
   const c = order.customer;
   const lines: string[] = ['Hola 👋', 'Quiero realizar este pedido:', '', `🧾 Pedido #${order.code}`, `👤 ${c.name}`];
   if (c.phone) lines.push(`📞 ${c.phone}`);
@@ -38,6 +39,9 @@ export function buildOrderMessage(order: CreatedOrder): string {
   lines.push('');
   const total = `💰 Total: ${formatUsd(Number(order.total_usd))}`;
   lines.push(order.show_bs ? `${total} (≈ ${formatBs(Number(order.total_bs))})` : total);
+
+  if (order.show_bs) lines.push(`Tasa aplicada: Bs. ${formatExchangeRate(Number(order.exchange_rate))} por USD`);
+  if (bcvRate) lines.push(`Dólar BCV: Bs. ${formatExchangeRate(bcvRate.usd)} por USD · Fecha valor ${formatRateDate(bcvRate.effectiveDate)}`);
 
   if (order.notes) lines.push('', '📝 Observaciones:', order.notes);
 

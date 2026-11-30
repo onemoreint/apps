@@ -1199,12 +1199,13 @@ const U = id => `https://images.unsplash.com/photo-${id}?w=800&q=80`;
 
 /* ====== CATÁLOGO ====== */
 const COLORS = {gris:"#77777b",naranja:"#d66324",plateado:"#BFC3C8",cognac:"#9A4E26",miel:"#C68A3E",chocolate:"#4A2C1E",negro:"#1C1A19",vino:"#6B1F2A",arena:"#CDB38E",oliva:"#5E6440"};
-const P = JSON.parse(document.getElementById("productCatalog").textContent);
+const P = JSON.parse(document.getElementById("productCatalog").textContent).filter(p=>!p.archived);
 const ICONS = {Bolsos:"👜",Billeteras:"👛",Morrales:"🎒",Cinturones:"🪢"};
 
 /* ====== ESTADO ====== */
 const store={get(k,d){try{return JSON.parse(localStorage.getItem("tlb_"+k))??d}catch{return d}},set(k,v){try{localStorage.setItem("tlb_"+k,JSON.stringify(v))}catch{}}};
-let cart=store.get("cart",[]), favs=store.get("favs",[]);
+const activeIds=new Set(P.map(p=>p.id));
+let cart=store.get("cart",[]).filter(item=>activeIds.has(item.id)), favs=store.get("favs",[]).filter(id=>activeIds.has(id));
 const PRICE_MAX=Math.ceil(Math.max(400000,...P.map(p=>p.price))/10000)*10000;
 const F={cat:"Todo",q:"",colors:[],max:PRICE_MAX,sale:false,eng:false,fav:false,sort:"pop"};
 
@@ -1511,7 +1512,9 @@ function quizPick(){
   if(need==="dinero")c=who==="dama"?[byId(6),byId(5)]:[byId(4),byId(5)];
   if(need==="outfit")c=who==="dama"?[byId(12),byId(10)]:[byId(10),byId(11)];
   const colorBy={clasico:"chocolate",moderno:"negro",natural:"miel",color:"vino"}[style];
-  const p=c.find(x=>x.colors.includes(colorBy))||c[0];
+  c=c.filter(Boolean);
+  const p=c.find(x=>x.colors.includes(colorBy))||c[0]||P.find(x=>x.line===lineBy);
+  if(!p)return null;
   return {p,color:p.colors.includes(colorBy)?colorBy:p.colors[0]};
 }
 function renderQuiz(){
@@ -1522,6 +1525,7 @@ function renderQuiz(){
     return;
   }
   const r=quizPick();
+  if(!r&&qa[0]!=="empresa"){box.innerHTML=`<p>No hay productos disponibles para esta búsqueda.</p><button type="button" data-qreset>Volver a empezar</button>`;return;}
   if(!r){box.innerHTML=`<div class="qstep">Tu recomendación</div><h3>Regalos corporativos a tu medida</h3><p style="color:var(--muted);line-height:1.6">Tenemos precios mayoristas desde 6 unidades y grabamos el logo de tu empresa.</p><div class="qres"><div></div></div><div style="display:flex;gap:8px;margin-top:16px;flex-wrap:wrap"><a class="btn btn-wa" href="${wholeLink}" target="_blank" rel="noopener">Pedir catálogo mayorista</a><button class="btn btn-ghost" data-qreset>Repetir</button></div>`;return}
   const {p,color}=r;
   box.innerHTML=`<div class="qstep">Tu pieza ideal ✨</div>
@@ -1533,10 +1537,22 @@ function renderQuiz(){
 
 /* ====== COMBO ====== */
 const SLOTS=[["1 · Bolso o morral",["Bolsos","Morrales"]],["2 · Billetera",["Billeteras"]],["3 · Cinturón",["Cinturones"]]];
-let combo=[1,4,10];
+let combo=SLOTS.map(([,lines],i)=>{
+  const options=P.filter(p=>!p.consult&&lines.includes(p.line));
+  return (options.find(p=>p.id===[1,4,10][i])||options[0])?.id;
+});
 function renderCombo(){
   $("#slots").innerHTML=SLOTS.map(([t,lines],si)=>`<div class="slot"><h4>${t}</h4><div class="slot-opts">${P.filter(p=>!p.consult&&lines.includes(p.line)).map(p=>`<button class="${combo[si]===p.id?"on":""}" data-slot="${si}" data-pid="${p.id}"><img src="${p.img[0]}" alt="${esc(p.name)}" data-kind="${p.line}" loading="lazy"><small>${esc(p.name.split(" ").slice(0,2).join(" "))}<br><b>${money(p.price)}</b></small></button>`).join("")}</div></div>`).join("");
-  const items=combo.map(byId),sum=items.reduce((s,p)=>s+p.price,0),final=sum*(1-COMBO_PCT/100);
+  const items=combo.map(byId);
+  const complete=items.every(Boolean);
+  $("#comboAdd").disabled=!complete;
+  $("#comboWa").hidden=!complete;
+  if(!complete){
+    $("#comboPrice").textContent="Combo no disponible por el momento";
+    $("#comboWa").removeAttribute("href");
+    return;
+  }
+  const sum=items.reduce((s,p)=>s+p.price,0),final=sum*(1-COMBO_PCT/100);
   $("#comboPrice").innerHTML=`<s>${money(sum)}</s><b>${money(final)}</b><span class="save">Ahorras ${money(sum-final)} + grabado gratis</span>`;
   $("#comboWa").href=waLink(`Hola, vengo de tu página web y me gustó este combo (15% de descuento):\n\n${items.map(p=>`• *${p.name}* — ${money(p.price)}\n  ${productUrl(p)}`).join("\n")}\n\nTotal combo: *${money(final)}* (antes ${money(sum)})\n¿Me lo pueden grabar con mis iniciales?`);
 }

@@ -29,7 +29,7 @@ export const ORDER_TYPE_EMOJI: Record<OrderType, string> = {
   dine_in: '🍽️',
 };
 
-/** Datos que el cliente indica al confirmar (no hay mesas: un solo enlace). */
+/** Datos que el cliente indica al confirmar. */
 export interface CustomerInfo {
   name: string;
   phone: string;
@@ -71,6 +71,7 @@ export interface MenuProduct {
   description: string | null;
   image_url: string | null;
   price_usd: number;
+  model_url?: string | null;
   available: boolean;
   featured: boolean;
   upsell: boolean;

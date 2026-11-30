@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { AtSign, MapPin, MessageCircle } from 'lucide-react';
+import { readTable } from '@/shared/lib/table';
 import { waLink } from '@/shared/lib/whatsapp';
 import { displayPhone } from '@/shared/lib/phone';
 import type { CustomerInfo, MenuProduct } from '@/shared/types/menu';
@@ -24,6 +25,7 @@ import { UpsellSheet } from './UpsellSheet';
 import { ComboSheet } from './ComboSheet';
 import { CravingSheet } from './CravingSheet';
 import { HomeView } from './HomeView';
+import { BcvRate, useBcvRate } from './BcvRate';
 import { OffersView } from './OffersView';
 import { BottomNav, type View } from './BottomNav';
 import { MenuSkeleton } from './MenuSkeleton';
@@ -80,6 +82,8 @@ export default function MenuPage() {
   const comboOffered = useRef(new Set<string>());
 
   const cart = useCart();
+  const bcvRate = useBcvRate();
+  const table = readTable(window.location.href);
   const totals = cartTotals(cart.lines);
 
   // ---------- Carga del menú ----------
@@ -247,6 +251,8 @@ export default function MenuPage() {
         notes: useCart.getState().notes,
         expectedTotalCents: cartTotals(lines).totalCents,
         whatsapp: idx.menu.business.whatsapp,
+        table,
+        bcvRate: bcvRate ?? null,
       });
       saveCustomer(customer);
       saveSent(result);
@@ -317,6 +323,7 @@ export default function MenuPage() {
   return (
     <>
       <div className="mx-auto max-w-3xl pb-28">
+        <BcvRate rate={bcvRate} menuRate={business.show_bs ? business.exchange_rate : null} />
         {current === 'inicio' && (
           <HomeView
             idx={idx}
@@ -416,6 +423,7 @@ export default function MenuPage() {
           product={sheet.product}
           editing={sheet.editing}
           initialNote={sheet.note}
+          onCombo={sheet.editing ? undefined : (combo) => open(combo)}
           onClose={() => setSheet(sheet.editing ? { kind: 'cart' } : null)}
           onConfirm={(choice) => {
             if (sheet.editing) {
@@ -466,7 +474,7 @@ export default function MenuPage() {
         />
       )}
       {sheet?.kind === 'checkout' && (
-        <CheckoutSheet business={business} sending={sending} error={sendError} onSend={send} onBack={() => setSheet({ kind: 'cart' })} />
+        <CheckoutSheet table={table} business={business} sending={sending} error={sendError} onSend={send} onBack={() => setSheet({ kind: 'cart' })} />
       )}
       {sent && (
         <SentView

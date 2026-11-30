@@ -3,20 +3,21 @@ import { Loader2 } from 'lucide-react';
 import { ORDER_TYPE_EMOJI, ORDER_TYPE_LABEL, type CustomerInfo, type OrderType, type PublicBusiness } from '@/shared/types/menu';
 import { Sheet } from '@/shared/ui/Sheet';
 import { useCart } from '@/features/cart/cartStore';
-import { cartTotals, lineTotalCents } from '@/features/cart/cartMath';
+import { cartTotals, lineTotalCents, MAX_NOTES } from '@/features/cart/cartMath';
 import { formatUsd, fromCents } from '@/shared/lib/money';
 import { CartSummary } from '@/features/cart/CartSummary';
 import { loadCustomer } from '@/features/menu/session';
 
 interface Props {
   business: PublicBusiness;
+  table: string | undefined;
   sending: boolean;
   error: string | null;
   onSend: (customer: CustomerInfo) => void;
   onBack: () => void;
 }
 
-type Errors = Partial<Record<'name' | 'phone' | 'address' | 'payment', string>>;
+type Errors = Partial<Record<'name' | 'phone' | 'address' | 'payment' | 'notes', string>>;
 
 function validate(c: CustomerInfo, b: PublicBusiness): Errors {
   const e: Errors = {};
@@ -30,7 +31,7 @@ function validate(c: CustomerInfo, b: PublicBusiness): Errors {
 const chip = (on: boolean) =>
   `min-h-11 rounded-full border-2 px-4 font-semibold transition-colors ${on ? 'border-ink bg-ink text-white' : 'border-line bg-paper text-ink'}`;
 
-export function CheckoutSheet({ business, sending, error, onSend, onBack }: Props) {
+export function CheckoutSheet({ table, business, sending, error, onSend, onBack }: Props) {
   const { lines, notes } = useCart();
   const totals = cartTotals(lines);
   const types = business.order_types;
@@ -40,7 +41,7 @@ export function CheckoutSheet({ business, sending, error, onSend, onBack }: Prop
       name: saved.name ?? '',
       phone: saved.phone ?? '',
       address: saved.address ?? '',
-      type: saved.type && types.includes(saved.type) ? saved.type : (types[0] ?? 'pickup'),
+      type: table && types.includes('dine_in') ? 'dine_in' : saved.type && types.includes(saved.type) ? saved.type : (types[0] ?? 'pickup'),
       payment: saved.payment && business.payment_methods.includes(saved.payment) ? saved.payment : '',
     };
   });
@@ -52,6 +53,9 @@ export function CheckoutSheet({ business, sending, error, onSend, onBack }: Prop
 
   const submit = () => {
     const e = validate(c, business);
+    if (table && c.type === 'dine_in' && notes.trim() && `Mesa ${table}\n${notes.trim()}`.length > MAX_NOTES) {
+      e.notes = 'Vuelve al carrito y acorta las observaciones para incluir la mesa.';
+    }
     setErrors(e);
     if (Object.keys(e).length === 0) onSend(c);
   };
@@ -94,6 +98,8 @@ export function CheckoutSheet({ business, sending, error, onSend, onBack }: Prop
         }}
         className="space-y-5 pb-2"
       >
+        {table && c.type === 'dine_in' && <p className="rounded-xl bg-shelf px-4 py-3 font-bold">Mesa {table}</p>}
+        {errors.notes && <p role="alert" className="text-danger">{errors.notes}</p>}
         {types.length > 1 && (
           <fieldset>
             <legend className="mb-2 font-display font-bold">¿Cómo lo quieres?</legend>

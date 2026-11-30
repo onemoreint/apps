@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { lazy, Suspense, useMemo, useState } from 'react';
 import { Check } from 'lucide-react';
 import type { MenuOptionGroup, MenuProduct } from '@/shared/types/menu';
 import { formatDelta, formatUsd, toCents, fromCents } from '@/shared/lib/money';
@@ -9,8 +9,11 @@ import { Price } from '@/shared/ui/Price';
 import type { CartLine, CartOption } from '@/features/cart/cartMath';
 import { EXPERIENCE } from '@/shared/config/experience';
 import { BadgeChip } from './BadgeChip';
-import { savingsCents } from './catalog';
+import { comboFor, savingsCents } from './catalog';
 import { groupRule, groupsFor, type MenuIndex } from './menuIndex';
+
+const ProductModel = lazy(() => import('./ProductModel'));
+const CLASSIC_BURGER = '674e0d00-41a0-41d5-8868-21868595d6f7';
 
 export interface ProductChoice {
   productId: string;
@@ -28,6 +31,7 @@ interface Props {
   editing?: CartLine;
   /** Observación inicial (por ejemplo, la del producto que se convirtió en combo). */
   initialNote?: string;
+  onCombo?: ((combo: MenuProduct) => void) | undefined;
   onClose: () => void;
   onConfirm: (choice: ProductChoice) => void;
 }
@@ -46,13 +50,17 @@ function initialSelection(groups: MenuOptionGroup[], editing?: CartLine): Record
   return sel;
 }
 
-export function ProductSheet({ idx, product, editing, initialNote, onClose, onConfirm }: Props) {
+export function ProductSheet({ idx, product, editing, initialNote, onCombo, onClose, onConfirm }: Props) {
   const { business } = idx.menu;
   const groups = useMemo(() => groupsFor(idx, product), [idx, product]);
   const [sel, setSel] = useState(() => initialSelection(groups, editing));
   const [qty, setQty] = useState(editing?.quantity ?? 1);
   const [note, setNote] = useState(editing?.note ?? initialNote ?? '');
   const saving = savingsCents(product);
+  const combo = onCombo && comboFor(idx, product);
+  const comboDifference = combo ? toCents(combo.price_usd) - toCents(product.price_usd) : 0;
+  const [showModel, setShowModel] = useState(false);
+  const modelUrl = product.model_url || (product.id === CLASSIC_BURGER ? `${import.meta.env.BASE_URL}models/hamburguesa-clasica.glb` : null);
 
   const toggle = (g: MenuOptionGroup, optionId: string) => {
     setSel((prev) => {
@@ -105,6 +113,18 @@ export function ProductSheet({ idx, product, editing, initialNote, onClose, onCo
       }
     >
       <ProductImage src={product.image_url} alt={product.name} eager className="-mx-5 mb-4 aspect-[16/10] w-[calc(100%+2.5rem)] max-w-none" />
+      {modelUrl && (
+        <div className="mb-4">
+          <button type="button" className="min-h-11 rounded-full border border-line px-4 font-bold" aria-expanded={showModel} onClick={() => setShowModel(!showModel)}>
+            {showModel ? 'Cerrar vista 3D' : 'Ver en 3D'}
+          </button>
+          {showModel && (
+            <Suspense fallback={<p role="status">Cargando vista 3D…</p>}>
+              <ProductModel src={modelUrl} name={product.name} />
+            </Suspense>
+          )}
+        </div>
+      )}
       {product.badges.length > 0 && (
         <div className="mb-2 flex flex-wrap gap-1.5">
           {product.badges.map((b) => (
@@ -125,6 +145,19 @@ export function ProductSheet({ idx, product, editing, initialNote, onClose, onCo
         </p>
       )}
       {product.description && <p className="mt-2 text-ink-2">{product.description}</p>}
+
+      {combo && (
+        <div className="mt-4 rounded-2xl bg-shelf p-4">
+          <h3 className="font-display font-bold">{combo.name}</h3>
+          <p className="mt-1 text-sm text-ink-2">
+            {combo.combo_items.length ? combo.combo_items.map((item) => `${item.quantity > 1 ? item.quantity + ' × ' : ''}${item.label}`).join(' · ') : combo.description}
+          </p>
+          <p className="mt-2 text-sm">Precio base del plato {formatUsd(product.price_usd)} · Precio base del combo {formatUsd(combo.price_usd)}.
+            {comboDifference > 0 && <strong className="block">Agrega el combo por {formatDelta(fromCents(comboDifference))} sobre el precio base.</strong>}
+          </p>
+          <button type="button" className="mt-2 min-h-11 rounded-full border border-line px-4 font-bold" onClick={() => onCombo?.(combo)}>Elegir combo</button>
+        </div>
+      )}
 
       {product.type === 'combo' && product.combo_items.length > 0 && (
         <div className="mt-4 rounded-2xl bg-shelf p-4">

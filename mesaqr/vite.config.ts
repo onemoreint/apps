@@ -42,7 +42,7 @@ export default defineConfig({
       workbox: {
         navigateFallback: `${base}index.html`,
         // El chunk del panel admin no se precachea: el cliente nunca lo descarga.
-        globIgnores: ['**/admin*.js', '**/AdminApp*.js', '**/demo/**'],
+        globIgnores: ['**/admin*.js', '**/AdminApp*.js', '**/ProductModel*.js', '**/models/**', '**/demo/**'],
         runtimeCaching: [
           {
             // Fotos del menú (Storage de Supabase e imágenes demo locales)

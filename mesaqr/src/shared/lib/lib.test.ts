@@ -85,7 +85,7 @@ describe('WhatsApp', () => {
   });
 
   it('mensaje del pedido legible, con datos de entrega y pago', () => {
-    expect(buildOrderMessage(order)).toBe(
+    expect(buildOrderMessage(order, { usd: 926.3592, effectiveDate: '2026-11-27' })).toBe(
       [
         'Hola 👋',
         'Quiero realizar este pedido:',
@@ -104,6 +104,8 @@ describe('WhatsApp', () => {
         '1x Pepito Mixto — $8.00',
         '',
         '💰 Total: $25.00 (≈ Bs. 9.125,00)',
+        'Tasa aplicada: Bs. 365,00 por USD',
+        'Dólar BCV: Bs. 926,3592 por USD · Fecha valor 27 nov. 2026',
         '',
         '📝 Observaciones:',
         'Una hamburguesa sin cebolla & bebida sin hielo #2',

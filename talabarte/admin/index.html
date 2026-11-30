@@ -27,6 +27,7 @@ label{display:grid;gap:5px;margin:12px 0;font-weight:650}input,textarea,select,b
 .product-list button{width:100%;text-align:left;background:#fffdf9;color:#633718;border-color:#e0cbb8}
 .product-list button[aria-pressed=true]{background:#633718;color:#fff;border-color:#633718}
 .product-list small{display:block;font-weight:500}
+#deleteProduct{background:#932820;border-color:#932820;color:#fff}
 </style>
 </head>
 <body><main>
@@ -63,7 +64,7 @@ label{display:grid;gap:5px;margin:12px 0;font-weight:650}input,textarea,select,b
       <label>Subir fotos del producto<input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
       <p class="hint" id="photoHint">Elige una o dos fotos en JPG, PNG o WebP. Las nuevas reemplazan las anteriores.</p>
       <div class="photos" id="preview"></div>
-      <div class="row"><button id="publish">Publicar producto</button><button id="closeProduct" type="button" class="secondary">Volver al catálogo</button></div>
+      <div class="row"><button id="publish">Publicar producto</button><button id="deleteProduct" type="button" hidden>Eliminar</button><button id="closeProduct" type="button" class="secondary">Volver al catálogo</button></div>
       <p id="saveStatus" role="status"></p>
     </form>
     <h2 id="catalogHeading" tabindex="-1">Todos los productos</h2>
@@ -137,8 +138,9 @@ const searchKey=value=>value.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase(
 const cop=new Intl.NumberFormat("es-CO",{style:"currency",currency:"COP",maximumFractionDigits:0});
 function renderList(){
   const query=searchKey($("productSearch").value);
-  const matches=catalog.filter(p=>searchKey(p.name+" "+p.line).includes(query));
-  $("productCount").textContent=matches.length+" de "+catalog.length+" productos";
+  const active=catalog.filter(p=>!p.archived);
+  const matches=active.filter(p=>searchKey(p.name+" "+p.line).includes(query));
+  $("productCount").textContent=matches.length+" de "+active.length+" productos";
   $("productList").replaceChildren(...matches.map(p=>{
     const li=document.createElement("li"),button=document.createElement("button");
     const info=document.createElement("div"),name=document.createElement("h3"),detail=document.createElement("p");
@@ -163,6 +165,7 @@ function renderList(){
 }
 function openProductEditor(id){
   fill(id);
+  $("deleteProduct").hidden=id===null;
   $("saveStatus").textContent="";
   form.hidden=false;
   $("heading").focus();
@@ -229,6 +232,33 @@ async function optimize(file){
   }catch{throw new Error("Una de las fotos no se pudo abrir. Prueba con otro archivo.");}
   finally{URL.revokeObjectURL(url);}
 }
+async function publishCatalog(next,source,head,base,tree,message){
+  const json=JSON.stringify(next,null,2).replace(/</g,"\\u003c");
+  const html=source.html.replace(catalogPattern,()=>'<script type="application/json" id="productCatalog">\n'+json+'\n</scr'+'ipt>');
+  const blob=await api("/git/blobs","POST",{content:html,encoding:"utf-8"});
+  tree.push({path:catalogPath,mode:"100644",type:"blob",sha:blob.sha});
+  const folder=await api("/git/trees","POST",{base_tree:base.tree.sha,tree});
+  const commit=await api("/git/commits","POST",{message,tree:folder.sha,parents:[head]});
+  await api("/git/refs/heads/main","PATCH",{sha:commit.sha,force:false});
+  catalog=next;sourceSha=blob.sha;
+}
+$("deleteProduct").onclick=async()=>{
+  const product=catalog.find(p=>p.id===selected&&!p.archived);
+  if(!product||!window.confirm("¿Eliminar «"+product.name+"» del catálogo público?"))return;
+  $("controls").disabled=true;report("Eliminando producto del catálogo…");
+  try{
+    const ref=await api("/git/ref/heads/main");
+    const head=ref.object.sha;
+    const source=await loadSource(head);
+    if(source.sha!==sourceSha)throw new Error("El catálogo cambió. Cierra sesión y vuelve a conectarte.");
+    const base=await api("/git/commits/"+head);
+    const next=catalog.map(p=>p.id===product.id?{...p,archived:true}:p);
+    await publishCatalog(next,source,head,base,[],"Retira un producto del catálogo de JC Marroquinerías");
+    closeProductEditor();renderList();
+    report("Producto eliminado del listado. La tienda se actualizará en unos momentos.");
+  }catch(error){report(error.message,true);}
+  finally{$("controls").disabled=false;}
+};
 form.addEventListener("submit",async event=>{
   event.preventDefault();
   let work;
@@ -254,14 +284,8 @@ form.addEventListener("submit",async event=>{
       if(updated.img.length===1)updated.img.push(updated.img[0]);
     }
     const next=catalog.some(p=>p.id===updated.id)?catalog.map(p=>p.id===updated.id?updated:p):[...catalog,updated];
-    const json=JSON.stringify(next,null,2).replace(/</g,"\\u003c");
-    const html=source.html.replace(catalogPattern,()=>'<script type="application/json" id="productCatalog">\n'+json+'\n</scr'+'ipt>');
-    const blob=await api("/git/blobs","POST",{content:html,encoding:"utf-8"});
-    tree.push({path:catalogPath,mode:"100644",type:"blob",sha:blob.sha});
-    const folder=await api("/git/trees","POST",{base_tree:base.tree.sha,tree});
-    const commit=await api("/git/commits","POST",{message:"Actualiza catálogo de JC Marroquinerías",tree:folder.sha,parents:[head]});
-    await api("/git/refs/heads/main","PATCH",{sha:commit.sha,force:false});
-    catalog=next;sourceSha=blob.sha;fill(updated.id);renderList();
+    await publishCatalog(next,source,head,base,tree,"Actualiza catálogo de JC Marroquinerías");
+    fill(updated.id);renderList();
     report("Producto guardado en GitHub. La tienda se actualizará cuando termine la publicación de GitHub Pages.");
   }catch(error){report(error.message,true);}
   finally{$("controls").disabled=false;}

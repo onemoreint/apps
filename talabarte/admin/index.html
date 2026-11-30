@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' https://images.unsplash.com blob:; connect-src https://api.github.com; form-action 'none'; base-uri 'none'">
+<title>Catálogo · JC Marroquinerías</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6eee5;color:#23180f;font:16px/1.5 system-ui,sans-serif}main{max-width:760px;margin:auto;padding:24px 16px 50px}
+header{margin-bottom:22px}h1,h2{font-family:Georgia,serif;line-height:1.15;margin:.3em 0 .6em}a{color:#79441f}p{margin:8px 0}
+section{background:#fffaf4;border:1px solid #e0cbb8;border-radius:18px;padding:18px;margin:12px 0}
+label{display:grid;gap:5px;margin:12px 0;font-weight:650}input,textarea,select,button{font:inherit;min-height:44px;width:100%;padding:9px 12px;border-radius:10px;border:1px solid #9f8269;background:#fffdf9;color:inherit}button{width:auto;cursor:pointer;background:#633718;color:#fff;border-color:#633718;font-weight:700}button:disabled{opacity:.65;cursor:wait}button.secondary{background:#fff;color:#633718}input[type=checkbox]{width:18px;min-height:0}fieldset{min-width:0;border:0;padding:0;margin:0}.row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 14px}.check{display:inline-flex;align-items:center;gap:7px;margin-right:10px}.hint{color:#645141;font-size:.9rem}
+.photos{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}.photos img{width:96px;height:96px;object-fit:cover;border-radius:10px;background:#ead9c8}
+#status{min-height:1.5em;font-weight:700;overflow-wrap:anywhere}#status[data-error=true]{color:#9b251f}[hidden]{display:none!important}:focus-visible{outline:3px solid #b66024;outline-offset:2px}
+@media(max-width:460px){.grid{grid-template-columns:1fr}section{padding:14px}}
+</style>
+</head>
+<body><main>
+<header><a href="../" target="_blank" rel="noopener">Ver tienda</a><h1>Panel de catálogo</h1><p>JC Marroquinerías</p></header>
+<section id="auth">
+  <h2>Conectar con GitHub</h2>
+  <form id="connect">
+    <label>Token de GitHub<input id="credential" type="password" required autocomplete="off" spellcheck="false"></label>
+    <p class="hint">Usa un token de acceso específico para onemoreint/apps con permiso Contents de lectura y escritura. El token se borra al cerrar el panel.</p>
+    <button>Conectar</button>
+  </form>
+</section>
+<p id="status" role="status" aria-live="polite"></p>
+<section id="editor" hidden>
+  <fieldset id="controls">
+    <div class="row"><button id="new" type="button">Nuevo producto</button><button class="secondary" id="logout" type="button">Cerrar sesión</button></div>
+    <label>Producto del catálogo<select id="selected"></select></label>
+    <form id="product">
+      <h2 id="heading">Editar producto</h2>
+      <div class="grid">
+        <label>Nombre<input name="name" required maxlength="100"></label>
+        <label>Categoría<select name="line"><option>Bolsos</option><option>Billeteras</option><option>Morrales</option><option>Cinturones</option></select></label>
+        <label>Precio en COP<input name="price" type="number" min="1" max="99999999" step="1" required inputmode="numeric"></label>
+        <label>Precio anterior, opcional<input name="old" type="number" min="1" max="99999999" step="1" inputmode="numeric"></label>
+        <label>Unidades disponibles<input name="stock" type="number" min="1" max="9999" step="1" required inputmode="numeric"></label>
+        <label>Medidas<input name="dims" maxlength="80"></label>
+        <label>Peso<input name="weight" maxlength="60"></label>
+      </div>
+      <label>Descripción<textarea name="desc" rows="3" maxlength="600"></textarea></label>
+      <div>
+        <b>Colores disponibles</b>
+        <div id="colors"></div>
+      </div>
+      <label class="check"><input type="checkbox" name="eng"> Permite grabar iniciales</label>
+      <label>Subir fotos del producto<input id="photos" type="file" accept="image/jpeg,image/png,image/webp" multiple></label>
+      <p class="hint" id="photoHint">Elige una o dos fotos en JPG, PNG o WebP. Las nuevas reemplazan las anteriores.</p>
+      <div class="photos" id="preview"></div>
+      <button id="publish">Publicar producto</button>
+    </form>
+  </fieldset>
+</section>
+</main>
+<script>
+"use strict";
+const repo="https://api.github.com/repos/onemoreint/apps";
+const catalogPath="talabarte/index.html";
+const catalogPattern=/<script type="application\/json" id="productCatalog">([\s\S]*?)<\/script>/;
+const colors=["cognac","miel","chocolate","negro","vino","arena","oliva"];
+const $=id=>document.getElementById(id);
+const form=$("product"), fields=form.elements;
+let token="", catalog=[], sourceSha="", selected=null, previews=[];
+const report=(message,error=false)=>{
+  $("status").textContent=message;
+  $("status").dataset.error=String(error);
+};
+async function api(path,method="GET",body){
+  const response=await fetch(repo+path,{
+    method,cache:"no-store",headers:{
+      Authorization:"Bearer "+token,
+      Accept:"application/vnd.github+json",
+      "Content-Type":"application/json"
+    },body:body===undefined?undefined:JSON.stringify(body)
+  });
+  if(!response.ok){
+    if(response.status===401||response.status===403)throw new Error("GitHub rechazó el acceso. Revisa el token y sus permisos en onemoreint/apps.");
+    if(response.status===409||response.status===422)throw new Error("La publicación no pudo completarse. Reconecta para cargar el catálogo más reciente antes de volver a intentar.");
+    throw new Error("GitHub devolvió un error ("+response.status+"). Puedes volver a intentar.");
+  }
+  return response.json();
+}
+async function loadSource(ref){
+  const file=await api("/contents/"+catalogPath+"?ref="+encodeURIComponent(ref));
+  const html=new TextDecoder().decode(Uint8Array.from(atob(file.content),ch=>ch.charCodeAt(0)));
+  const match=html.match(catalogPattern);
+  if(!match)throw new Error("No se encontró el catálogo editable.");
+  return {html,sha:file.sha,products:JSON.parse(match[1])};
+}
+function showPhotos(urls){
+  for(const url of previews)URL.revokeObjectURL(url);
+  previews=Array.from($("photos").files, file=>URL.createObjectURL(file));
+  const display=previews.length?previews:urls.slice(0,2);
+  $("preview").replaceChildren(...display.map((url,index)=>{
+    const img=document.createElement("img");
+    img.alt="Foto "+(index+1);img.src=url.startsWith("uploads/")?"../"+url:url;
+    return img;
+  }));
+}
+function fill(id){
+  selected=id;
+  const p=catalog.find(product=>product.id===id);
+  $("selected").value=id??"";
+  form.reset();
+  $("heading").textContent=p?"Editar producto":"Nuevo producto";
+  for(const key of ["name","line","price","old","stock","dims","weight","desc"]){
+    if(p?.[key]!=null)fields.namedItem(key).value=p[key];
+  }
+  if(!p)fields.namedItem("stock").value="1";
+  fields.namedItem("eng").checked=p?.eng??false;
+  for(const box of $("colors").querySelectorAll("input"))box.checked=p?.colors.includes(box.value)??false;
+  showPhotos(p?.img??[]);
+}
+function refreshList(id){
+  $("selected").replaceChildren(new Option("Nuevo producto",""),...catalog.map(p=>new Option(p.name+" · "+p.line,p.id)));
+  fill(id);
+}
+for(const color of colors){
+  const label=document.createElement("label"),box=document.createElement("input");
+  label.className="check";box.type="checkbox";box.name="color";box.value=color;
+  label.append(box,color);$("colors").append(label);
+}
+$("connect").addEventListener("submit",async event=>{
+  event.preventDefault();
+  token=$("credential").value.trim();$("credential").value="";
+  if(!token){report("Introduce un token para continuar.",true);return;}
+  const button=event.currentTarget.querySelector("button");
+  button.disabled=true;
+  try{
+    const source=await loadSource("main");catalog=source.products;sourceSha=source.sha;
+    refreshList(catalog[0]?.id??null);
+    $("auth").hidden=true;$("editor").hidden=false;
+    report("Catálogo conectado.");
+  }catch(error){token="";report(error.message,true);}
+  finally{button.disabled=false;}
+});
+$("logout").onclick=()=>{
+  token="";catalog=[];sourceSha="";fill(null);
+  $("editor").hidden=true;$("auth").hidden=false;report("Sesión cerrada.");
+};
+$("new").onclick=()=>fill(null);
+$("selected").onchange=event=>fill(Number(event.target.value)||null);
+$("photos").onchange=()=>showPhotos(catalog.find(p=>p.id===selected)?.img??[]);
+function draft(){
+  const data=new FormData(form), prior=catalog.find(p=>p.id===selected);
+  const name=data.get("name").trim(), price=Number(data.get("price")), old=Number(data.get("old"));
+  const stock=Number(data.get("stock")), chosen=data.getAll("color");
+  const files=Array.from($("photos").files);
+  if(!name||!chosen.length||!Number.isSafeInteger(price)||price<1||!Number.isSafeInteger(stock)||stock<1)throw new Error("Escribe el nombre, el precio y las unidades. Selecciona al menos un color.");
+  if(old&&(!Number.isSafeInteger(old)||old<=price))throw new Error("El precio anterior debe ser mayor al precio actual.");
+  if(files.length>2||(!files.length&&!prior?.img.length))throw new Error("Selecciona una o dos fotos del producto.");
+  if(files.some(file=>!/^image\/(jpeg|png|webp)$/.test(file.type)||file.size>18000000))throw new Error("Cada foto debe ser JPG, PNG o WebP y pesar como máximo 18 MB.");
+  const id=prior?.id??Math.max(0,...catalog.map(p=>p.id))+1;
+  const updated={...(prior??{id,rating:0,reviews:0,pop:0,isNew:true}),name,line:data.get("line"),price,stock,colors:chosen,eng:data.has("eng"),dims:data.get("dims").trim()||"Por confirmar",weight:data.get("weight").trim()||"Por confirmar",desc:data.get("desc").trim(),img:prior?.img??[]};
+  if(old)updated.old=old;else delete updated.old;
+  return {updated,files};
+}
+async function optimize(file){
+  const url=URL.createObjectURL(file);
+  try{
+    const image=new Image();image.src=url;await image.decode();
+    const ratio=Math.min(1,1400/Math.max(image.naturalWidth,image.naturalHeight));
+    const canvas=document.createElement("canvas");
+    canvas.width=Math.max(1,Math.round(image.naturalWidth*ratio));
+    canvas.height=Math.max(1,Math.round(image.naturalHeight*ratio));
+    const ctx=canvas.getContext("2d");
+    ctx.fillStyle="#fff";ctx.fillRect(0,0,canvas.width,canvas.height);ctx.drawImage(image,0,0,canvas.width,canvas.height);
+    return canvas.toDataURL("image/jpeg",.84).split(",")[1];
+  }catch{throw new Error("Una de las fotos no se pudo abrir. Prueba con otro archivo.");}
+  finally{URL.revokeObjectURL(url);}
+}
+form.addEventListener("submit",async event=>{
+  event.preventDefault();
+  let work;
+  try{work=draft();}catch(error){report(error.message,true);return;}
+  const {updated,files}=work;
+  $("controls").disabled=true;report("Publicando el producto y las fotos…");
+  try{
+    const ref=await api("/git/ref/heads/main");
+    const head=ref.object.sha;
+    const source=await loadSource(head);
+    if(source.sha!==sourceSha)throw new Error("El catálogo cambió desde que lo abriste. Cierra sesión y vuelve a conectarte antes de editar.");
+    const base=await api("/git/commits/"+head);
+    const tree=[];
+    if(files.length){
+      const stamp=crypto.randomUUID();
+      updated.img=[];
+      for(const [index,file] of files.entries()){
+        const suffix="uploads/producto-"+updated.id+"-"+stamp+"-"+(index+1)+".jpg";
+        const blob=await api("/git/blobs","POST",{content:await optimize(file),encoding:"base64"});
+        tree.push({path:"talabarte/"+suffix,mode:"100644",type:"blob",sha:blob.sha});
+        updated.img.push(suffix);
+      }
+      if(updated.img.length===1)updated.img.push(updated.img[0]);
+    }
+    const next=catalog.some(p=>p.id===updated.id)?catalog.map(p=>p.id===updated.id?updated:p):[...catalog,updated];
+    const json=JSON.stringify(next,null,2).replace(/</g,"\\u003c");
+    const html=source.html.replace(catalogPattern,()=>'<script type="application/json" id="productCatalog">\n'+json+'\n</scr'+'ipt>');
+    const blob=await api("/git/blobs","POST",{content:html,encoding:"utf-8"});
+    tree.push({path:catalogPath,mode:"100644",type:"blob",sha:blob.sha});
+    const folder=await api("/git/trees","POST",{base_tree:base.tree.sha,tree});
+    const commit=await api("/git/commits","POST",{message:"Actualiza catálogo de JC Marroquinerías",tree:folder.sha,parents:[head]});
+    await api("/git/refs/heads/main","PATCH",{sha:commit.sha,force:false});
+    catalog=next;sourceSha=blob.sha;refreshList(updated.id);
+    report("Producto guardado en GitHub. La tienda se actualizará cuando termine la publicación de GitHub Pages.");
+  }catch(error){report(error.message,true);}
+  finally{$("controls").disabled=false;}
+});
+</script>
+</body>
+</html>

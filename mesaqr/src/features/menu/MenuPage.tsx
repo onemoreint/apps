@@ -450,8 +450,8 @@ export default function MenuPage() {
         <CravingSheet
           idx={idx}
           qtyInCart={qtyInCart}
-          onOpen={(p) => setSheet({ kind: 'product', product: p, followUp: false })}
-          onQuickAdd={(p) => quickAdd(p, 'close')}
+          onOpen={open}
+          onQuickAdd={(p) => quickAdd(p)}
           onClose={() => setSheet(null)}
         />
       )}

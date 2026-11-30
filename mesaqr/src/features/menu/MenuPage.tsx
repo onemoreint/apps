@@ -25,6 +25,7 @@ import { UpsellSheet } from './UpsellSheet';
 import { ComboSheet } from './ComboSheet';
 import { CravingSheet } from './CravingSheet';
 import { HomeView } from './HomeView';
+import { BcvRate } from './BcvRate';
 import { OffersView } from './OffersView';
 import { BottomNav, type View } from './BottomNav';
 import { MenuSkeleton } from './MenuSkeleton';
@@ -320,6 +321,7 @@ export default function MenuPage() {
   return (
     <>
       <div className="mx-auto max-w-3xl pb-28">
+        <BcvRate menuRate={business.show_bs ? business.exchange_rate : null} />
         {current === 'inicio' && (
           <HomeView
             idx={idx}

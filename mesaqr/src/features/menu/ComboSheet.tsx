@@ -1,9 +1,10 @@
 import { Check } from 'lucide-react';
 import type { MenuProduct } from '@/shared/types/menu';
-import { formatUsd } from '@/shared/lib/money';
+import { formatDelta, formatUsd, fromCents, toCents } from '@/shared/lib/money';
 import { Sheet } from '@/shared/ui/Sheet';
 import { ProductImage } from '@/shared/ui/ProductImage';
 import { Price } from '@/shared/ui/Price';
+import { McLorenzBadge } from './McLorenzBadge';
 import { savingsCents } from './catalog';
 
 interface Props {
@@ -21,11 +22,12 @@ interface Props {
  */
 export function ComboSheet({ base, combo, rate, showBs, onAccept, onClose }: Props) {
   const saving = savingsCents(combo);
+  const difference = toCents(combo.price_usd) - toCents(base.price_usd);
   return (
     <Sheet
       open
       onClose={onClose}
-      title="¿Quieres convertirlo en combo?"
+      title="MC Lorenz te sugiere un combo"
       footer={
         <div className="flex flex-col gap-2">
           <button type="button" onClick={onAccept} className="h-13 w-full rounded-full bg-brand font-display text-lg font-bold text-brand-ink">
@@ -37,9 +39,12 @@ export function ComboSheet({ base, combo, rate, showBs, onAccept, onClose }: Pro
         </div>
       }
     >
-      <p className="text-ink-2">
-        Cambia tu <strong className="text-ink">{base.name}</strong> por:
-      </p>
+      <div className="flex items-center gap-3">
+        <McLorenzBadge />
+        <p className="text-ink-2">
+          ¿Convertimos tu <strong className="text-ink">{base.name}</strong> en combo?
+        </p>
+      </div>
       <div className="mt-3 flex gap-4 rounded-2xl bg-shelf p-3">
         <ProductImage src={combo.image_url} alt="" className="size-20 shrink-0 rounded-xl" />
         <div className="min-w-0 flex-1">
@@ -61,6 +66,7 @@ export function ComboSheet({ base, combo, rate, showBs, onAccept, onClose }: Pro
       </div>
       <div className="mt-4 flex items-end justify-between gap-3">
         <div className="text-sm text-ink-2">
+          {difference > 0 && <p>Por unidad, {formatDelta(fromCents(difference))} sobre el precio base del plato.</p>}
           {saving !== null && combo.compare_at_price_usd !== null && (
             <>
               <p>

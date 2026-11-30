@@ -11,6 +11,7 @@ import { ProductImage } from '@/shared/ui/ProductImage';
 import { BadgeChip } from './BadgeChip';
 import { favorites, searchProducts, topBadge } from './catalog';
 import type { MenuIndex } from './menuIndex';
+import { McLorenzBadge } from './McLorenzBadge';
 import { ProductRow } from './ProductRow';
 
 interface Props {
@@ -140,12 +141,10 @@ export function HomeView({ idx, qtyInCart, onOpen, onQuickAdd, onCategory, onCra
               onClick={onCraving}
               className="flex w-full items-center gap-3 rounded-2xl bg-mustard/35 px-4 py-3 text-left"
             >
-              <span className="text-3xl" aria-hidden>
-                🤔
-              </span>
+              <McLorenzBadge />
               <span className="flex-1">
-                <span className="block font-display text-lg leading-tight font-bold">¿No sabes qué pedir?</span>
-                <span className="block text-sm text-ink-2">Dinos qué se te antoja y te mostramos opciones.</span>
+                <span className="block font-display text-lg leading-tight font-bold">Pregúntale a MC Lorenz</span>
+                <span className="block text-sm text-ink-2">Cuéntame qué te provoca y te ayudo a elegir.</span>
               </span>
             </button>
           </div>

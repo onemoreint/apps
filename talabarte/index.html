@@ -982,6 +982,34 @@ footer{padding:60px 0 100px;margin-top:70px;border-top:1px solid var(--line)}
       "cognac"
     ],
     "desc": "Cinturones de talla M con hebillas doradas decorativas. La galería reúne diseños lisos, texturas en relieve y estampados tipo cebra y leopardo. Ideales para marcar la cintura sobre un vestido o dar protagonismo a un conjunto sencillo. Precio por unidad."
+  },
+  {
+    "id": 15,
+    "name": "Morral de caballero",
+    "line": "Morrales",
+    "price": 1157000,
+    "stock": null,
+    "rating": 0,
+    "reviews": 0,
+    "pop": 101,
+    "isNew": true,
+    "eng": false,
+    "dims": "Medidas por confirmar",
+    "weight": "Por confirmar",
+    "consult": true,
+    "img": [
+      "uploads/morral-caballero-1.jpg",
+      "uploads/morral-caballero-2.jpg",
+      "uploads/morral-caballero-4.jpg",
+      "uploads/morral-caballero-3.jpg"
+    ],
+    "colors": [
+      "miel",
+      "chocolate",
+      "oliva",
+      "vino"
+    ],
+    "desc": "Morral de caballero con asa superior y compartimento principal con cremallera. La galería muestra dos estilos: ejecutivo, con bolsillo frontal de solapa y líneas limpias, y clásico, con correas decorativas al frente y bolsillos laterales. Una opción para el trabajo y el día a día. Consulta por WhatsApp el diseño, el color y las medidas."
   }
 ]
 </script>
@@ -1014,7 +1042,7 @@ const waLink=t=>`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(t)}`;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const byId=id=>P.find(p=>p.id===id);
 function waProduct(p,color,initials,photo){
-  if(p.consult)return waLink(`Hola, me interesa ${p.name} · talla M · ${money(p.price)} COP por unidad. ¿Me confirmas disponibilidad?\n${photo?new URL(photo,baseUrl()).href:productUrl(p)}`);
+  if(p.consult)return waLink(`Hola, me interesa ${p.name} · ${p.dims} · ${money(p.price)} COP por unidad. ¿Me confirmas disponibilidad?\n${photo?new URL(photo,baseUrl()).href:productUrl(p)}`);
   return waLink(`${WA_INTRO}: *${p.name}* (${money(p.price)})${color?` · Color ${color}`:""}${initials?` · Grabado "${initials}"`:""}\n${productUrl(p)}\n\n¿Está disponible? ¿Me puedes enviar un video?`);
 }
 
@@ -1242,7 +1270,7 @@ function openProduct(id){
       <div><div class="price"><b>${money(p.price)}</b>${p.old?`<s>${money(p.old)}</s><span class="off">-${pct(p)}%</span>`:""}</div>
         <div class="cuotas">o 3 cuotas de ${money(p.price/3)} sin interés</div></div>
       <p class="desc">${esc(p.desc)}</p>
-      ${p.consult?`<div class="specs"><div>Talla<b>M</b></div><div>Precio<b>Por unidad</b></div></div>`:`<div class="specs"><div>Medidas<b>${esc(p.dims)}</b></div><div>Peso<b>${esc(p.weight)}</b></div><div>Material<b>Cuero de res</b></div><div>Garantía<b>12 meses</b></div></div>`}
+      ${p.consult?`<div class="specs"><div>${p.dims.startsWith("Talla ")?"Talla":"Medidas"}<b>${esc(p.dims.replace(/^Talla /,""))}</b></div><div>Precio<b>Por unidad</b></div></div>`:`<div class="specs"><div>Medidas<b>${esc(p.dims)}</b></div><div>Peso<b>${esc(p.weight)}</b></div><div>Material<b>Cuero de res</b></div><div>Garantía<b>12 meses</b></div></div>`}
       ${p.consult?"":`<div><div class="opt-label"><span>Color: ${color}</span></div>
         <div class="colors">${p.colors.map(c=>`<button class="swatch ${c===color?"on":""}" data-pcolor="${c}" title="${c}" style="background:${COLORS[c]}"></button>`).join("")}</div></div>`}
       ${p.eng?`<div class="engrave ${engOn?"on":""}">

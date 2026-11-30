@@ -411,6 +411,11 @@ export default function MenuPage() {
           {business.show_bs && <p className="text-ink-3">Precios en dólares. Montos en Bs. referenciales a la tasa del día.</p>}
           <p className="text-ink-3">Fotos referenciales.</p>
           {DEMO_MODE && <p className="text-ink-3">Modo demostración: los pedidos se envían por WhatsApp pero no se guardan en el sistema.</p>}
+          <div className="flex flex-wrap items-center gap-x-3 border-t border-line pt-2">
+            <span>Diseñado por: <strong>José Lugo</strong></span>
+            <a href="https://wa.me/573126387467" className="inline-flex min-h-11 items-center underline" aria-label="Escribir a José Lugo por WhatsApp al +573126387467">+573126387467</a>
+            <a href="mailto:clerigman@gmail.com" className="inline-flex min-h-11 items-center underline">clerigman@gmail.com</a>
+          </div>
         </footer>
       </div>
 

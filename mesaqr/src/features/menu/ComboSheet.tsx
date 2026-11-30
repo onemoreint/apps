@@ -40,7 +40,7 @@ export function ComboSheet({ base, combo, rate, showBs, onAccept, onClose }: Pro
       }
     >
       <div className="flex items-center gap-3">
-        <McLorenzBadge />
+        <McLorenzBadge mood="combo" />
         <p className="text-ink-2">
           ¿Convertimos tu <strong className="text-ink">{base.name}</strong> en combo?
         </p>

@@ -34,7 +34,7 @@ export function CravingSheet({ idx, qtyInCart, onOpen, onQuickAdd, onClose }: Pr
   return (
     <Sheet open onClose={onClose} title="MC Lorenz">
       <div className="motion-safe:animate-[mc-lorenz-in_240ms_ease-out] flex items-center gap-3 rounded-2xl bg-mustard/35 p-4">
-        <McLorenzBadge />
+        <McLorenzBadge mood="greeting" />
         <div>
           <p className="font-display text-lg font-bold">¡Soy MC Lorenz!</p>
           <p className="text-sm text-ink-2">¿Qué te provoca hoy? Te ayudo a armar tu pedido.</p>

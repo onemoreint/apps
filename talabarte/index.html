@@ -393,6 +393,12 @@ footer{padding:60px 0 100px;margin-top:70px;border-top:1px solid var(--line)}
 .checkout-error{color:#9b2c20;font-weight:700}
 .checkout-error:empty{display:none}
 .fields input[aria-invalid="true"]{border-color:#9b2c20}
+.wallet-feature{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:center;gap:clamp(20px,5vw,64px);padding:clamp(18px,4vw,48px);margin:40px 0 0;border-radius:24px;background:var(--surface);border:1px solid #e4d8c9}
+.wallet-feature[hidden]{display:none}
+.wallet-feature img{display:block;width:100%;max-width:500px;aspect-ratio:1;object-fit:cover;border-radius:14px}
+.wallet-feature h2{margin:10px 0 12px}
+.wallet-feature p{margin:0 0 18px}
+@media(max-width:650px){.wallet-feature{grid-template-columns:1fr}}
 </style>
 </head>
 <body>
@@ -471,6 +477,7 @@ footer{padding:60px 0 100px;margin-top:70px;border-top:1px solid var(--line)}
     <div class="qbox" id="qbox"></div>
   </section>
 
+  <section class="wallet-feature" id="walletFeature" aria-label="Billetera destacada" hidden></section>
   <div class="section-head" id="catalogo"><div><h2>La colección</h2><p>Pasa el cursor sobre cada pieza para ver la textura del cuero y las costuras de cerca.</p></div></div>
 
   <label class="search mobile">
@@ -1211,6 +1218,28 @@ footer{padding:60px 0 100px;margin-top:70px;border-top:1px solid var(--line)}
     ],
     "desc": "Cinturón negro de talla M con textura de escamas y hebilla dorada en forma de abeja. Ideal para marcar la cintura sobre un vestido o darle protagonismo a un conjunto con jeans. Precio por unidad. Consulta disponibilidad por WhatsApp.",
     "archived": true
+  },
+  {
+    "id": 23,
+    "name": "Billetera leopardo roja · Diciembre 2026",
+    "line": "Billeteras",
+    "price": 290000,
+    "stock": null,
+    "rating": 0,
+    "reviews": 0,
+    "pop": 0,
+    "isNew": true,
+    "eng": false,
+    "dims": "Medidas por confirmar",
+    "weight": "Por confirmar",
+    "consult": true,
+    "colors": [
+      "rojo"
+    ],
+    "desc": "Billetera roja con solapa de estampado leopardo y cierre metálico. El interior incluye ranuras para tarjetas, una ventana para identificación y compartimentos separados.",
+    "img": [
+      "uploads/billetera-leopardo-diciembre-2026.webp"
+    ]
   }
 ]
 </script>
@@ -1648,6 +1677,12 @@ const cust=store.get("cust",{});$("#cName").value=cust.name||"";$("#cCity").valu
 
 /* ====== INICIO ====== */
 render();renderQuiz();renderCombo();updateBadges();renderCart();
+const featuredWallet=byId(23);
+if(featuredWallet){
+  const feature=$("#walletFeature");
+  feature.innerHTML=`<img src="${esc(featuredWallet.img[0])}" alt="${esc(featuredWallet.name)}" loading="lazy"><div><span class="stitch">Billetera destacada</span><h2>${esc(featuredWallet.name)}</h2><p><strong>${money(featuredWallet.price)} COP</strong></p><button type="button" class="btn btn-dark" data-view="${featuredWallet.id}">Ver billetera</button></div>`;
+  feature.hidden=false;
+}
 function productFromHash(){
   const match=location.hash.match(/^#producto-(\d+)$/);
   return match?byId(Number(match[1])):null;

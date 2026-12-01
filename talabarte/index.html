@@ -284,6 +284,8 @@ footer{padding:60px 0 100px;margin-top:70px;border-top:1px solid var(--line)}
 .modal.on{opacity:1;pointer-events:auto}
 .modal-box{background:var(--bg);border-radius:26px;width:min(1060px,100%);max-height:92vh;overflow:auto;display:grid;grid-template-columns:1.05fr 1fr;transform:translateY(20px) scale(.98);transition:.35s cubic-bezier(.2,.7,.2,1);position:relative}
 .modal.on .modal-box{transform:none}
+.modal-nav{grid-column:1/-1;padding:14px 60px 0 18px}
+.modal-back{padding:9px 14px;border:1px solid var(--ink);border-radius:999px;background:var(--surface);color:var(--ink);font:inherit;cursor:pointer}
 .modal-close{position:absolute;top:14px;right:14px;z-index:5;width:40px;height:40px;border-radius:50%;background:var(--surface);display:grid;place-items:center;box-shadow:var(--shadow)}
 .gallery{padding:18px;display:flex;flex-direction:column;gap:10px}
 .zoom{position:relative;border-radius:18px;overflow:hidden;aspect-ratio:4/5;background:var(--sand);cursor:crosshair}
@@ -1412,10 +1414,18 @@ function renderCart(){
   $("#sTotal").textContent=money(t.total);
 }
 function openCart(){$("#drawer").classList.add("on");$("#overlay").classList.add("on");document.body.style.overflow="hidden"}
-function closeAll(){
+let activeProduct=null;
+function closeAll(returnFromProduct=true){
+  const wasProduct=activeProduct!==null;
+  activeProduct=null;
   ["#drawer","#overlay","#modal","#filters"].forEach(s=>$(s).classList.remove("on"));
   document.body.style.overflow="";
-  if(location.hash.startsWith("#producto-"))history.replaceState(null,"",baseUrl());
+  if(!wasProduct||returnFromProduct===false)return;
+  if(history.state?.jcProduct)history.back();
+  else if(location.hash.startsWith("#producto-")){
+    history.replaceState(null,"","#catalogo");
+    $("#catalogo").scrollIntoView();
+  }
 }
 function checkout(){
   if(!cart.length)return;
@@ -1447,13 +1457,14 @@ $("#cartFoot").addEventListener("input",event=>{
 });
 
 /* ====== FICHA DE PRODUCTO ====== */
-function openProduct(id){
+function openProduct(id,recordHistory=true){
   const p=byId(id);if(!p)return;
   let color=p.colors[0],qty=1,imgIdx=0,engOn=false,initials="";
   const box=$("#modalBox");
   const draw=()=>{
     box.innerHTML=`
-    <button class="modal-close" data-close aria-label="Cerrar">✕</button>
+    <div class="modal-nav"><button type="button" class="modal-back" data-close>← Volver al catálogo</button></div>
+    <button type="button" class="modal-close" data-close aria-label="Cerrar">✕</button>
     <div class="gallery">
       <div class="zoom" id="zoomBox"><img src="${p.img[imgIdx]}" alt="${esc(p.name)}" data-kind="${p.line}">
         ${engOn&&initials?`<span class="mono">${esc(initials)}</span>`:""}
@@ -1511,7 +1522,11 @@ function openProduct(id){
   };
   draw();
   $("#modal").classList.add("on");document.body.style.overflow="hidden";
-  history.replaceState(null,"","#producto-"+p.id);
+  activeProduct=p.id;
+  if(recordHistory){
+    if(history.state?.jcProduct)history.replaceState({jcProduct:true},"","#producto-"+p.id);
+    else history.pushState({jcProduct:true},"","#producto-"+p.id);
+  }
 }
 
 /* ====== ASESOR (QUIZ) ====== */
@@ -1630,8 +1645,25 @@ const cust=store.get("cust",{});$("#cName").value=cust.name||"";$("#cCity").valu
 
 /* ====== INICIO ====== */
 render();renderQuiz();renderCombo();updateBadges();renderCart();
-function fromHash(){const m=location.hash.match(/^#producto-(\d+)$/);if(m){document.getElementById("producto-"+m[1])?.scrollIntoView({block:"center"});openProduct(+m[1])}}
-fromHash();addEventListener("hashchange",fromHash);
+function productFromHash(){
+  const match=location.hash.match(/^#producto-(\d+)$/);
+  return match?byId(Number(match[1])):null;
+}
+function syncProductHistory(){
+  const product=productFromHash();
+  if(product&&product.id!==activeProduct)openProduct(product.id,false);
+  else if(!product&&activeProduct!==null)closeAll(false);
+}
+const linkedProduct=productFromHash();
+if(linkedProduct){
+  if(!history.state?.jcProduct){
+    history.replaceState(null,"","#catalogo");
+    $("#catalogo").scrollIntoView();
+    openProduct(linkedProduct.id);
+  }else syncProductHistory();
+}
+addEventListener("popstate",syncProductHistory);
+addEventListener("hashchange",syncProductHistory);
 </script>
 </body>
 </html>

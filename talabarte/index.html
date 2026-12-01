@@ -173,6 +173,7 @@ input[type=range]{width:100%;accent-color:var(--cognac)}
 .stars{color:var(--gold);letter-spacing:1px}
 .dots{display:flex;gap:5px;margin-top:10px}
 .dots i{width:14px;height:14px;border-radius:50%;box-shadow:0 0 0 1px var(--line);display:block}
+.buy-now{display:flex;width:100%;margin-top:12px}
 .card-actions{display:flex;gap:8px;margin-top:12px}
 .card-actions .btn{height:42px;padding:0 14px;font-size:13.5px;flex:1}
 .wa-mini{width:42px;height:42px;border-radius:50%;background:var(--wa);display:grid;place-items:center;flex-shrink:0;transition:transform .2s}
@@ -1277,6 +1278,11 @@ function waProduct(p,color,initials,photo){
   return waLink(`${WA_INTRO}: *${p.name}* (${money(p.price)})${color?` · Color ${color}`:""}${initials?` · Grabado "${initials}"`:""}\n${productUrl(p)}\n\n¿Está disponible? ¿Me puedes enviar un video?`);
 }
 
+function buyNow(p,photo=p.img[0]){
+  const image=photo&&!photo.startsWith("data:")?new URL(photo,baseUrl()).href:"";
+  return waLink(["Hola, quiero comprar "+p.name+".", "Precio por unidad: "+money(p.price)+" COP",productUrl(p),image,"¿Me confirmas disponibilidad, envío y forma de pago?"].filter(Boolean).join("\n"));
+}
+
 /* Ilustración de respaldo si una foto no carga */
 const SHAPES={
  Bolsos:"<path d='M170 330h260l-24 330H194z' fill='C1'/><path d='M230 330v-60a70 70 0 0 1 140 0v60' fill='none' stroke='C1' stroke-width='18'/><path d='M190 380h220' stroke='C2' stroke-width='4' stroke-dasharray='10 9'/>",
@@ -1353,6 +1359,7 @@ function renderGrid(){
       <div class="price"><b>${money(p.price)}</b>${p.old?`<s>${money(p.old)}</s><span class="off">Ahorras ${money(p.old-p.price)}</span>`:""}</div>
       ${p.reviews?`<div class="rating"><span class="stars">${stars(p.rating)}</span>${p.rating} · ${p.reviews} reseñas</div>`:""}
       <div class="dots">${p.colors.map(c=>`<i style="background:${COLORS[c]}" title="${c}"></i>`).join("")}</div>
+      <a class="btn btn-wa buy-now" href="${buyNow(p)}" target="_blank" rel="noopener" aria-label="Comprar ahora por WhatsApp">${WA_SVG} Comprar ahora</a>
       <div class="card-actions">
         ${p.consult?`<button class="btn btn-dark" data-view="${p.id}">Ver diseños</button>`:`<button class="btn btn-dark" data-add="${p.id}">Agregar al carrito</button>`}
         <a class="wa-mini" href="${waProduct(p)}" target="_blank" rel="noopener" title="Preguntar por WhatsApp" aria-label="Preguntar por ${esc(p.name)} en WhatsApp">${WA_SVG}</a>
@@ -1522,6 +1529,7 @@ function openProduct(id,recordHistory=true){
         <div class="qty"><button data-pq="-1">−</button><span>${qty}</span><button data-pq="1">+</button></div>
         <button class="btn btn-dark" data-padd>Agregar · ${money((p.price+(engOn&&initials?ENGRAVE:0))*qty)}</button>
       </div>`}
+      <a class="btn btn-wa " href="${buyNow(p,p.img[imgIdx])}" target="_blank" rel="noopener" >${WA_SVG} Comprar ahora</a>
       <a class="btn btn-wa" data-pwa href="${waProduct(p,color,engOn?initials:"",p.img[imgIdx])}" target="_blank" rel="noopener">${WA_SVG} ${p.consult?"Consultar este diseño por WhatsApp":"Me gusta, pedir video por WhatsApp"}</a>
       <div class="acc">
         <details><summary>Cuidado del cuero</summary><ul><li>Limpia con un paño seco o ligeramente húmedo.</li><li>Hidrata con crema para cuero cada 3 meses.</li><li>Guárdalo en su bolsa de tela, lejos del sol directo.</li></ul></details>
@@ -1680,7 +1688,7 @@ render();renderQuiz();renderCombo();updateBadges();renderCart();
 const featuredWallet=byId(23);
 if(featuredWallet){
   const feature=$("#walletFeature");
-  feature.innerHTML=`<img src="${esc(featuredWallet.img[0])}" alt="${esc(featuredWallet.name)}" loading="lazy"><div><span class="stitch">Billetera destacada</span><h2>${esc(featuredWallet.name)}</h2><p><strong>${money(featuredWallet.price)} COP</strong></p><button type="button" class="btn btn-dark" data-view="${featuredWallet.id}">Ver billetera</button></div>`;
+  feature.innerHTML=`<img src="${esc(featuredWallet.img[0])}" alt="${esc(featuredWallet.name)}" loading="lazy"><div><span class="stitch">Billetera destacada</span><h2>${esc(featuredWallet.name)}</h2><p><strong>${money(featuredWallet.price)} COP</strong></p><button type="button" class="btn btn-dark" data-view="${featuredWallet.id}">Ver billetera</button> <a class="btn btn-wa " href="${buyNow(featuredWallet)}" target="_blank" rel="noopener" >${WA_SVG} Comprar ahora</a></div>`;
   feature.hidden=false;
 }
 function productFromHash(){

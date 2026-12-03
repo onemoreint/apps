@@ -8,6 +8,7 @@ ymf/
 ├── index.html          ← la presentación completa (HTML + CSS + JavaScript)
 ├── LEEME.md            ← este archivo
 ├── YOU-MOVE-FORWARD.pdf ← PDF del negocio para enviar a prospectos (3 MB, optimizado para celular)
+├── CATALOGO-PRODUCTOS-ONE-MORE.pdf ← PDF de productos para enviar a prospectos (17 páginas)
 ├── DIAGNOSTICO.md      ← análisis del PDF y decisiones tomadas
 └── assets/
     ├── img/            ← fotos, productos, logos e íconos recortados del PDF original

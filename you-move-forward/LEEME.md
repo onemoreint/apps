@@ -7,6 +7,7 @@ Funciona sin internet, sin instalar nada y sin servicios pagos.
 ymf/
 ├── index.html          ← la presentación completa (HTML + CSS + JavaScript)
 ├── LEEME.md            ← este archivo
+├── YOU-MOVE-FORWARD.pdf ← PDF del negocio para enviar a prospectos (3 MB, optimizado para celular)
 ├── DIAGNOSTICO.md      ← análisis del PDF y decisiones tomadas
 └── assets/
     ├── img/            ← fotos, productos, logos e íconos recortados del PDF original

@@ -25,8 +25,9 @@ final class Pile {
         heights = Array(repeating: 0, count: n)
         seeds = (0..<n).map { _ in CGFloat.r(0.45, 1) }
         node.fillColor = color
-        node.strokeColor = color.withAlphaComponent(0.6)
-        node.lineWidth = 0.5
+        // Borde azulado: la nieve blanca se distingue aunque caiga sobre una ventana blanca.
+        node.strokeColor = color.blended(withFraction: 0.45, of: NSColor(hex: 0x4A6A90)) ?? color
+        node.lineWidth = 1.2
         node.isAntialiased = true
     }
 

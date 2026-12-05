@@ -1,0 +1,230 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Licencias · SONRISA SMART CO</title>
+<link rel="icon" href="../sonrisa-smart/icons/icon.svg" type="image/svg+xml">
+<style>
+  :root { --tinta: #0B3B4A; --menta: #0E9F8E; --fondo: #F4F8F8; --borde: #DCE7E8; --muted: #6B7F88; --rojo: #D93D42; }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; background: var(--fondo); color: var(--tinta); }
+  header { background: var(--tinta); color: #fff; padding: 16px; }
+  header .in { max-width: 900px; margin: 0 auto; display: flex; align-items: center; gap: 12px; }
+  header img { width: 38px; height: 38px; }
+  header h1 { font-size: 18px; margin: 0; } header small { display: block; opacity: .7; font-weight: 500; }
+  main { max-width: 900px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; }
+  .tarjeta { background: #fff; border: 1px solid var(--borde); border-radius: 14px; padding: 18px; }
+  h2 { font-size: 17px; margin: 0 0 12px; }
+  p { margin: 0 0 10px; }
+  label { display: grid; gap: 5px; font-weight: 600; font-size: 13.5px; margin-bottom: 12px; }
+  input, select, textarea { font: inherit; padding: 10px 12px; border: 1px solid var(--borde); border-radius: 10px; width: 100%; background: #fff; color: var(--tinta); }
+  textarea { font-family: ui-monospace, Menlo, monospace; font-size: 12.5px; word-break: break-all; }
+  .btn { font: inherit; font-weight: 700; border: 1px solid transparent; border-radius: 10px; padding: 10px 16px; cursor: pointer; background: var(--tinta); color: #fff; text-decoration: none; display: inline-block; }
+  .btn.sec { background: #fff; color: var(--tinta); border-color: var(--borde); }
+  .btn.verde { background: var(--menta); }
+  .fila { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+  .grid2 { display: grid; gap: 0 12px; } @media (min-width: 640px) { .grid2 { grid-template-columns: 1fr 1fr; } }
+  .aviso { padding: 10px 12px; border-radius: 10px; background: #FFF5DA; color: #8A5A00; font-size: 14px; }
+  .ok { background: #E3F6EA; color: #13803F; } .error { background: #FDECEC; color: var(--rojo); }
+  .oculto { display: none !important; }
+  .tipos { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 14px; border: 0; padding: 0; }
+  .tipos legend { font-weight: 600; font-size: 13.5px; margin-bottom: 6px; }
+  .tipos label { margin: 0; display: block; }
+  .tipos input { position: absolute; opacity: 0; width: 1px; }
+  .tipos span { display: inline-block; padding: 8px 14px; border: 1px solid var(--borde); border-radius: 99px; cursor: pointer; font-weight: 700; background: #fff; }
+  .tipos .demo span { border-style: dashed; }
+  .tipos input:checked + span { background: var(--menta); border-color: var(--menta); color: #fff; }
+  .tipos input:focus-visible + span { outline: 3px solid rgba(14,159,142,.35); }
+  .resumen { background: var(--fondo); border-radius: 10px; padding: 10px 12px; margin-bottom: 12px; font-weight: 600; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; }
+  th, td { text-align: left; padding: 8px 6px; border-bottom: 1px solid var(--borde); vertical-align: top; }
+  th { font-size: 12px; text-transform: uppercase; color: var(--muted); }
+  .mono { font-family: ui-monospace, Menlo, monospace; font-size: 12px; }
+  .muted { color: var(--muted); font-size: 13px; }
+  .tag { font-size: 12px; font-weight: 700; padding: 2px 8px; border-radius: 99px; background: #EEF2F4; }
+  .tag.demo { background: #FFF5DA; color: #8A5A00; } .tag.venc { background: #FDECEC; color: var(--rojo); }
+  .tabla-scroll { overflow-x: auto; }
+</style>
+</head>
+<body>
+<header><div class="in"><img src="../sonrisa-smart/icons/icon.svg" alt=""><h1>Generador de licencias<small>SONRISA SMART CO · uso exclusivo del dueño</small></h1></div></header>
+<main>
+  <section class="tarjeta" id="sin-clave">
+    <h2>1. Carga tu clave privada</h2>
+    <p>Elige el archivo <strong>CLAVE-PRIVADA-SonrisaSmart-NO-COMPARTIR.json</strong>. Se guarda solo en este navegador; no se sube a ningún lado.</p>
+    <input type="file" id="archivo-clave" accept=".json,application/json">
+    <p id="msg-clave" class="aviso oculto" style="margin-top:10px"></p>
+  </section>
+
+  <section class="tarjeta oculto" id="generar">
+    <h2>Nueva licencia</h2>
+    <form id="form" autocomplete="off">
+      <div class="grid2">
+        <label>Titular (consultorio o profesional)<input name="nombre" required maxlength="60" placeholder="Ej: Sonríe Dental — Dra. Laura Gómez"></label>
+        <label>WhatsApp del cliente (opcional)<input name="tel" inputmode="tel" maxlength="20" placeholder="300 123 4567"></label>
+      </div>
+      <fieldset class="tipos" id="tipos"><legend>Tipo de licencia</legend></fieldset>
+      <div class="grid2">
+        <label>Plan<select name="plan" id="plan"></select></label>
+        <label>Empieza a contar desde<input type="date" name="desde" id="desde" required></label>
+      </div>
+      <label>Referencia del pago (opcional)<input name="ref" maxlength="40" placeholder="Ej: Bold #123, Nequi 3 dic"></label>
+      <p class="resumen" id="resumen"></p>
+      <button class="btn verde" type="submit">Generar licencia</button>
+    </form>
+    <div id="resultado" class="oculto" style="margin-top:16px">
+      <p class="aviso ok" id="res-titulo"></p>
+      <label>Mensaje para el cliente<textarea id="res-mensaje" rows="12" readonly style="font-family:inherit;font-size:14px"></textarea></label>
+      <div class="fila" style="margin-bottom:12px">
+        <a class="btn verde oculto" id="enviar-wa" target="_blank" rel="noopener">Enviar por WhatsApp</a>
+        <button class="btn" data-copiar="res-mensaje" type="button">Copiar mensaje</button>
+        <button class="btn sec" data-copiar="res-enlace" type="button">Copiar enlace</button>
+        <button class="btn sec" data-copiar="res-codigo" type="button">Copiar código</button>
+      </div>
+      <label>Enlace de activación<textarea id="res-enlace" rows="3" readonly></textarea></label>
+      <label>Código de licencia<textarea id="res-codigo" rows="3" readonly></textarea></label>
+    </div>
+  </section>
+
+  <section class="tarjeta oculto" id="historial-caja">
+    <div class="fila" style="justify-content:space-between"><h2 style="margin:0">Licencias emitidas</h2><button class="btn sec" id="csv" type="button">Descargar CSV</button></div>
+    <p class="muted">El historial vive en este navegador. Descarga el CSV de vez en cuando como respaldo. Las demos por vencer son tus prospectos más calientes: escríbeles antes del último día.</p>
+    <div class="tabla-scroll"><table><thead><tr><th>Emitida</th><th>Titular</th><th>Tipo · plan</th><th>Vence</th><th></th></tr></thead><tbody id="historial"></tbody></table></div>
+  </section>
+
+  <section class="tarjeta oculto" id="zona-clave">
+    <h2>Clave privada</h2>
+    <p class="muted">Cargada en este navegador. Guarda el archivo original en un lugar seguro (Drive personal, USB): si se pierde no podrás emitir más licencias, y si alguien lo obtiene podría fabricarlas. Nunca lo subas a GitHub.</p>
+    <button class="btn sec" id="olvidar" type="button">Quitar la clave de este navegador</button>
+  </section>
+</main>
+<script type="module">
+import { PLANES, TIPOS, firmar, verificar, calcularVencimiento } from '../sonrisa-smart/js/licencia.js';
+
+const APP = new URL('../sonrisa-smart/app.html', location.href).href;
+const K_CLAVE = 'ss-licencias-clave', K_HIST = 'ss-licencias-historial';
+const $ = id => document.getElementById(id);
+const leer = (k, d) => { try { return JSON.parse(localStorage.getItem(k)) ?? d; } catch { return d; } };
+const guardar = (k, v) => { try { localStorage.setItem(k, JSON.stringify(v)); return true; } catch { return false; } };
+const pad = n => String(n).padStart(2, '0');
+const hoy = () => { const d = new Date(); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const fechaBonita = iso => iso ? new Intl.DateTimeFormat('es-CO', { day: 'numeric', month: 'long', year: 'numeric' }).format(new Date(iso + 'T12:00:00')) : 'sin vencimiento';
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const LETRAS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+const idCorto = () => 'SS-' + Array.from(crypto.getRandomValues(new Uint8Array(6)), x => LETRAS[x % 32]).join('');
+const telWA = t => { let x = String(t || '').replace(/\D/g, ''); if (x.length === 10 && x.startsWith('3')) x = '57' + x; return x; };
+
+// Tipos (las demos primero) y planes
+$('tipos').insertAdjacentHTML('beforeend', Object.entries(TIPOS).map(([k, t], i) =>
+  `<label class="${t.demo ? 'demo' : ''}"><input type="radio" name="tipo" value="${k}" ${i === 0 ? 'checked' : ''}><span>${t.nombre}</span></label>`).join(''));
+$('plan').innerHTML = Object.entries(PLANES).map(([k, p]) => `<option value="${k}" ${k === 'CLINICA' ? 'selected' : ''}>${p.nombre} — ${p.profesionales} prof. · ${p.consultorios} consultorios</option>`).join('');
+$('desde').value = hoy();
+
+function actualizarResumen() {
+  const f = $('form'), tipo = f.tipo.value, x = calcularVencimiento(tipo, f.desde.value || hoy());
+  $('resumen').textContent = `${TIPOS[tipo].nombre} · plan ${PLANES[f.plan.value].nombre} · ${x ? 'activa hasta el ' + fechaBonita(x) + ' (inclusive)' : 'no vence'}`;
+}
+$('form').addEventListener('input', actualizarResumen);
+$('form').addEventListener('change', actualizarResumen);
+actualizarResumen();
+
+function pintar() {
+  const clave = leer(K_CLAVE, null);
+  $('sin-clave').classList.toggle('oculto', !!clave);
+  for (const id of ['generar', 'historial-caja', 'zona-clave']) $(id).classList.toggle('oculto', !clave);
+  const hist = leer(K_HIST, []);
+  $('historial').innerHTML = hist.length ? hist.map((h, i) => [h, i]).reverse().map(([h, i]) => {
+    const vencida = h.vence && h.vence < hoy();
+    return `<tr><td>${h.fecha}</td><td>${esc(h.nombre)}<div class="muted">${esc(h.ref || '')}</div></td>
+      <td><span class="tag ${TIPOS[h.tipo]?.demo ? 'demo' : ''}">${esc(TIPOS[h.tipo]?.nombre || h.tipo)}</span> ${esc(PLANES[h.plan]?.nombre || h.plan)}<div class="mono">${h.id}</div></td>
+      <td>${h.vence ? `<span class="${vencida ? 'tag venc' : ''}">${h.vence}</span>` : '—'}</td>
+      <td><button class="btn sec" data-ver="${i}" type="button">Ver</button></td></tr>`;
+  }).join('') : '<tr><td colspan="5" class="muted">Todavía no has emitido licencias.</td></tr>';
+}
+
+function mostrar(h) {
+  const enlace = `${APP}#/activar?l=${h.codigo}`;
+  const tipo = TIPOS[h.tipo], plan = PLANES[h.plan];
+  const primer = h.nombre.split(/[—\-,]/)[0].trim();
+  $('res-titulo').textContent = `Licencia ${h.id} · ${tipo.nombre} · plan ${plan.nombre} · ${h.vence ? 'hasta el ' + fechaBonita(h.vence) : 'sin vencimiento'}`;
+  $('res-enlace').value = enlace;
+  $('res-codigo').value = h.codigo;
+  $('res-mensaje').value = `¡Hola, ${primer}! ${tipo.demo ? `Aquí tienes tu demo de ${tipo.dias} días de SONRISA SMART CO, con todas las funciones.` : 'Gracias por tu compra de SONRISA SMART CO.'}
+
+1. Abre la app en el computador o celular del consultorio: ${APP}
+2. Instálala: en el menú del navegador elige «Instalar app» o «Agregar a inicio».
+3. Actívala abriendo este enlace:
+${enlace}
+
+Si el enlace no abre, entra a Ajustes → Licencia → Activar otra licencia y pega este código:
+${h.codigo}
+
+Plan ${plan.nombre} (${plan.profesionales} profesional(es), ${plan.consultorios} consultorio(s)) · ${h.vence ? `válida hasta el ${fechaBonita(h.vence)}` : 'sin vencimiento'}.
+N.º de licencia: ${h.id}.${tipo.demo ? '\n\nCuando termine la demo tus datos se conservan: al activar el plan sigues donde quedaste.' : '\n\nGuarda este mensaje: lo necesitas si cambias de equipo.'}`;
+  const wa = $('enviar-wa');
+  wa.classList.toggle('oculto', !h.tel);
+  if (h.tel) wa.href = `https://wa.me/${telWA(h.tel)}?text=${encodeURIComponent($('res-mensaje').value)}`;
+  $('resultado').classList.remove('oculto');
+}
+
+$('archivo-clave').addEventListener('change', async e => {
+  const f = e.target.files[0]; if (!f) return;
+  const msg = $('msg-clave');
+  try {
+    const obj = JSON.parse(await f.text());
+    const jwk = obj.jwk || obj;
+    if (jwk.kty !== 'EC' || !jwk.d) throw new Error('no');
+    // La clave debe corresponder a la pública que lleva la app.
+    const prueba = await firmar({ id: 'PRUEBA', n: 'prueba', p: 'PERSONAL', t: 'DEMO7' }, jwk);
+    if (!(await verificar(prueba)).ok) throw new Error('otra');
+    if (!guardar(K_CLAVE, jwk)) throw new Error('almacenamiento');
+    pintar();
+  } catch (err) {
+    msg.textContent = err.message === 'almacenamiento' ? 'Este navegador no permite guardar datos (¿modo incógnito?).'
+      : err.message === 'otra' ? 'Esa clave no corresponde a SONRISA SMART (es de otro producto).' : 'Ese archivo no es una clave privada válida.';
+    msg.className = 'aviso error';
+  }
+});
+
+$('form').addEventListener('submit', async e => {
+  e.preventDefault();
+  const f = e.target, nombre = f.nombre.value.trim().replace(/\s+/g, ' ');
+  if (nombre.length < 3) { f.nombre.focus(); return; }
+  const desde = f.desde.value || hoy();
+  const h = { id: idCorto(), nombre, tel: f.tel.value.trim(), ref: f.ref.value.trim(), fecha: hoy(), tipo: f.tipo.value, plan: f.plan.value, desde, vence: calcularVencimiento(f.tipo.value, desde) };
+  h.codigo = await firmar({ id: h.id, n: nombre, p: h.plan, t: h.tipo, e: desde, x: h.vence }, leer(K_CLAVE, null));
+  const hist = leer(K_HIST, []); hist.push(h); guardar(K_HIST, hist);
+  f.nombre.value = ''; f.tel.value = ''; f.ref.value = '';
+  pintar(); mostrar(h);
+  $('resultado').scrollIntoView({ behavior: 'smooth' });
+});
+
+const ETIQUETAS = { 'res-mensaje': 'Copiar mensaje', 'res-enlace': 'Copiar enlace', 'res-codigo': 'Copiar código' };
+document.addEventListener('click', async e => {
+  const c = e.target.closest('[data-copiar]');
+  if (c) {
+    try { await navigator.clipboard.writeText($(c.dataset.copiar).value); c.textContent = '¡Copiado!'; setTimeout(() => { c.textContent = ETIQUETAS[c.dataset.copiar]; }, 1500); }
+    catch { $(c.dataset.copiar).select(); }
+  }
+  const v = e.target.closest('[data-ver]');
+  if (v) { mostrar(leer(K_HIST, [])[Number(v.dataset.ver)]); $('resultado').scrollIntoView({ behavior: 'smooth' }); }
+});
+
+$('csv').addEventListener('click', () => {
+  const filas = [['Emitida', 'Titular', 'WhatsApp', 'Referencia', 'Tipo', 'Plan', 'Desde', 'Vence', 'Licencia', 'Código'],
+    ...leer(K_HIST, []).map(h => [h.fecha, h.nombre, h.tel || '', h.ref || '', TIPOS[h.tipo]?.nombre || h.tipo, PLANES[h.plan]?.nombre || h.plan, h.desde, h.vence || '', h.id, h.codigo])];
+  const csv = '﻿' + filas.map(f => f.map(x => `"${String(x).replace(/"/g, '""')}"`).join(';')).join('\r\n');
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv' })); a.download = `licencias-sonrisa-smart-${hoy()}.csv`; a.click();
+});
+
+$('olvidar').addEventListener('click', () => {
+  if (confirm('¿Quitar la clave de este navegador? Necesitarás el archivo para volver a emitir licencias. El historial se conserva.')) { localStorage.removeItem(K_CLAVE); pintar(); }
+});
+
+pintar();
+</script>
+</body>
+</html>

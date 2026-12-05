@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SONRISA SMART CO · Software para consultorios odontológicos</title>
+<meta name="description" content="Agenda, historia clínica, odontograma, presupuestos por WhatsApp y control de pagos para tu consultorio odontológico. Prueba gratis 7, 12 o 21 días.">
+<meta name="theme-color" content="#0B3B4A">
+<meta property="og:title" content="SONRISA SMART CO · Tu consultorio odontológico en orden">
+<meta property="og:description" content="Agenda, odontograma, presupuestos por WhatsApp y pagos. Funciona sin internet. Prueba gratis.">
+<meta property="og:image" content="icons/icon-512.png">
+<link rel="icon" href="icons/icon.svg" type="image/svg+xml">
+<link rel="manifest" href="manifest.webmanifest">
+<style>
+  :root { --tinta: #0B3B4A; --tinta-2: #46606B; --menta: #0E9F8E; --menta-2: #7FE3D6; --claro: #E3F5F2; --fondo: #F6FAFA; --borde: #DCE7E8; --muted: #6B7F88; --rojo: #E5484D; --azul: #2563EB; }
+  * { box-sizing: border-box; }
+  html { scroll-behavior: smooth; }
+  body { margin: 0; font: 16px/1.55 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--tinta); background: #fff; }
+  a { color: var(--menta); }
+  .cont { max-width: 1120px; margin: 0 auto; padding: 0 20px; }
+  .btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; font: inherit; font-weight: 700; border-radius: 12px; padding: 14px 22px; text-decoration: none; cursor: pointer; border: 1px solid transparent; transition: transform .15s, box-shadow .15s; }
+  .btn:hover { transform: translateY(-1px); }
+  .btn.prim { background: var(--menta); color: #fff; box-shadow: 0 8px 24px rgba(14,159,142,.28); }
+  .btn.sec { background: #fff; color: var(--tinta); border-color: var(--borde); }
+  .btn.osc { background: var(--tinta); color: #fff; }
+  .btn:focus-visible { outline: 3px solid rgba(14,159,142,.4); outline-offset: 2px; }
+  nav.top { position: sticky; top: 0; z-index: 10; background: rgba(255,255,255,.92); backdrop-filter: blur(8px); border-bottom: 1px solid var(--borde); }
+  nav.top .cont { display: flex; align-items: center; justify-content: space-between; height: 64px; gap: 12px; }
+  .logo { display: flex; align-items: center; gap: 10px; text-decoration: none; color: var(--tinta); font-weight: 800; letter-spacing: .05em; }
+  .logo img { width: 36px; height: 36px; } .logo b { color: var(--menta); }
+  nav.top .links { display: flex; gap: 22px; align-items: center; }
+  nav.top .links a:not(.btn) { color: var(--tinta-2); text-decoration: none; font-weight: 600; font-size: 15px; }
+  nav.top .btn { padding: 9px 16px; }
+  @media (max-width: 760px) { nav.top .links a:not(.btn) { display: none; } }
+
+  .hero { background: radial-gradient(1200px 500px at 85% -10%, var(--claro), transparent 60%), linear-gradient(#fff, var(--fondo)); padding: 64px 0 56px; }
+  .hero .cont { display: grid; gap: 40px; align-items: center; }
+  @media (min-width: 900px) { .hero .cont { grid-template-columns: 1.05fr 1fr; } }
+  .eyebrow { display: inline-block; background: var(--claro); color: var(--menta); font-weight: 700; font-size: 13px; padding: 6px 12px; border-radius: 99px; margin-bottom: 16px; }
+  h1 { font-size: clamp(32px, 5vw, 52px); line-height: 1.07; margin: 0 0 18px; letter-spacing: -.02em; }
+  h1 em { font-style: normal; color: var(--menta); }
+  .hero p.lead { font-size: 19px; color: var(--tinta-2); margin: 0 0 26px; max-width: 34em; }
+  .hero .ctas { display: flex; gap: 12px; flex-wrap: wrap; }
+  .confianza { display: flex; gap: 18px; flex-wrap: wrap; margin-top: 22px; color: var(--muted); font-size: 14px; font-weight: 600; }
+  .confianza span::before { content: "✓ "; color: var(--menta); }
+
+  .demo-odo { background: #fff; border: 1px solid var(--borde); border-radius: 20px; padding: 18px; box-shadow: 0 30px 70px rgba(11,59,74,.12); }
+  .demo-odo .barra { display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px; gap: 8px; flex-wrap: wrap; }
+  .demo-odo .barra b { font-size: 14px; }
+  .herrs { display: flex; gap: 6px; flex-wrap: wrap; }
+  .herr { font: inherit; font-size: 12.5px; font-weight: 700; border: 1px solid var(--borde); background: #fff; border-radius: 99px; padding: 5px 10px; cursor: pointer; display: inline-flex; gap: 6px; align-items: center; color: var(--tinta); }
+  .herr i { width: 10px; height: 10px; border-radius: 3px; background: var(--c); }
+  .herr.activo { box-shadow: 0 0 0 2px var(--c); border-color: var(--c); }
+  .odontograma { width: 100%; height: auto; display: block; }
+  .odontograma .sup { cursor: pointer; } .odontograma .sup:hover { opacity: .7; }
+  .odontograma .num { font-size: 12px; font-weight: 700; fill: #46606B; }
+  .demo-odo .pie { display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--borde); margin-top: 10px; padding-top: 10px; font-size: 14px; gap: 8px; flex-wrap: wrap; }
+  .demo-odo .pie b { font-size: 18px; }
+
+  section { padding: 72px 0; }
+  h2 { font-size: clamp(26px, 3.6vw, 38px); line-height: 1.15; margin: 0 0 14px; letter-spacing: -.015em; }
+  .sub { color: var(--tinta-2); font-size: 18px; max-width: 40em; margin: 0 0 36px; }
+  .centrado { text-align: center; } .centrado .sub { margin-left: auto; margin-right: auto; }
+
+  .dolores { background: var(--tinta); color: #fff; }
+  .dolores .sub { color: #B9D3D8; }
+  .cols3 { display: grid; gap: 18px; } @media (min-width: 760px) { .cols3 { grid-template-columns: repeat(3, 1fr); } }
+  .dolor { background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.12); border-radius: 16px; padding: 22px; }
+  .dolor s { color: #F7A4A7; text-decoration-thickness: 2px; display: block; margin-bottom: 8px; font-weight: 600; }
+  .dolor p { margin: 0; color: #DCEDEF; }
+
+  .funciones { display: grid; gap: 16px; } @media (min-width: 640px) { .funciones { grid-template-columns: 1fr 1fr; } } @media (min-width: 980px) { .funciones { grid-template-columns: repeat(3, 1fr); } }
+  .func { border: 1px solid var(--borde); border-radius: 16px; padding: 22px; background: #fff; }
+  .func .ico { width: 44px; height: 44px; border-radius: 12px; background: var(--claro); color: var(--menta); display: grid; place-items: center; margin-bottom: 12px; }
+  .func .ico svg { width: 24px; height: 24px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+  .func h3 { margin: 0 0 6px; font-size: 18px; } .func p { margin: 0; color: var(--tinta-2); font-size: 15px; }
+
+  .pasos { display: grid; gap: 16px; counter-reset: p; } @media (min-width: 760px) { .pasos { grid-template-columns: repeat(3, 1fr); } }
+  .paso { position: relative; padding: 24px 22px 22px; border-radius: 16px; background: var(--fondo); border: 1px solid var(--borde); }
+  .paso::before { counter-increment: p; content: counter(p); position: absolute; top: -16px; left: 22px; width: 34px; height: 34px; border-radius: 50%; background: var(--menta); color: #fff; font-weight: 800; display: grid; place-items: center; }
+  .paso h3 { margin: 8px 0 6px; font-size: 18px; } .paso p { margin: 0; color: var(--tinta-2); }
+
+  #planes { background: var(--fondo); }
+  .periodo { display: inline-flex; background: #fff; border: 1px solid var(--borde); border-radius: 12px; padding: 4px; margin-bottom: 30px; }
+  .periodo button { font: inherit; font-weight: 700; border: 0; background: none; padding: 9px 16px; border-radius: 9px; cursor: pointer; color: var(--tinta-2); }
+  .periodo button.activo { background: var(--tinta); color: #fff; }
+  .periodo small { color: var(--menta); font-weight: 800; }
+  .periodo button.activo small { color: var(--menta-2); }
+  .planes { display: grid; gap: 18px; text-align: left; } @media (min-width: 860px) { .planes { grid-template-columns: repeat(3, 1fr); } }
+  .plan { background: #fff; border: 1px solid var(--borde); border-radius: 20px; padding: 26px; display: flex; flex-direction: column; }
+  .plan.dest { border: 2px solid var(--menta); box-shadow: 0 20px 50px rgba(14,159,142,.15); position: relative; }
+  .plan.dest::before { content: "Más elegido"; position: absolute; top: -13px; left: 26px; background: var(--menta); color: #fff; font-size: 12px; font-weight: 800; padding: 4px 10px; border-radius: 99px; }
+  .plan h3 { margin: 0; font-size: 20px; } .plan .para { color: var(--muted); font-size: 14px; margin: 2px 0 16px; }
+  .precio { font-size: 36px; font-weight: 800; letter-spacing: -.02em; } .precio small { font-size: 15px; color: var(--muted); font-weight: 600; }
+  .equiv { color: var(--muted); font-size: 13px; min-height: 20px; margin-bottom: 14px; }
+  .plan ul { list-style: none; padding: 0; margin: 0 0 22px; display: grid; gap: 8px; font-size: 15px; }
+  .plan li::before { content: "✓"; color: var(--menta); font-weight: 800; margin-right: 8px; }
+  .plan .btn { margin-top: auto; }
+  .nota-precios { color: var(--muted); font-size: 14px; margin-top: 20px; }
+
+  .pedir { background: linear-gradient(135deg, var(--tinta), #0E5560); color: #fff; border-radius: 24px; padding: 36px; display: grid; gap: 28px; }
+  @media (min-width: 860px) { .pedir { grid-template-columns: 1fr 1fr; align-items: center; } }
+  .pedir h2 { color: #fff; } .pedir p { color: #CFE3E6; }
+  .pedir form { background: #fff; border-radius: 18px; padding: 22px; color: var(--tinta); }
+  .pedir label { display: grid; gap: 5px; font-weight: 600; font-size: 14px; margin-bottom: 12px; }
+  .pedir input { font: inherit; padding: 11px 12px; border: 1px solid var(--borde); border-radius: 10px; width: 100%; }
+  .dias { display: flex; gap: 8px; margin-bottom: 16px; border: 0; padding: 0; }
+  .dias legend { font-weight: 600; font-size: 14px; margin-bottom: 6px; }
+  .dias label { margin: 0; flex: 1; display: block; }
+  .dias input { position: absolute; opacity: 0; width: 1px; }
+  .dias span { display: block; text-align: center; padding: 12px 6px; border: 1px solid var(--borde); border-radius: 12px; cursor: pointer; font-weight: 800; font-size: 18px; }
+  .dias span small { display: block; font-size: 12px; font-weight: 600; color: var(--muted); }
+  .dias input:checked + span { background: var(--menta); border-color: var(--menta); color: #fff; }
+  .dias input:checked + span small { color: #E3F5F2; }
+  .dias input:focus-visible + span { outline: 3px solid rgba(14,159,142,.4); }
+  .pedir form .btn { width: 100%; }
+
+  .faq { max-width: 780px; margin: 0 auto; }
+  .faq details { border-bottom: 1px solid var(--borde); padding: 16px 0; }
+  .faq summary { font-weight: 700; cursor: pointer; font-size: 17px; list-style: none; display: flex; justify-content: space-between; gap: 12px; }
+  .faq summary::after { content: "+"; color: var(--menta); font-size: 22px; line-height: 1; }
+  .faq details[open] summary::after { content: "−"; }
+  .faq p { color: var(--tinta-2); margin: 10px 0 0; }
+
+  footer { background: var(--tinta); color: #9FBAC0; padding: 30px 0; font-size: 14px; }
+  footer .cont { display: flex; justify-content: space-between; gap: 16px; flex-wrap: wrap; align-items: center; }
+  footer a { color: #fff; }
+  .wa-flot { position: fixed; right: 18px; bottom: 18px; width: 56px; height: 56px; border-radius: 50%; background: #25D366; display: grid; place-items: center; box-shadow: 0 8px 24px rgba(0,0,0,.2); z-index: 20; }
+  .wa-flot svg { width: 30px; height: 30px; fill: #fff; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .btn { transition: none; } }
+</style>
+</head>
+<body>
+<nav class="top"><div class="cont">
+  <a class="logo" href="#"><img src="icons/icon.svg" alt=""><span>SONRISA <b>SMART</b></span></a>
+  <div class="links"><a href="#funciones">Funciones</a><a href="#planes">Planes</a><a href="#preguntas">Preguntas</a><a href="app.html">Entrar</a><a class="btn prim" href="#demo">Prueba gratis</a></div>
+</div></nav>
+
+<header class="hero"><div class="cont">
+  <div>
+    <span class="eyebrow">Para odontólogos y clínicas dentales en Colombia</span>
+    <h1>Tu consultorio en orden, <em>de la cita al pago</em>.</h1>
+    <p class="lead">Agenda, historia clínica, odontograma, presupuestos que salen por WhatsApp y control de abonos. Todo en una app que funciona en tu computador, tablet o celular, incluso sin internet.</p>
+    <div class="ctas"><a class="btn prim" href="#demo">Pedir demo gratis</a><a class="btn sec" href="#planes">Ver planes</a></div>
+    <div class="confianza"><span>Demo de 7, 12 o 21 días</span><span>Sin tarjeta</span><span>Tus datos se quedan en tu equipo</span></div>
+  </div>
+  <div class="demo-odo" aria-label="Odontograma de muestra">
+    <div class="barra"><b>Pruébalo: toca un diente</b><div class="herrs" id="herrs"></div></div>
+    <div id="odo"></div>
+    <div class="pie"><span id="pend">Marca caries o extracciones y mira el presupuesto.</span><span>Presupuesto: <b id="total">$ 0</b></span></div>
+  </div>
+</div></header>
+
+<section class="dolores"><div class="cont">
+  <h2>Lo que deja de pasar en tu consultorio</h2>
+  <p class="sub">Si hoy trabajas con cuaderno, Excel y chats sueltos, esto te suena.</p>
+  <div class="cols3">
+    <div class="dolor"><s>Pacientes que no llegan a la cita</s><p>Recordatorio por WhatsApp desde la agenda, con fecha, hora y dirección, en un toque.</p></div>
+    <div class="dolor"><s>Presupuestos que nadie vuelve a mirar</s><p>Del odontograma al presupuesto con precios, en PDF con tu logo y enviado por WhatsApp. Ves cuáles se aceptaron.</p></div>
+    <div class="dolor"><s>«¿Cuánto me falta por pagar?»</s><p>Cada abono queda registrado y el saldo de cada paciente se calcula solo. Sabes cuánto tienes por cobrar.</p></div>
+  </div>
+</div></section>
+
+<section id="funciones"><div class="cont">
+  <div class="centrado"><h2>Todo lo que usas a diario, en un solo lugar</h2><p class="sub">Pensado para el consultorio colombiano: pesos, Nequi y Daviplata, WhatsApp y documentos con tu marca.</p></div>
+  <div class="funciones">
+    <div class="func"><div class="ico"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/></svg></div><h3>Agenda</h3><p>Vista por día y por semana, filtros por profesional y consultorio, aviso de citas que se cruzan y estados (confirmada, atendida, no asistió).</p></div>
+    <div class="func"><div class="ico"><svg viewBox="0 0 24 24"><path d="M12 5c-2-1.5-5-1.7-6.8-.3C3 6.4 3.2 9.5 4 12c.7 2.2 1 4.2 1.4 6.4.3 1.8.8 3.6 2 3.6 1.5 0 1.5-2.6 2.2-4.4.4-1.2 1.2-1.7 2.4-1.7s2 .5 2.4 1.7c.7 1.8.7 4.4 2.2 4.4 1.2 0 1.7-1.8 2-3.6.4-2.2.7-4.2 1.4-6.4.8-2.5 1-5.6-1.2-7.3C17 3.3 14 3.5 12 5z"/></svg></div><h3>Odontograma</h3><p>Por pieza y por superficie, dentición permanente, temporal o mixta. Rojo lo pendiente, azul lo realizado.</p></div>
+    <div class="func"><div class="ico"><svg viewBox="0 0 24 24"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z"/><path d="M14 3v6h6M8 13h8M8 17h5"/></svg></div><h3>Historia clínica</h3><p>Antecedentes con alerta de alergias, evoluciones por cita y la historia completa lista para imprimir.</p></div>
+    <div class="func"><div class="ico"><svg viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h4"/></svg></div><h3>Presupuestos</h3><p>Desde tu catálogo de precios o directo desde el odontograma. Descuentos, PDF con logo y envío por WhatsApp.</p></div>
+    <div class="func"><div class="ico"><svg viewBox="0 0 24 24"><rect x="2" y="6" width="20" height="13" rx="2"/><path d="M2 10h20M6 15h4"/></svg></div><h3>Pagos y saldos</h3><p>Abonos en efectivo, transferencia, Nequi o Daviplata. Saldo por paciente, ingresos del mes y cartera por cobrar.</p></div>
+    <div class="func"><div class="ico"><svg viewBox="0 0 24 24"><path d="M9 12l2 2 4-4"/><path d="M12 3l7 3v6c0 4.5-3 7.5-7 9-4-1.5-7-4.5-7-9V6z"/></svg></div><h3>Recetas y consentimientos</h3><p>Plantillas editables que se llenan con los datos del paciente, con espacio para firmas. Imprime o guarda en PDF.</p></div>
+  </div>
+</div></section>
+
+<section style="background:var(--fondo)"><div class="cont">
+  <div class="centrado"><h2>Empieza en 3 pasos</h2><p class="sub">Sin instalar programas ni pagar servidor.</p></div>
+  <div class="pasos">
+    <div class="paso"><h3>Pide tu demo</h3><p>Elige 7, 12 o 21 días y te llega tu licencia por WhatsApp.</p></div>
+    <div class="paso"><h3>Ábrela e instálala</h3><p>Se instala como app en tu computador, tablet o celular. Funciona aunque se caiga el internet.</p></div>
+    <div class="paso"><h3>Sigue con tus datos</h3><p>Si te convence, activas tu plan y continúas donde quedaste. No pierdes nada de lo que registraste.</p></div>
+  </div>
+</div></section>
+
+<section id="planes" class="centrado"><div class="cont">
+  <h2>Planes claros, en pesos</h2>
+  <p class="sub">Todos los planes incluyen todas las funciones y pacientes ilimitados. Cambia según cuántos profesionales y consultorios tengas.</p>
+  <div class="periodo" role="group" aria-label="Forma de pago">
+    <button data-periodo="mensual" class="activo">Mensual</button><button data-periodo="anual">Anual <small>2 meses gratis</small></button><button data-periodo="vitalicia">Pago único</button>
+  </div>
+  <div class="planes" id="planes-lista"></div>
+  <p class="nota-precios">Precios en pesos colombianos. Pagas por transferencia, Nequi, Bold o tarjeta, y te llega la licencia por WhatsApp.</p>
+</div></section>
+
+<section id="demo"><div class="cont">
+  <div class="pedir">
+    <div><h2>Pruébala gratis en tu consultorio</h2>
+      <p>Tú eliges cuánto tiempo necesitas para decidir. Tiene todas las funciones; no te pedimos tarjeta.</p>
+      <p>Te respondemos por WhatsApp con tu licencia y te ayudamos a configurar tu consultorio.</p></div>
+    <form id="f-demo">
+      <fieldset class="dias"><legend>¿Cuántos días de demo?</legend>
+        <label><input type="radio" name="dias" value="7" checked><span>7<small>días</small></span></label>
+        <label><input type="radio" name="dias" value="12"><span>12<small>días</small></span></label>
+        <label><input type="radio" name="dias" value="21"><span>21<small>días</small></span></label>
+      </fieldset>
+      <label>Tu nombre<input name="nombre" required maxlength="60" placeholder="Dra. Laura Gómez" autocomplete="name"></label>
+      <label>Consultorio o clínica<input name="clinica" required maxlength="60" placeholder="Sonríe Dental"></label>
+      <label>Ciudad<input name="ciudad" maxlength="40" placeholder="Medellín"></label>
+      <button class="btn prim">Pedir mi demo por WhatsApp</button>
+    </form>
+  </div>
+</div></section>
+
+<section id="preguntas" style="padding-top:20px"><div class="cont">
+  <div class="centrado"><h2>Preguntas frecuentes</h2></div>
+  <div class="faq">
+    <details><summary>¿Necesito internet para usarla?</summary><p>No para trabajar: una vez instalada, la agenda, las fichas y los presupuestos funcionan sin conexión. Solo necesitas internet para enviar los mensajes de WhatsApp.</p></details>
+    <details><summary>¿Dónde quedan guardados los datos de mis pacientes?</summary><p>En el equipo donde usas la app, no en un servidor ajeno. Por eso trae una copia de seguridad de un toque: descárgala cada semana y guárdala en tu Drive o una USB. Con esa copia también pasas todo a otro equipo.</p></details>
+    <details><summary>¿Qué pasa cuando termina la demo?</summary><p>Tus datos se conservan y puedes seguir viéndolos y exportándolos. Para seguir registrando, activas un plan y continúas donde quedaste.</p></details>
+    <details><summary>¿Puedo importar mis pacientes de Excel?</summary><p>Sí. Guardas tu lista como CSV desde Excel y la app los importa, evitando duplicados por documento.</p></details>
+    <details><summary>¿Sirve en computador, tablet y celular?</summary><p>Sí. Se abre en el navegador y se instala como app en Windows, Mac, Android, iPhone y iPad.</p></details>
+    <details><summary>¿Hace facturación electrónica?</summary><p>Todavía no. Los presupuestos y recibos no reemplazan la factura electrónica de la DIAN. Está en el plan de mejoras.</p></details>
+  </div>
+</div></section>
+
+<footer><div class="cont"><span><b style="color:#fff">SONRISA SMART CO</b> · un producto de JC Soluciones Tecnológicas</span><span><a href="app.html">Entrar a la app</a> · <a href="https://wa.me/573126387467" target="_blank" rel="noopener">WhatsApp +57 312 638 7467</a></span></div></footer>
+
+<a class="wa-flot" href="https://wa.me/573126387467?text=Hola%2C%20quiero%20informaci%C3%B3n%20de%20SONRISA%20SMART%20CO" target="_blank" rel="noopener" aria-label="Escríbenos por WhatsApp"><svg viewBox="0 0 24 24"><path d="M17.5 14.4c-.3-.1-1.8-.9-2-1-.3-.1-.5-.1-.7.1-.2.3-.8 1-.9 1.2-.2.2-.3.2-.6.1-.3-.1-1.3-.5-2.4-1.5-.9-.8-1.5-1.8-1.7-2.1-.2-.3 0-.5.1-.6l.4-.5c.2-.2.2-.3.3-.5.1-.2 0-.4 0-.5l-.9-2.2c-.2-.6-.5-.5-.7-.5h-.6c-.2 0-.5.1-.8.4-.3.3-1 1-1 2.5s1.1 2.9 1.2 3.1c.1.2 2.1 3.2 5.1 4.5.7.3 1.3.5 1.7.6.7.2 1.4.2 1.9.1.6-.1 1.8-.7 2-1.4.2-.7.2-1.3.2-1.4-.1-.2-.3-.2-.6-.4zM12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2z"/></svg></a>
+
+<script type="module">
+import { svg, aplicar, pendientes, CONDICIONES } from './js/odontograma.js';
+import { PLANES } from './js/licencia.js';
+
+const WA = '573126387467';
+const dinero = n => new Intl.NumberFormat('es-CO', { style: 'currency', currency: 'COP', maximumFractionDigits: 0 }).format(n);
+
+// Precios en COP. Para cambiarlos, edita solo esta tabla.
+const PRECIOS = {
+  PERSONAL: { mensual: 69900, anual: 699000, vitalicia: 1490000, para: 'Odontólogo independiente' },
+  CLINICA: { mensual: 99900, anual: 999000, vitalicia: 2190000, para: 'Consultorio con equipo' },
+  PRO: { mensual: 149900, anual: 1490000, vitalicia: 3290000, para: 'Clínica con varias sedes o sillones' },
+};
+
+let periodo = 'mensual';
+function pintarPlanes() {
+  document.getElementById('planes-lista').innerHTML = Object.entries(PLANES).map(([k, p]) => {
+    const pr = PRECIOS[k], valor = pr[periodo];
+    const sufijo = periodo === 'mensual' ? '/mes' : periodo === 'anual' ? '/año' : ' una vez';
+    const equiv = periodo === 'anual' ? `Equivale a ${dinero(Math.round(valor / 12))} al mes` : periodo === 'vitalicia' ? 'Sin mensualidades. Incluye las actualizaciones de la versión.' : '';
+    const texto = `Hola, quiero el plan ${p.nombre} (${periodo === 'vitalicia' ? 'pago único' : periodo}) de SONRISA SMART CO.`;
+    return `<div class="plan ${k === 'CLINICA' ? 'dest' : ''}"><h3>${p.nombre}</h3><p class="para">${pr.para}</p>
+      <div class="precio">${dinero(valor)}<small>${sufijo}</small></div><div class="equiv">${equiv}</div>
+      <ul><li>${p.profesionales === 1 ? '1 profesional' : `Hasta ${p.profesionales} profesionales`}</li><li>Hasta ${p.consultorios} consultorios</li><li>Pacientes ilimitados</li><li>Odontograma, presupuestos y pagos</li><li>Recetas y consentimientos con tu logo</li><li>Funciona sin internet</li></ul>
+      <a class="btn ${k === 'CLINICA' ? 'prim' : 'osc'}" target="_blank" rel="noopener" href="https://wa.me/${WA}?text=${encodeURIComponent(texto)}">Quiero este plan</a></div>`;
+  }).join('');
+}
+document.querySelectorAll('[data-periodo]').forEach(b => b.onclick = () => {
+  periodo = b.dataset.periodo;
+  document.querySelectorAll('[data-periodo]').forEach(x => x.classList.toggle('activo', x === b));
+  pintarPlanes();
+});
+pintarPlanes();
+
+// Odontograma de muestra (no guarda nada)
+const PRECIO_DEMO = { caries: 120000, exodoncia: 120000, endodoncia_ind: 450000, corona_ind: 900000, fractura: 120000 };
+const HERR = ['caries', 'exodoncia', 'endodoncia_ind', 'corona_ind', 'resina'];
+let marcas = { 16: { s: { O: 'caries' } }, 26: { s: { O: 'resina' } }, 36: { s: {}, t: 'endodoncia' } }, h = 'caries';
+const pintarOdo = () => {
+  document.getElementById('herrs').innerHTML = HERR.map(k => `<button class="herr ${k === h ? 'activo' : ''}" data-h="${k}" style="--c:${CONDICIONES[k].color}"><i></i>${CONDICIONES[k].nombre.replace(' indicada', '')}</button>`).join('');
+  document.getElementById('odo').innerHTML = svg(marcas, 'permanente');
+  const p = pendientes(marcas);
+  const total = p.reduce((a, x) => a + (PRECIO_DEMO[x.cond] || 0) * (CONDICIONES[x.cond].sup ? x.sup.length : 1), 0);
+  document.getElementById('total').textContent = dinero(total);
+  document.getElementById('pend').textContent = p.length ? `${p.length} pendiente(s): ${p.map(x => x.diente).join(', ')}` : 'Nada pendiente.';
+};
+document.querySelector('.demo-odo').addEventListener('click', e => {
+  const b = e.target.closest('[data-h]'); if (b) { h = b.dataset.h; pintarOdo(); return; }
+  const pz = e.target.closest('.pieza'); if (!pz) return;
+  marcas = aplicar(marcas, pz.dataset.diente, e.target.closest('[data-sup]')?.dataset.sup, h);
+  pintarOdo();
+});
+pintarOdo();
+
+// Pedir demo
+document.getElementById('f-demo').onsubmit = e => {
+  e.preventDefault();
+  const f = e.target;
+  const texto = `Hola, quiero probar SONRISA SMART CO.\n\nNombre: ${f.nombre.value.trim()}\nConsultorio: ${f.clinica.value.trim()}${f.ciudad.value.trim() ? '\nCiudad: ' + f.ciudad.value.trim() : ''}\nDemo de: ${f.dias.value} días`;
+  window.open(`https://wa.me/${WA}?text=${encodeURIComponent(texto)}`, '_blank', 'noopener');
+};
+</script>
+</body>
+</html>

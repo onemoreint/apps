@@ -1,0 +1,93 @@
+name: Copito · app de Mac
+
+# Compila Copito.app y Copito.dmg en un Mac de GitHub (Apple silicon) cada vez que cambia copito/mac.
+# El .dmg queda en la pestaña Actions › este flujo › Artifacts.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'copito/mac/**'
+      - '.github/workflows/copito-mac.yml'
+  pull_request:
+    paths:
+      - 'copito/mac/**'
+  workflow_dispatch:
+    inputs:
+      capturas:
+        description: 'Subir capturas de la prueba de humo a la rama'
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: macos-latest
+    defaults:
+      run:
+        working-directory: copito/mac
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            copito
+            .github
+
+      - name: Versión de Swift
+        run: swift --version
+
+      - name: Compilar app y DMG
+        run: VERSION=$(cat ../version.json | python3 -c 'import json,sys;print(json.load(sys.stdin)["version"])') BUILD=${{ github.run_number }} ./scripts/build-app.sh
+
+      - name: Revisar el paquete
+        run: |
+          plutil -lint build/Copito.app/Contents/Info.plist
+          codesign --verify --deep --strict build/Copito.app
+          file build/Copito.app/Contents/MacOS/Copito
+          ls -lh build/Copito.dmg
+
+      - name: Prueba de humo (abre la app, deja nevar y manda un tren)
+        run: |
+          defaults write com.jcsoluciones.copito amount -float 1.0
+          defaults write com.jcsoluciones.copito wind -float 0.3
+          open build/Copito.app
+          open /Applications
+          open "$HOME"
+          sleep 45
+          mkdir -p qa
+          pgrep -x Copito || { echo "::error::Copito se cerró"; ls ~/Library/Logs/DiagnosticReports/ || true; cat ~/Library/Logs/DiagnosticReports/Copito* 2>/dev/null | head -80; exit 1; }
+          screencapture -x qa/1-nieve.png
+          swift scripts/ventanas.swift | tee qa/ventanas.txt
+          TOKEN=$(printf '%s' '{"de":"José","nota":"¡Feliz Navidad desde la prueba automática!","regalo":"muneco"}' | base64 | tr '+/' '-_' | tr -d '=\n')
+          open "copito://regalo#$TOKEN"
+          sleep 7
+          screencapture -x qa/2-tren.png
+          sleep 14
+          screencapture -x qa/3-despues.png
+          pgrep -x Copito || { echo "::error::Copito se cerró con el tren"; exit 1; }
+          ls -lh qa
+
+      - name: Subir capturas a la rama
+        if: github.event_name == 'workflow_dispatch' && inputs.capturas
+        run: |
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add qa
+          git commit -m "copito: capturas de la prueba de humo" && git push || true
+
+      - name: Publicar el .dmg en la landing
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        run: |
+          mkdir -p ../descargas
+          cp build/Copito.dmg ../descargas/Copito.dmg
+          git config user.name "github-actions"
+          git config user.email "github-actions@users.noreply.github.com"
+          git add ../descargas/Copito.dmg
+          git commit -m "copito: Copito.dmg compilado (run ${{ github.run_number }})" && git pull --rebase && git push || true
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Copito-dmg
+          path: copito/mac/build/Copito.dmg
+          retention-days: 30

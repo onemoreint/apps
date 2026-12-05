@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Te llegó un tren de Navidad · Copito</title>
+<meta name="description" content="Alguien te mandó un tren de Navidad con un mensaje. Ábrelo aquí o en tu Mac con Copito.">
+<meta property="og:title" content="🚂 Te llegó un tren de Navidad">
+<meta property="og:description" content="Ábrelo para leer el mensaje que te mandaron.">
+<meta name="theme-color" content="#0b1026">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
+<style>
+  :root { --rojo:#d62839; --oro:#f2c14e; --noche:#0b1026; --nieve:#fbfdff; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html,body { height:100%; }
+  body { font-family: "Avenir Next", "Segoe UI", system-ui, sans-serif; color:#fff; overflow:hidden;
+    background: linear-gradient(#0b1026 0%, #1d2b55 55%, #3b5a8c 100%); }
+  canvas#nieve { position:fixed; inset:0; pointer-events:none; z-index:1; }
+  .suelo { position:fixed; left:-5%; right:-5%; bottom:-60px; height:170px; background:#eef4fb; border-radius:50% 50% 0 0 / 60px 60px 0 0; z-index:2; }
+  .escena { position:fixed; left:0; right:0; bottom:88px; height:260px; z-index:3; }
+  #tren { position:absolute; bottom:0; left:100%; width:330px; transition: left 4.5s cubic-bezier(.15,.7,.2,1); }
+  #tren.llego { left: calc(50% - 165px); }
+  #tren.sale { left: -420px; transition: left 4.5s cubic-bezier(.7,0,.9,.4); }
+  .rueda { transform-box: fill-box; transform-origin: center; animation: gira .6s linear infinite; }
+  #tren.quieto .rueda { animation-play-state: paused; }
+  @keyframes gira { to { transform: rotate(-360deg); } }
+  .humo { position:absolute; width:16px; height:16px; border-radius:50%; background:rgba(255,255,255,.85); animation: humo 1.5s ease-out forwards; z-index:4; }
+  @keyframes humo { to { transform: translate(28px,-80px) scale(2.6); opacity:0; } }
+  .carta { position:fixed; left:50%; top:12%; transform: translateX(-50%) scale(0); z-index:5; width:min(420px, 90vw);
+    background:#fffdf6; color:#2b1d14; border:4px solid var(--rojo); border-radius:22px; padding:26px 26px 22px; text-align:center;
+    box-shadow: 0 20px 60px rgba(0,0,0,.45); transition: transform .45s cubic-bezier(.3,1.6,.5,1); }
+  .carta.abierta { transform: translateX(-50%) scale(1); }
+  .carta .de { font-size:14px; letter-spacing:.06em; text-transform:uppercase; color:var(--rojo); font-weight:700; }
+  .carta .nota { font-size:22px; line-height:1.35; margin:12px 0 18px; font-weight:600; white-space:pre-wrap; word-wrap:break-word; }
+  .carta .lleva { font-size:15px; color:#6b5a4c; margin-bottom:16px; }
+  .btns { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:12px 18px; border-radius:999px; font-weight:700; font-size:15px;
+    text-decoration:none; border:0; cursor:pointer; font-family:inherit; }
+  .btn.rojo { background:var(--rojo); color:#fff; }
+  .btn.claro { background:#f1ebe0; color:#2b1d14; }
+  .btn.blanco { background:#fff; color:var(--noche); }
+  .crear { position:fixed; inset:0; z-index:6; display:none; align-items:center; justify-content:center; padding:20px; }
+  .crear.visible { display:flex; }
+  .crear form { width:min(440px, 100%); background:rgba(11,16,38,.82); backdrop-filter: blur(10px); border:1px solid rgba(255,255,255,.18);
+    border-radius:22px; padding:26px; display:grid; gap:12px; }
+  .crear h1 { font-size:26px; line-height:1.2; }
+  .crear p { color:#c9d6ee; font-size:15px; }
+  .crear label { font-size:13px; color:#c9d6ee; display:grid; gap:6px; }
+  .crear input, .crear textarea, .crear select { font:inherit; font-size:16px; padding:11px 13px; border-radius:12px; border:1px solid rgba(255,255,255,.25);
+    background:rgba(255,255,255,.08); color:#fff; }
+  .crear textarea { resize:vertical; min-height:84px; }
+  .crear option { color:#000; }
+  .contador { font-size:12px; color:#9fb1d1; text-align:right; margin-top:-6px; }
+  .marca { position:fixed; top:16px; left:18px; z-index:7; font-weight:800; font-size:18px; color:#fff; text-decoration:none; }
+  .marca span { color:#9fd8ff; }
+  .aviso { position:fixed; bottom:16px; left:50%; transform:translateX(-50%); z-index:7; background:#fff; color:#0b1026; padding:10px 16px; border-radius:999px; font-weight:700; font-size:14px; opacity:0; transition:opacity .3s; }
+  .aviso.ver { opacity:1; }
+  @media (prefers-reduced-motion: reduce) { #tren, #tren.sale { transition:none; } .rueda { animation:none; } }
+</style>
+</head>
+<body>
+<a class="marca" href="../">❄︎ <span>Copito</span></a>
+<canvas id="nieve" aria-hidden="true"></canvas>
+<div class="suelo"></div>
+
+<div class="escena" aria-hidden="true">
+  <svg id="tren" viewBox="-14 -8 250 90" xmlns="http://www.w3.org/2000/svg">
+    <g transform="translate(0,82) scale(1,-1)">
+      <polygon points="-10,6 4,6 4,22" fill="#f2c14e"/>
+      <rect x="0" y="12" width="54" height="26" rx="6" fill="#c0392b"/>
+      <rect x="47" y="12" width="34" height="44" rx="3" fill="#922b21"/>
+      <rect x="55" y="35" width="18" height="14" rx="2" fill="#ffe9a8"/>
+      <rect x="43" y="56" width="42" height="5" rx="2" fill="#1b1b1f"/>
+      <rect x="10" y="37" width="10" height="18" fill="#1b1b1f"/>
+      <rect x="7" y="54" width="16" height="5" rx="1" fill="#1b1b1f"/>
+      <circle cx="36" cy="41" r="4" fill="#f2c14e"/>
+      <rect x="79" y="12" width="14" height="4" fill="#1b1b1f"/>
+      <rect x="92" y="8" width="58" height="22" rx="3" fill="#1e8449"/>
+      <rect x="92" y="28" width="58" height="3" fill="#f2c14e"/>
+      <rect x="149" y="12" width="14" height="4" fill="#1b1b1f"/>
+      <rect x="162" y="8" width="58" height="22" rx="3" fill="#1f4e79"/>
+      <rect x="162" y="28" width="58" height="3" fill="#f2c14e"/>
+      <g id="carga"></g>
+      <rect x="190" y="31" width="12" height="16" rx="4" fill="#1e8449"/>
+      <circle cx="196" cy="52" r="6" fill="#f5cba7"/>
+      <polygon points="189,55 203,55 207,66" fill="#d62839"/>
+      <circle cx="207" cy="66" r="2.5" fill="#fff"/>
+      <rect x="175" y="35" width="14" height="10" rx="1" fill="#fff"/>
+      <circle cx="182" cy="40" r="2.4" fill="#d62839"/>
+      <g fill="#2b2b33" stroke="#6c6c78" stroke-width="1">
+        <g class="rueda"><circle cx="12" cy="9" r="9"/><path d="M6 9h12M12 3v12" stroke="#9a9aa6" stroke-width="1.5"/></g>
+        <g class="rueda"><circle cx="34" cy="9" r="9"/><path d="M28 9h12M34 3v12" stroke="#9a9aa6" stroke-width="1.5"/></g>
+        <g class="rueda"><circle cx="64" cy="9" r="9"/><path d="M58 9h12M64 3v12" stroke="#9a9aa6" stroke-width="1.5"/></g>
+        <g class="rueda"><circle cx="104" cy="9" r="7"/><path d="M99 9h10M104 4v10" stroke="#9a9aa6" stroke-width="1.5"/></g>
+        <g class="rueda"><circle cx="138" cy="9" r="7"/><path d="M133 9h10M138 4v10" stroke="#9a9aa6" stroke-width="1.5"/></g>
+        <g class="rueda"><circle cx="174" cy="9" r="7"/><path d="M169 9h10M174 4v10" stroke="#9a9aa6" stroke-width="1.5"/></g>
+        <g class="rueda"><circle cx="208" cy="9" r="7"/><path d="M203 9h10M208 4v10" stroke="#9a9aa6" stroke-width="1.5"/></g>
+      </g>
+    </g>
+  </svg>
+</div>
+
+<section class="carta" id="carta" role="dialog" aria-live="polite">
+  <div class="de" id="de"></div>
+  <div class="nota" id="nota"></div>
+  <div class="lleva" id="lleva"></div>
+  <div class="btns">
+    <a class="btn rojo" id="abrirMac" href="#">❄︎ Abrir en mi Mac</a>
+    <a class="btn claro" href="../#descargar">Descargar Copito gratis</a>
+    <button class="btn claro" id="responder" type="button">Mandar uno de vuelta</button>
+  </div>
+</section>
+
+<section class="crear" id="crear">
+  <form id="form">
+    <h1>🚂 Manda un tren de Navidad</h1>
+    <p>Escribe un mensaje, elige qué lleva el tren y comparte el enlace. Tu amigo lo ve en su navegador, o en su escritorio si tiene Copito en el Mac.</p>
+    <label>Tu nombre <input id="fDe" maxlength="40" autocomplete="name" placeholder="Ej: José"></label>
+    <label>Tu mensaje <textarea id="fNota" maxlength="180" placeholder="¡Feliz Navidad! Que el 2027 te traiga salud y muchos sueños cumplidos."></textarea></label>
+    <div class="contador"><span id="cuenta">0</span>/180</div>
+    <label>El tren lleva
+      <select id="fRegalo">
+        <option value="regalo">🎁 Un regalo</option>
+        <option value="muneco">☃️ Un muñeco de nieve</option>
+        <option value="arbol">🎄 Un arbolito</option>
+      </select>
+    </label>
+    <div class="btns">
+      <button class="btn rojo" type="submit">Enviar por WhatsApp</button>
+      <button class="btn blanco" type="button" id="copiar">Copiar enlace</button>
+      <button class="btn claro" type="button" id="probar">Verlo yo</button>
+    </div>
+  </form>
+</section>
+<div class="aviso" id="aviso">¡Enlace copiado!</div>
+
+<script>
+(() => {
+  const $ = (id) => document.getElementById(id);
+  const LLEVA = { regalo: '🎁 El tren te trae un regalo', muneco: '☃️ El tren te trae un muñeco de nieve', arbol: '🎄 El tren te trae un arbolito' };
+
+  // --- base64url <-> JSON con UTF-8 (tildes y emojis) ---
+  const enc = (obj) => {
+    const bytes = new TextEncoder().encode(JSON.stringify(obj));
+    let bin = ''; bytes.forEach((b) => (bin += String.fromCharCode(b)));
+    return btoa(bin).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+  const dec = (s) => {
+    try {
+      s = s.replace(/-/g, '+').replace(/_/g, '/');
+      while (s.length % 4) s += '=';
+      const bin = atob(s);
+      const bytes = Uint8Array.from(bin, (c) => c.charCodeAt(0));
+      const o = JSON.parse(new TextDecoder().decode(bytes));
+      return { de: String(o.de || '').slice(0, 40), nota: String(o.nota || '').slice(0, 180), regalo: LLEVA[o.regalo] ? o.regalo : 'regalo' };
+    } catch { return null; }
+  };
+  const linkPara = (g) => location.origin + location.pathname + '#' + enc(g);
+
+  // --- nieve ---
+  const cv = $('nieve'), ctx = cv.getContext('2d');
+  let W, H, copos = [];
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  const medir = () => {
+    W = cv.width = innerWidth * devicePixelRatio; H = cv.height = innerHeight * devicePixelRatio;
+    const n = Math.round((innerWidth * innerHeight) / 9000);
+    copos = Array.from({ length: n }, () => ({ x: Math.random() * W, y: Math.random() * H, r: (1 + Math.random() * 3) * devicePixelRatio, v: 0.4 + Math.random(), f: Math.random() * 6 }));
+  };
+  const nevar = (t) => {
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = 'rgba(255,255,255,.9)';
+    for (const c of copos) {
+      if (!quieto) { c.y += c.v * devicePixelRatio; c.x += Math.sin(t / 900 + c.f) * 0.4 * devicePixelRatio; }
+      if (c.y > H) { c.y = -5; c.x = Math.random() * W; }
+      ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, 7); ctx.fill();
+    }
+    requestAnimationFrame(nevar);
+  };
+  addEventListener('resize', medir); medir(); requestAnimationFrame(nevar);
+
+  // --- carga del vagón ---
+  const carga = (tipo) => {
+    const g = $('carga');
+    const svg = {
+      regalo: '<rect x="109" y="31" width="24" height="18" rx="2" fill="#d62839"/><rect x="119" y="31" width="4" height="20" fill="#f2c14e"/><circle cx="117" cy="53" r="4" fill="#f2c14e"/><circle cx="125" cy="53" r="4" fill="#f2c14e"/>',
+      muneco: '<circle cx="121" cy="41" r="10" fill="#fbfdff"/><circle cx="121" cy="56" r="7.5" fill="#fbfdff"/><circle cx="121" cy="67" r="5.5" fill="#fbfdff"/><polygon points="121,67 127,66 121,65" fill="#f28c28"/><rect x="113" y="60" width="16" height="3" fill="#d62839"/>',
+      arbol: '<polygon points="105,31 137,31 121,58" fill="#1e6b3c"/><polygon points="109,44 133,44 121,66" fill="#1e6b3c"/><circle cx="121" cy="68" r="3" fill="#f7d154"/><circle cx="114" cy="36" r="2" fill="#d62839"/><circle cx="127" cy="40" r="2" fill="#2e86de"/>'
+    }[tipo];
+    g.innerHTML = svg;
+  };
+
+  // --- llegada del tren ---
+  let humoTimer;
+  const humo = () => {
+    const tren = $('tren').getBoundingClientRect();
+    const h = document.createElement('div');
+    h.className = 'humo';
+    h.style.left = tren.left + tren.width * 0.09 + 'px';
+    h.style.top = tren.top + tren.height * 0.12 + 'px';
+    document.body.appendChild(h);
+    setTimeout(() => h.remove(), 1600);
+  };
+  const llegar = (g) => {
+    carga(g.regalo);
+    $('de').textContent = g.de ? 'De: ' + g.de : 'Un tren de Navidad para ti';
+    $('nota').textContent = g.nota || '¡Feliz Navidad!';
+    $('lleva').textContent = LLEVA[g.regalo];
+    $('abrirMac').href = 'copito://regalo#' + enc(g);
+    const tren = $('tren');
+    tren.className = '';
+    void tren.offsetWidth;
+    humoTimer = setInterval(humo, 220);
+    requestAnimationFrame(() => tren.classList.add('llego'));
+    setTimeout(() => { tren.classList.add('quieto'); clearInterval(humoTimer); $('carta').classList.add('abierta'); }, quieto ? 50 : 4600);
+  };
+
+  // --- crear ---
+  const leerForm = () => ({ de: $('fDe').value.trim(), nota: $('fNota').value.trim(), regalo: $('fRegalo').value });
+  const aviso = (t) => { $('aviso').textContent = t; $('aviso').classList.add('ver'); setTimeout(() => $('aviso').classList.remove('ver'), 1800); };
+  $('fNota').addEventListener('input', () => ($('cuenta').textContent = $('fNota').value.length));
+  try { $('fDe').value = localStorage.getItem('copitoNombre') || ''; } catch {}
+  $('fDe').addEventListener('change', () => { try { localStorage.setItem('copitoNombre', $('fDe').value); } catch {} });
+  $('form').addEventListener('submit', (e) => {
+    e.preventDefault();
+    const url = linkPara(leerForm());
+    open('https://wa.me/?text=' + encodeURIComponent('Te mandé un tren de Navidad 🚂🎁 ' + url), '_blank', 'noopener');
+  });
+  $('copiar').addEventListener('click', async () => {
+    const url = linkPara(leerForm());
+    try { await navigator.clipboard.writeText(url); aviso('¡Enlace copiado!'); } catch { prompt('Copia este enlace:', url); }
+  });
+  $('probar').addEventListener('click', () => { $('crear').classList.remove('visible'); llegar(leerForm()); });
+  $('responder').addEventListener('click', () => {
+    $('carta').classList.remove('abierta');
+    const tren = $('tren'); tren.classList.remove('quieto'); tren.classList.add('sale');
+    history.replaceState(null, '', location.pathname);
+    setTimeout(() => $('crear').classList.add('visible'), 900);
+  });
+
+  // --- inicio ---
+  const regalo = location.hash.length > 1 ? dec(location.hash.slice(1)) : null;
+  if (regalo) {
+    document.title = (regalo.de ? regalo.de + ' te mandó' : 'Te llegó') + ' un tren de Navidad · Copito';
+    setTimeout(() => llegar(regalo), 400);
+  } else {
+    $('crear').classList.add('visible');
+  }
+})();
+</script>
+</body>
+</html>

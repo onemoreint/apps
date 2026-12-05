@@ -1,7 +1,7 @@
-# Mantiene activa la base de Supabase (proyecto "mesaqr") que usan Delicias Eliana, MesaQR y Dulce Pedido.
+# Mantiene activas las bases de Supabase: la de Delicias Eliana / Dulce Pedido y la de MesaQR (cuenta supabaseclaude2).
 # El plan gratuito pausa la base cuando pasa varios días sin uso; esta consulta mínima cada 3 días lo evita.
 # Solo lee: pregunta por un pedido que no existe. No guarda claves: toma la clave pública que ya usa la página.
-name: Supabase activo (Delicias Eliana)
+name: Supabase activo (Delicias Eliana y MesaQR)
 
 on:
   schedule:
@@ -18,7 +18,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          sparse-checkout: delicias-eliana/index.html
+          sparse-checkout: |
+            delicias-eliana/index.html
+            mesaqr/app/assets
           sparse-checkout-cone-mode: false
 
       - name: Consultar la base
@@ -37,4 +39,22 @@ jobs:
             sleep 30
           done
           echo "La base no respondió. Puede estar pausada: reactívala en supabase.com (proyecto mesaqr)."
+          exit 1
+
+      - name: Consultar la base de MesaQR
+        run: |
+          set -eu
+          f=$(grep -l "sb_publishable_" mesaqr/app/assets/index-*.js | head -n1)
+          url=$(grep -oE "https://[a-z0-9]{20}\.supabase\.co" "$f" | head -n1)
+          key=$(grep -o "sb_publishable_[A-Za-z0-9_-]*" "$f" | head -n1)
+          [ -n "$url" ] && [ -n "$key" ] || { echo "No encontré la dirección o la clave pública de MesaQR"; exit 1; }
+          for i in 1 2 3; do
+            code=$(curl -sS -o /tmp/m.json -w "%{http_code}" -X POST "$url/rest/v1/rpc/get_public_menu" \
+              -H "apikey: $key" -H "Content-Type: application/json" \
+              -d '{"p_slug":"__ping__"}' || echo 000)
+            echo "Intento $i: HTTP $code"
+            case "$code" in 2??|400|404) echo "Base de MesaQR activa"; exit 0;; esac
+            sleep 30
+          done
+          echo "La base de MesaQR no respondió. Puede estar pausada: reactívala en supabase.com (proyecto mesaqr, cuenta supabaseclaude2)."
           exit 1

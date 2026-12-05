@@ -1,0 +1,49 @@
+name: Copito · app de Mac
+
+# Compila Copito.app y Copito.dmg en un Mac de GitHub (Apple silicon) cada vez que cambia copito/mac.
+# El .dmg queda en la pestaña Actions › este flujo › Artifacts.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'copito/mac/**'
+      - '.github/workflows/copito-mac.yml'
+  pull_request:
+    paths:
+      - 'copito/mac/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-14
+    defaults:
+      run:
+        working-directory: copito/mac
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: |
+            copito
+            .github
+
+      - name: Versión de Swift
+        run: swift --version
+
+      - name: Compilar app y DMG
+        run: VERSION=$(cat ../version.json | python3 -c 'import json,sys;print(json.load(sys.stdin)["version"])') BUILD=${{ github.run_number }} ./scripts/build-app.sh
+
+      - name: Revisar el paquete
+        run: |
+          plutil -lint build/Copito.app/Contents/Info.plist
+          codesign --verify --deep --strict build/Copito.app
+          file build/Copito.app/Contents/MacOS/Copito
+          ls -lh build/Copito.dmg
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Copito-dmg
+          path: copito/mac/build/Copito.dmg
+          retention-days: 30

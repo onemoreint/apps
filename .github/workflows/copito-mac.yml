@@ -58,6 +58,7 @@ jobs:
           mkdir -p qa
           pgrep -x Copito || { echo "::error::Copito se cerró"; ls ~/Library/Logs/DiagnosticReports/ || true; cat ~/Library/Logs/DiagnosticReports/Copito* 2>/dev/null | head -80; exit 1; }
           screencapture -x qa/1-nieve.png
+          swift scripts/ventanas.swift | tee qa/ventanas.txt
           TOKEN=$(printf '%s' '{"de":"José","nota":"¡Feliz Navidad desde la prueba automática!","regalo":"muneco"}' | base64 | tr '+/' '-_' | tr -d '=\n')
           open "copito://regalo#$TOKEN"
           sleep 7

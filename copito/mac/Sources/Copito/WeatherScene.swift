@@ -14,6 +14,7 @@ final class Pile {
     let maxHeight: CGFloat
     let node = SKShapeNode()
     var dirty = true
+    var catchChance: Double = 1   // la ventana de adelante atrapa más nieve que las de atrás
     private var seeds: [CGFloat]
 
     init(edgeY: CGFloat, minX: CGFloat, width: CGFloat, maxHeight: CGFloat, color: NSColor) {
@@ -114,6 +115,8 @@ final class WeatherScene: SKScene {
     let screenFrame: CGRect
     let isMain: Bool
     var lowPower = false
+    /// Altura del Dock (si está abajo): ahí se paran los muñecos, el árbol y el tren, sin tapar los íconos.
+    let shelfY: CGFloat
 
     private var particles: [Particle] = []
     private var piles: [Int: Pile] = [:]
@@ -130,6 +133,8 @@ final class WeatherScene: SKScene {
     init(screen: NSScreen, isMain: Bool) {
         screenFrame = screen.frame
         self.isMain = isMain
+        let dock = screen.visibleFrame.minY - screen.frame.minY
+        shelfY = (dock > 8 && dock < 160) ? dock - 2 : 4
         super.init(size: screen.frame.size)
         backgroundColor = .clear
         scaleMode = .resizeFill
@@ -360,7 +365,7 @@ final class WeatherScene: SKScene {
             guard c >= 0, c < pile.heights.count else { continue }
             let surface = pile.edgeY + pile.heights[c]
             guard y0 >= surface - 0.5, y1 < surface, pile.visible(x) else { continue }
-            if id != groundID && Double.random(in: 0...1) < 0.2 { continue }
+            if Double.random(in: 0...1) > pile.catchChance { continue }
             pile.add(at: x, weather == .nieve ? sz * 0.28 : sz * 0.13)
             return true
         }
@@ -404,9 +409,11 @@ final class WeatherScene: SKScene {
                     pile.reset(edgeY: top, minX: r.minX, width: r.width)
                 }
                 if !Self.same(pile.segments, segs) { pile.segments = segs; pile.dirty = true }
+                pile.catchChance = index == 0 ? 0.8 : 0.4
             } else {
                 let pile = makePile(edgeY: top, minX: r.minX, width: r.width, maxHeight: 14)
                 pile.segments = segs
+                pile.catchChance = index == 0 ? 0.8 : 0.4
                 piles[win.id] = pile
             }
         }
@@ -514,12 +521,12 @@ final class WeatherScene: SKScene {
         let s = AppSettings.shared
         for c in s.snowmen {
             let n = Deco.snowman(c)
-            n.position = CGPoint(x: CGFloat(c.x) * size.width, y: 4)
+            n.position = CGPoint(x: CGFloat(c.x) * size.width, y: shelfY)
             decoLayer.addChild(n)
         }
         if let t = s.tree {
             let n = Deco.tree(t)
-            n.position = CGPoint(x: CGFloat(t.x) * size.width, y: 2)
+            n.position = CGPoint(x: CGFloat(t.x) * size.width, y: shelfY - 2)
             decoLayer.addChild(n)
         }
     }
@@ -527,7 +534,7 @@ final class WeatherScene: SKScene {
     func dropGift() {
         guard decoLayer.children.filter({ $0.name == "gift" }).count < 6 else { return }
         let g = Deco.giftBox(color: Deco.bufandas.randomElement()!)
-        g.position = CGPoint(x: size.width / 2 + .r(-60, 60), y: 4)
+        g.position = CGPoint(x: size.width / 2 + .r(-60, 60), y: shelfY)
         g.setScale(0)
         g.run(.sequence([.scale(to: 1.15, duration: 0.2), .scale(to: 1, duration: 0.1)]))
         decoLayer.addChild(g)
@@ -617,7 +624,7 @@ final class WeatherScene: SKScene {
     func runTrain(_ gift: GiftPayload, completion: @escaping (GiftPayload) -> Void) {
         let t = Deco.train(gift)
         let node = t.node
-        node.position = CGPoint(x: size.width + 40, y: 4)
+        node.position = CGPoint(x: size.width + 40, y: shelfY)
         node.zPosition = 5
         decoLayer.addChild(node)
         let startWheels = { t.wheels.forEach { $0.run(.repeatForever(.rotate(byAngle: .pi * 2, duration: 0.6)), withKey: "roll") } }

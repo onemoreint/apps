@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Tablero del Networker | José Lugo</title>
+<meta name="description" content="Tu negocio de redes en una sola pantalla. En 2 minutos sabes si vas al día con tu meta, cuánto te queda de verdad y qué mirar esta semana. Gratis, con José Lugo.">
+<meta name="theme-color" content="#F4F1EA">
+<meta property="og:type" content="website">
+<meta property="og:title" content="Tablero del Networker · gratis con José Lugo">
+<meta property="og:description" content="¿Vas al día con tu meta del mes? Arma tu tablero en 2 minutos y descubre las 3 cosas que debes mirar esta semana.">
+<meta property="og:image" content="https://onemoreint.github.io/apps/tablero-networker/og.png">
+<meta property="og:url" content="https://onemoreint.github.io/apps/tablero-networker/">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --paper:#F4F1EA;      /* papel: fondo */
+  --card:#FFFFFF;
+  --ink:#17171C;
+  --mute:#5F5E68;
+  --line:#E2DDD1;
+  --brand:#2D2BC8;      /* tinta azul: acción */
+  --brand-soft:#E8E7FB;
+  --ok:#17905A;  --ok-soft:#E1F3E9;
+  --warn:#B77A00; --warn-soft:#FBF0D6;
+  --bad:#C83C33; --bad-soft:#F9E2DF;
+  --wa:#25D366;
+  --display:"Space Grotesk",ui-sans-serif,system-ui,sans-serif;
+  --body:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+html{background:var(--paper)}
+body{font-family:var(--body);color:var(--ink);line-height:1.5;-webkit-font-smoothing:antialiased;min-height:100dvh;
+  background-image:linear-gradient(var(--line) 1px,transparent 1px);background-size:100% 32px;background-attachment:fixed}
+body::before{content:"";position:fixed;inset:0;background:linear-gradient(180deg,var(--paper) 0%,rgba(244,241,234,.86) 40%,var(--paper) 100%);z-index:-1}
+.wrap{max-width:560px;margin:0 auto;padding:16px 20px calc(32px + env(safe-area-inset-bottom))}
+
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px;font-size:14px;color:var(--mute)}
+.top .who{display:flex;align-items:center;gap:8px;color:var(--ink);font-weight:600}
+.lights{display:inline-flex;gap:4px}
+.lights i{width:9px;height:9px;border-radius:50%;display:block}
+.lights i:nth-child(1){background:var(--ok)}.lights i:nth-child(2){background:var(--warn)}.lights i:nth-child(3){background:var(--bad)}
+.progress{display:flex;gap:4px;margin:12px 0 4px;min-height:4px}
+.progress i{flex:1;height:4px;border-radius:4px;background:var(--line);transition:background .3s}
+.progress i.done{background:var(--brand)}
+
+.screen{animation:in .35s ease both;padding-top:18px}
+@keyframes in{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+@media (prefers-reduced-motion:reduce){.screen,.bar span{animation:none!important;transition:none!important}}
+
+h1{font-family:var(--display);font-weight:700;font-size:clamp(34px,9.5vw,50px);line-height:1.02;letter-spacing:-1.4px;margin:18px 0 14px}
+h1 em{font-style:normal;background:linear-gradient(transparent 62%,#FFD84D 62%)}
+h2{font-family:var(--display);font-weight:700;font-size:clamp(25px,6.6vw,31px);line-height:1.12;letter-spacing:-.6px;margin-bottom:8px}
+h3{font-family:var(--display);font-weight:600;font-size:18px;letter-spacing:-.2px}
+.lead{color:var(--mute);font-size:17.5px;margin-bottom:22px}
+.hint{color:var(--mute);font-size:15px;margin-bottom:18px}
+.step{font-size:13px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--brand)}
+
+/* Vista previa del tablero en la portada */
+.peek{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:16px;margin:6px 0 22px;box-shadow:0 18px 40px -24px rgba(23,23,28,.35);transform:rotate(-1.2deg)}
+.peek .row{display:flex;justify-content:space-between;font-size:13.5px;color:var(--mute);margin-bottom:6px}
+.peek .big{font-family:var(--display);font-size:30px;font-weight:700;letter-spacing:-.8px}
+.peek .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:12px}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:600;padding:5px 10px;border-radius:999px}
+.chip.ok{background:var(--ok-soft);color:var(--ok)}.chip.warn{background:var(--warn-soft);color:var(--warn)}.chip.bad{background:var(--bad-soft);color:var(--bad)}.chip.none{background:#EEEBE3;color:var(--mute)}
+.chip::before{content:"";width:7px;height:7px;border-radius:50%;background:currentColor}
+.facts{display:flex;flex-wrap:wrap;gap:6px 16px;list-style:none;color:var(--mute);font-size:14px;margin-top:16px}
+.facts li::before{content:"✓ ";color:var(--ok);font-weight:700}
+
+/* Campos */
+.field{margin-bottom:14px}
+.field label{display:block;font-size:15px;font-weight:600;margin-bottom:6px}
+.field small{display:block;color:var(--mute);font-size:13.5px;margin-top:5px}
+.field input,.field select{width:100%;background:var(--card);border:1.5px solid var(--line);color:var(--ink);border-radius:14px;padding:14px;font-size:17px;font-family:inherit}
+.field input:focus,.field select:focus{outline:none;border-color:var(--brand);box-shadow:0 0 0 4px var(--brand-soft)}
+.money{position:relative}
+.money span{position:absolute;left:14px;top:50%;transform:translateY(-50%);color:var(--mute);font-size:15px;pointer-events:none}
+.money input{padding-left:58px}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:0 10px}
+.err{color:var(--bad);font-size:14.5px;margin:-4px 0 12px;min-height:1px}
+
+/* Botones */
+.btn{display:flex;align-items:center;justify-content:center;gap:10px;width:100%;border:0;border-radius:16px;padding:16px 18px;font-size:17px;font-weight:700;font-family:inherit;cursor:pointer;text-decoration:none;min-height:56px;transition:transform .12s}
+.btn:active{transform:scale(.985)}
+.btn.main{background:var(--brand);color:#fff;box-shadow:0 12px 28px -12px rgba(45,43,200,.7)}
+.btn.wa{background:var(--wa);color:#063A1D}
+.btn.quiet{background:transparent;border:1.5px solid var(--line);color:var(--ink);font-weight:600}
+.btn:focus-visible,.link:focus-visible{outline:3px solid var(--brand);outline-offset:3px}
+.nav{display:grid;grid-template-columns:auto 1fr;gap:10px;margin-top:8px}
+.nav .btn.quiet{width:auto;padding:0 18px}
+.stack{display:grid;gap:10px}
+.link{background:none;border:0;color:var(--mute);font-size:15px;font-family:inherit;cursor:pointer;padding:12px 2px;text-decoration:underline;text-underline-offset:4px}
+
+/* Tablero */
+.hero-card{background:var(--ink);color:#fff;border-radius:22px;padding:20px;margin:14px 0 14px}
+.hero-card .lbl{font-size:13px;letter-spacing:.1em;text-transform:uppercase;opacity:.7}
+.hero-card .nums{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin:12px 0 16px}
+.hero-card .nums>div{min-width:0}
+.hero-card .n{font-family:var(--display);font-size:clamp(19px,5.6vw,30px);font-weight:700;letter-spacing:-.8px;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.hero-card .s{font-size:13px;opacity:.7}
+.bar{position:relative;height:12px;border-radius:12px;background:rgba(255,255,255,.14);overflow:hidden}
+.bar span{display:block;height:100%;border-radius:12px;width:0;transition:width 1s cubic-bezier(.2,.8,.2,1)}
+.bar .mark{position:absolute;top:-2px;bottom:-2px;width:3px;background:#fff;border-radius:2px}
+.light .bar{background:#EEEBE3}.light .bar .mark{background:var(--ink)}
+.barlbl{display:flex;justify-content:space-between;gap:8px;font-size:13.5px;margin-top:8px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:18px;margin-bottom:12px}
+.card-h{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:12px}
+.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.stat{background:#F7F5EF;border-radius:14px;padding:10px;text-align:center;min-width:0}
+.stat b{display:block;font-family:var(--display);font-size:22px;letter-spacing:-.5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.stat b.p{font-size:14px;color:var(--mute);font-weight:600;padding:5px 0}
+.stat span{font-size:12.5px;color:var(--mute);line-height:1.25;display:block}
+.stat i{font-style:normal;font-size:12px;font-weight:700;display:block;margin-top:3px}
+.up{color:var(--ok)}.down{color:var(--bad)}
+dl.money-list div{display:flex;justify-content:space-between;gap:12px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:15px}
+dl.money-list dt{color:var(--mute)}
+dl.money-list dd{font-variant-numeric:tabular-nums;font-weight:600;text-align:right}
+dl.money-list dd.p{color:var(--mute);font-weight:500}
+dl.money-list .tot{border-bottom:0;padding-top:10px}
+dl.money-list .tot dt{color:var(--ink);font-weight:700}
+dl.money-list .tot dd{font-family:var(--display);font-size:22px}
+.mean{margin-top:12px;padding-top:12px;border-top:1px solid var(--line);font-size:14.5px;color:var(--mute)}
+.mean b{color:var(--ink)}
+.three{background:var(--brand);color:#fff;border-radius:22px;padding:20px;margin:14px 0}
+.three h3{color:#fff;margin-bottom:12px}
+.three ol{list-style:none;counter-reset:t;display:grid;gap:12px}
+.three li{counter-increment:t;display:grid;grid-template-columns:30px 1fr;gap:10px;font-size:15.5px}
+.three li::before{content:counter(t);width:28px;height:28px;border-radius:50%;background:#fff;color:var(--brand);font-weight:800;display:grid;place-items:center;font-family:var(--display)}
+.three li b{display:block}
+.three li span{opacity:.86}
+.offer{border:2px dashed var(--brand);background:var(--brand-soft);border-radius:20px;padding:18px;margin:16px 0}
+.offer p{color:#2A2960;margin:6px 0 14px;font-size:15.5px}
+.note{font-size:13px;color:var(--mute);margin-top:10px}
+
+footer.sign{margin-top:34px;padding-top:18px;border-top:2px solid var(--ink);display:flex;gap:14px;align-items:center}
+footer.sign .mono{flex:none;width:46px;height:46px;border-radius:14px;background:var(--ink);color:#fff;display:grid;place-items:center;font-family:var(--display);font-weight:700;font-size:18px}
+footer.sign b{display:block;font-family:var(--display);font-size:16px}
+footer.sign a{color:var(--mute);font-size:14px;text-decoration:none}
+footer.sign a:hover{color:var(--brand)}
+.legal{font-size:12.5px;color:var(--mute);margin-top:12px}
+h1:focus,h2:focus{outline:none}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <span class="who"><span class="lights" aria-hidden="true"><i></i><i></i><i></i></span> Tablero del Networker</span>
+    <span id="stepLbl" aria-live="polite"></span>
+  </div>
+  <div class="progress" id="progress" aria-hidden="true"></div>
+  <main id="app"></main>
+
+  <footer class="sign">
+    <span class="mono" aria-hidden="true">JL</span>
+    <div>
+      <b>José Lugo</b>
+      <a href="https://wa.me/573126387467">+57 312 638 7467</a> ·
+      <a href="mailto:jose.lugocdv@gmail.com">jose.lugocdv@gmail.com</a>
+      <p class="legal">Herramienta gratuita y educativa. Tus números se quedan en tu teléfono: solo se envían si tú tocas «Envíame mi tablero».</p>
+    </div>
+  </footer>
+</div>
+
+<script>
+/* ======================================================================
+   Tablero del Networker · José Lugo
+   Todo lo que se puede cambiar está en CONFIG.
+   ====================================================================== */
+const CONFIG = {
+  asesor: "José Lugo",
+  whatsapp: "573126387467",
+  ofertaCRM: "Quiero que mi tablero se llene solo con un CRM para networkers",
+};
+
+const PAISES = [
+  { id: "CO", nombre: "Colombia", moneda: "COP" },
+  { id: "VE", nombre: "Venezuela", moneda: "USD" },
+  { id: "EC", nombre: "Ecuador", moneda: "USD" },
+  { id: "PE", nombre: "Perú", moneda: "PEN" },
+  { id: "MX", nombre: "México", moneda: "MXN" },
+  { id: "CL", nombre: "Chile", moneda: "CLP" },
+  { id: "AR", nombre: "Argentina", moneda: "USD" },
+  { id: "ES", nombre: "España", moneda: "EUR" },
+  { id: "US", nombre: "Estados Unidos", moneda: "USD" },
+  { id: "OT", nombre: "Otro país", moneda: "USD" },
+];
+
+/* Preguntas: una pantalla por bloque. Vacío = «pendiente», nunca cero. */
+const PASOS = [
+  { id: "perfil", titulo: "Empecemos por ti", ayuda: "Solo para personalizar tu tablero.",
+    campos: [
+      { k: "nombre", label: "¿Cómo te llamas?", tipo: "text", req: true, ph: "Tu nombre" },
+      { k: "pais", label: "¿Desde qué país trabajas?", tipo: "pais", req: true },
+      { k: "empresa", label: "¿Con qué empresa trabajas? (opcional)", tipo: "text", ph: "Ej.: la compañía de tu negocio" },
+    ] },
+  { id: "meta", titulo: "Tu meta del mes", ayuda: "Lo que quieres ganar o vender este mes. Si no tienes meta todavía, pon la que te gustaría.",
+    campos: [
+      { k: "meta", label: "Meta de ingresos de este mes", tipo: "money", req: true },
+      { k: "metaTri", label: "Meta de los próximos 3 meses (opcional)", tipo: "money", help: "Si la dejas vacía, la calculamos como 3 veces tu meta del mes." },
+    ] },
+  { id: "plata", titulo: "Tu plata de este mes", ayuda: "Lo que entró y lo que salió desde el día 1 hasta hoy. Si no sabes un número, déjalo vacío.",
+    campos: [
+      { k: "cobrado", label: "¿Cuánto has cobrado este mes?", tipo: "money", help: "Ventas pagadas + comisiones o bonos recibidos." },
+      { k: "producto", label: "¿Cuánto pagaste por el producto que vendiste?", tipo: "money" },
+      { k: "gPub", label: "Publicidad", tipo: "money", half: true },
+      { k: "gHerr", label: "Apps y herramientas", tipo: "money", half: true },
+      { k: "gEvt", label: "Eventos y transporte", tipo: "money", half: true },
+      { k: "gOtros", label: "Otros gastos", tipo: "money", half: true },
+    ] },
+  { id: "ventas", titulo: "Tus presentaciones", ayuda: "Cuántas veces mostraste el producto o la oportunidad y cuántas terminaron en sí.",
+    campos: [
+      { k: "pres", label: "Presentaciones hechas este mes", tipo: "int", help: "En persona, por llamada, Zoom o video." },
+      { k: "clientes", label: "Clientes nuevos este mes", tipo: "int", half: true },
+      { k: "socios", label: "Socios nuevos este mes", tipo: "int", half: true },
+    ] },
+  { id: "contenido", titulo: "Tu contenido en redes", ayuda: "Los ves en las estadísticas de TikTok o Instagram (Panel profesional). Del mes pasado, solo si los tienes.",
+    campos: [
+      { k: "vistas", label: "Vistas", tipo: "int", third: true },
+      { k: "guardados", label: "Guardados", tipo: "int", third: true },
+      { k: "mensajes", label: "Mensajes", tipo: "int", third: true },
+      { k: "vistasAnt", label: "Vistas mes pasado", tipo: "int", third: true },
+      { k: "guardadosAnt", label: "Guardados mes pasado", tipo: "int", third: true },
+      { k: "mensajesAnt", label: "Mensajes mes pasado", tipo: "int", third: true },
+    ] },
+  { id: "gente", titulo: "Tu gente hoy", ayuda: "Una foto rápida de a quién atiendes.",
+    campos: [
+      { k: "seguimiento", label: "Prospectos en seguimiento", tipo: "int", help: "Personas a las que les debes una respuesta o una llamada." },
+      { k: "activos", label: "Clientes que compran cada mes", tipo: "int", half: true },
+      { k: "equipo", label: "Socios activos en tu equipo", tipo: "int", half: true },
+    ] },
+];
+
+/* ---------------- estado ---------------- */
+const KEY = "tablero-networker-v1";
+let datos = {};
+let paso = -1; // -1 portada, PASOS.length = tablero
+try { datos = JSON.parse(localStorage.getItem(KEY) || "{}") || {}; } catch { datos = {}; }
+const guardar = () => { try { localStorage.setItem(KEY, JSON.stringify({ ...datos, fecha: new Date().toISOString() })); } catch {} };
+
+const $ = (s, r = document) => r.querySelector(s);
+const app = $("#app");
+const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const pais = () => PAISES.find((p) => p.id === datos.pais) || PAISES[0];
+const moneda = () => pais().moneda;
+const num = (v) => (v === "" || v == null || Number.isNaN(Number(v)) ? null : Number(v));
+function fmt(v) {
+  if (v == null) return "pendiente";
+  const m = moneda();
+  try { return new Intl.NumberFormat("es-CO", { style: "currency", currency: m, maximumFractionDigits: ["COP", "CLP"].includes(m) ? 0 : 2 }).format(v); }
+  catch { return `${v.toLocaleString("es-CO")} ${m}`; }
+}
+const fint = (v) => (v == null ? "pendiente" : v.toLocaleString("es-CO"));
+const pct = (x) => `${Math.round(x * 100)} %`;
+
+/* ---------------- progreso ---------------- */
+function pintarProgreso() {
+  const p = $("#progress");
+  p.innerHTML = PASOS.map((_, i) => `<i class="${i < paso || paso >= PASOS.length ? "done" : ""}"></i>`).join("");
+  $("#stepLbl").textContent = paso >= 0 && paso < PASOS.length ? `Paso ${paso + 1} de ${PASOS.length}` : paso >= PASOS.length ? "Tu tablero" : "Gratis · 2 min";
+}
+
+/* ---------------- portada ---------------- */
+function portada() {
+  const previo = datos.nombre && datos.meta;
+  app.innerHTML = `<section class="screen">
+    <h1>Tu negocio de redes en <em>una sola pantalla</em>.</h1>
+    <p class="lead">Responde 6 preguntas rápidas y descubre si vas al día con tu meta, cuánto te queda de verdad después de gastos y las 3 cosas que debes mirar esta semana.</p>
+    <div class="peek" aria-hidden="true">
+      <div class="row"><span>Meta del mes</span><span>día ${new Date().getDate()}</span></div>
+      <div class="big">72 % <span style="font-size:15px;color:var(--mute);font-weight:500">cumplido</span></div>
+      <div class="bar" style="background:#EEEBE3;margin-top:10px"><span style="width:72%;background:var(--ok)"></span><span class="mark" style="left:58%"></span></div>
+      <div class="chips"><span class="chip ok">Ventas al día</span><span class="chip warn">Contenido bajó</span><span class="chip bad">Gastos altos</span></div>
+    </div>
+    <div class="stack">
+      <button class="btn main" id="go">Armar mi tablero gratis</button>
+      ${previo ? `<button class="btn quiet" id="ver">Ver mi último tablero</button>` : ""}
+    </div>
+    <ul class="facts"><li>2 minutos</li><li>Sin registro</li><li>Lo que no sepas queda «pendiente»</li></ul>
+  </section>`;
+  $("#go").onclick = () => ir(0);
+  if (previo) $("#ver").onclick = () => ir(PASOS.length);
+}
+
+/* ---------------- preguntas ---------------- */
+function campoHTML(c) {
+  const v = datos[c.k] ?? "";
+  const id = `f_${c.k}`;
+  const help = c.help ? `<small id="${id}_h">${esc(c.help)}</small>` : "";
+  const aria = c.help ? ` aria-describedby="${id}_h"` : "";
+  let input;
+  if (c.tipo === "pais") {
+    input = `<select id="${id}" name="${c.k}" required>${PAISES.map((p) => `<option value="${p.id}" ${p.id === (datos.pais || "CO") ? "selected" : ""}>${p.nombre}</option>`).join("")}</select>`;
+  } else if (c.tipo === "money") {
+    input = `<div class="money"><span>${moneda()}</span><input id="${id}" name="${c.k}" inputmode="numeric" autocomplete="off" placeholder="pendiente" value="${esc(v === null ? "" : fmtInput(v))}"${aria}></div>`;
+  } else if (c.tipo === "int") {
+    input = `<input id="${id}" name="${c.k}" inputmode="numeric" autocomplete="off" placeholder="pendiente" value="${esc(v ?? "")}"${aria}>`;
+  } else {
+    input = `<input id="${id}" name="${c.k}" type="text" autocomplete="${c.k === "nombre" ? "given-name" : "off"}" maxlength="60" placeholder="${esc(c.ph || "")}" value="${esc(v)}"${c.req ? " required" : ""}>`;
+  }
+  return `<div class="field"><label for="${id}">${esc(c.label)}</label>${input}${help}</div>`;
+}
+function fmtInput(v) { return v == null || v === "" ? "" : Number(v).toLocaleString("es-CO"); }
+function parseNum(s) {
+  const t = String(s).trim();
+  if (!t) return null;
+  // Acepta 1.500.000 · 1,500,000 · 1500000 · 2.5 · 2,5
+  let clean = t.replace(/[^\d.,]/g, "");
+  if (/^\d{1,3}([.,]\d{3})+$/.test(clean)) clean = clean.replace(/[.,]/g, "");
+  else clean = clean.replace(",", ".");
+  const n = Number(clean);
+  return Number.isFinite(n) && n >= 0 ? n : NaN;
+}
+
+function pregunta() {
+  const p = PASOS[paso];
+  const grupos = [];
+  let buf = [];
+  const flush = (cls) => { if (buf.length) { grupos.push(cls ? `<div class="${cls}">${buf.join("")}</div>` : buf.join("")); buf = []; } };
+  let modo = null;
+  for (const c of p.campos) {
+    const m = c.half ? "grid2" : c.third ? "grid3" : null;
+    if (m !== modo) { flush(modo); modo = m; }
+    buf.push(campoHTML(c));
+  }
+  flush(modo);
+  app.innerHTML = `<form class="screen" id="f" novalidate>
+    <p class="step">${p.id === "perfil" ? "Para empezar" : `Bloque ${paso + 1}`}</p>
+    <h2>${esc(p.titulo)}</h2>
+    <p class="hint">${esc(p.ayuda)}</p>
+    ${grupos.join("").replace(/class="grid3"/g, 'class="grid2" style="grid-template-columns:repeat(3,1fr)"')}
+    <p class="err" id="err" role="alert"></p>
+    <div class="nav">
+      <button type="button" class="btn quiet" id="back" aria-label="Volver">←</button>
+      <button type="submit" class="btn main">${paso === PASOS.length - 1 ? "Ver mi tablero" : "Siguiente"}</button>
+    </div>
+  </form>`;
+  const f = $("#f");
+  f.querySelectorAll('.money input').forEach((el) => el.addEventListener("blur", () => { const n = parseNum(el.value); if (n != null && !Number.isNaN(n)) el.value = fmtInput(n); }));
+  $("#back").onclick = () => { leer(false); ir(paso - 1); };
+  f.onsubmit = (e) => { e.preventDefault(); if (leer(true)) ir(paso + 1); };
+  const first = f.querySelector("input,select");
+  if (first && matchMedia("(pointer:fine)").matches) first.focus();
+}
+
+function leer(validar) {
+  const p = PASOS[paso];
+  for (const c of p.campos) {
+    const el = $(`#f_${c.k}`);
+    if (!el) continue;
+    if (c.tipo === "text" || c.tipo === "pais") {
+      datos[c.k] = el.value.trim();
+      if (validar && c.req && !datos[c.k]) { $("#err").textContent = "Escribe tu nombre para personalizar el tablero."; el.focus(); return false; }
+    } else {
+      const n = parseNum(el.value);
+      if (validar && Number.isNaN(n)) { $("#err").textContent = `Revisa «${c.label}»: escribe solo números.`; el.focus(); return false; }
+      const v = Number.isNaN(n) ? null : n;
+      datos[c.k] = c.tipo === "int" && v != null ? Math.round(v) : v;
+      if (validar && c.req && v == null) { $("#err").textContent = "Pon una meta aproximada: sin meta no se puede medir si vas al día."; el.focus(); return false; }
+    }
+  }
+  guardar();
+  return true;
+}
+
+/* ---------------- cálculos ---------------- */
+function calcular(now = new Date()) {
+  const diasMes = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+  const dia = now.getDate();
+  const esperado = dia / diasMes;
+  const meta = num(datos.meta);
+  const cobrado = num(datos.cobrado);
+  const avance = meta && cobrado != null ? cobrado / meta : null;
+  const tono = (share, exp) => share == null ? "none" : share >= 1 ? "ok" : share >= exp ? "ok" : share >= exp * 0.85 ? "warn" : "bad";
+  const etiqueta = (t, share) => share != null && share >= 1 ? "Meta cumplida" : t === "ok" ? (share >= esperado + 0.1 ? "Con ventaja" : "Al día") : t === "warn" ? "Poner atención" : t === "bad" ? "Con atraso" : "Pendiente";
+
+  // Trimestre: este mes es 1 de 3 (no tenemos meses anteriores: se mide el ritmo del mes dentro de los 3)
+  const metaTri = num(datos.metaTri) ?? (meta ? meta * 3 : null);
+  const avTri = metaTri && cobrado != null ? cobrado / metaTri : null;
+  const espTri = (dia / diasMes) / 3;
+
+  const gastos = [["Publicidad", num(datos.gPub)], ["Apps y herramientas", num(datos.gHerr)], ["Eventos y transporte", num(datos.gEvt)], ["Otros", num(datos.gOtros)]];
+  const gastosTot = gastos.reduce((a, [, v]) => a + (v ?? 0), 0);
+  const gastosPend = gastos.every(([, v]) => v == null);
+  const producto = num(datos.producto);
+  const ganancia = cobrado == null ? null : cobrado - (producto ?? 0) - gastosTot;
+
+  const pres = num(datos.pres), cli = num(datos.clientes), soc = num(datos.socios);
+  const cierres = cli == null && soc == null ? null : (cli ?? 0) + (soc ?? 0);
+  const conv = pres && cierres != null ? cierres / pres : null;
+
+  const cont = [["Vistas", num(datos.vistas), num(datos.vistasAnt)], ["Guardados", num(datos.guardados), num(datos.guardadosAnt)], ["Mensajes", num(datos.mensajes), num(datos.mensajesAnt)]]
+    .map(([l, v, a]) => ({ l, v, a, cambio: v != null && a ? (v - a) / a : null }));
+
+  const mt = tono(avance, esperado);
+  return {
+    dia, diasMes, esperado, meta, cobrado, avance, mesTono: mt, mesEtq: etiqueta(mt, avance),
+    metaTri, avTri, espTri, triTono: tono(avTri, espTri), triAsumida: num(datos.metaTri) == null,
+    gastos, gastosTot, gastosPend, producto, ganancia,
+    pres, cli, soc, cierres, conv,
+    cont, contPend: cont.every((c) => c.v == null),
+    seguimiento: num(datos.seguimiento), activos: num(datos.activos), equipo: num(datos.equipo),
+    falta: meta && cobrado != null ? Math.max(0, meta - cobrado) : null,
+    diasRest: diasMes - dia,
+  };
+}
+
+/** Las 3 cosas para mirar esta semana: reglas sobre tus números reales, en orden de urgencia. */
+function tresCosas(r) {
+  const out = [];
+  if (r.cobrado == null) out.push(["Anota lo que has cobrado", "Sin ese número no sabes si vas al día. Revisa tu back office y tus transferencias del mes."]);
+  if (r.mesTono === "bad" || r.mesTono === "warn") {
+    const porDia = r.diasRest > 0 ? r.falta / r.diasRest : r.falta;
+    out.push([`Te faltan ${fmt(r.falta)} para tu meta`, `Son ${fmt(Math.ceil(porDia))} por día en los ${r.diasRest} días que quedan. Empieza por tus clientes de recompra: es la venta más rápida.`]);
+  }
+  if (r.ganancia != null && !r.gastosPend && r.ganancia < 0) out.push(["Gastas más de lo que te queda", `Este mes vas en ${fmt(r.ganancia)}. Revisa el gasto más grande y pregúntate si te trajo clientes.`]);
+  if (r.seguimiento && r.seguimiento >= 5) out.push([`Tienes ${r.seguimiento} personas esperando respuesta`, "Un prospecto que no recibe seguimiento en 48 horas se enfría. Bloquea 30 minutos al día solo para responder."]);
+  if (r.pres != null && r.pres < 8) out.push(["Haz más presentaciones", `Llevas ${r.pres} este mes. Sin presentaciones no hay cierres: ponte una meta de 2 por semana como mínimo.`]);
+  if (r.conv != null && r.conv < 0.2 && r.pres >= 5) out.push([`Cierras ${pct(r.conv)} de tus presentaciones`, "Presentas, pero pocos dan el paso. Mejora el seguimiento: la mayoría dice sí después del tercer contacto."]);
+  const v = r.cont[0], m = r.cont[2];
+  if (v.cambio != null && v.cambio <= -0.2) out.push([`Tus vistas bajaron ${pct(-v.cambio)}`, "Menos vistas son menos mensajes y menos prospectos. Publica con constancia esta semana: un video al día."]);
+  if (m.v != null && v.v && m.v / v.v < 0.002) out.push(["Tu contenido casi no genera mensajes", "Termina cada video con una invitación clara: «escríbeme LISTO y te explico»."]);
+  if (r.contPend) out.push(["Mide tu contenido", "Anota vistas, guardados y mensajes cada semana. Lo que no se mide no se puede mejorar."]);
+  if (r.equipo != null && r.equipo > 0 && (r.soc ?? 0) === 0) out.push(["Activa a tu equipo", `Tienes ${r.equipo} socios activos y ningún socio nuevo este mes. Agenda una llamada corta con cada uno.`]);
+  if (r.mesTono === "ok") out.push(["Mantén el ritmo", "Vas al día con tu meta. Usa esta semana para presentar a 2 personas nuevas y no depender solo de recompras."]);
+  return out.slice(0, 3);
+}
+
+/* ---------------- tablero ---------------- */
+function barra(share, esperado, tono, oscuro) {
+  const w = share == null ? 0 : Math.min(100, share * 100);
+  const color = { ok: "var(--ok)", warn: "var(--warn)", bad: "var(--bad)", none: "transparent" }[tono];
+  const glow = oscuro ? { ok: "#4ADE9A", warn: "#FFC94D", bad: "#FF7A70", none: "transparent" }[tono] : color;
+  return `<div class="bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="${Math.round(w)}"><span data-w="${w}" style="background:${glow}"></span>${share == null ? "" : `<i class="mark" style="left:calc(${Math.min(100, esperado * 100)}% - 1px)" title="Donde deberías ir hoy"></i>`}</div>`;
+}
+const chip = (t, txt) => `<span class="chip ${t}">${esc(txt)}</span>`;
+
+function tablero() {
+  const r = calcular();
+  const nombre = (datos.nombre || "").split(" ")[0];
+  const cosas = tresCosas(r);
+  const mesMean = r.avance == null ? "Anota lo que has cobrado para saber si vas al día."
+    : r.mesTono === "ok" ? "Vas al ritmo que necesitas. La rayita blanca marca dónde deberías ir hoy: mantente a la derecha de ella."
+    : `Para llegar te faltan ${fmt(r.falta)} en ${r.diasRest} días. La rayita blanca marca dónde deberías ir hoy.`;
+  const convMean = r.conv == null ? "Anota tus presentaciones y cierres para ver cuántas conversaciones terminan en un sí."
+    : `De cada 10 personas que ven tu presentación, ${Math.round(r.conv * 10)} ${Math.round(r.conv * 10) === 1 ? "dice" : "dicen"} que sí.`;
+  const finMean = r.cobrado == null ? "Anota lo que cobraste para calcular tu ganancia."
+    : r.gastosPend ? "Aún no anotaste gastos: la ganancia real puede ser menor."
+    : r.ganancia >= 0 ? `Después del producto y los gastos te quedan ${fmt(r.ganancia)}. Eso es lo que de verdad ganaste.`
+    : "Estás gastando más de lo que te queda. Recorta el gasto que no te trae clientes.";
+  const v = r.cont[0];
+  const contMean = r.contPend ? "Anota tus números de redes para saber si tu contenido te trae prospectos."
+    : v.cambio == null ? "El próximo mes verás si subiste o bajaste. Los mensajes son los que más se acercan a una venta."
+    : v.cambio >= 0 ? "Tu contenido llega a más personas que el mes pasado. Convierte esos mensajes en conversaciones."
+    : "Tu contenido llega a menos personas. Publicar con constancia es lo que más ayuda.";
+  const delta = (c) => c == null ? "" : `<i class="${c >= 0 ? "up" : "down"}">${c >= 0 ? "▲" : "▼"} ${Math.abs(Math.round(c * 100))} %</i>`;
+
+  app.innerHTML = `<section class="screen">
+    <p class="step">${new Date().toLocaleDateString("es-CO", { day: "numeric", month: "long" })} · día ${r.dia} de ${r.diasMes}</p>
+    <h2>${nombre ? `${esc(nombre)}, este` : "Este"} es tu tablero</h2>
+
+    <div class="hero-card">
+      <div class="lbl">Tablero general</div>
+      <div class="nums">
+        <div><div class="n">${fmt(r.cobrado)}</div><div class="s">cobrado este mes</div></div>
+        <div><div class="n">${r.ganancia == null ? "pendiente" : fmt(r.ganancia)}</div><div class="s">ganancia real</div></div>
+      </div>
+      ${barra(r.avance, r.esperado, r.mesTono, true)}
+      <div class="barlbl"><span>Meta: ${fmt(r.meta)}</span><b>${r.avance == null ? "pendiente" : `${pct(r.avance)} · ${r.mesEtq}`}</b></div>
+      <p class="mean" style="color:rgba(255,255,255,.78);border-color:rgba(255,255,255,.18)"><b style="color:#fff">Qué significa:</b> ${esc(mesMean)}</p>
+    </div>
+
+    <div class="three">
+      <h3>Las 3 cosas para mirar esta semana</h3>
+      <ol>${cosas.map(([t, d]) => `<li><div><b>${esc(t)}</b><span>${esc(d)}</span></div></li>`).join("")}</ol>
+    </div>
+
+    <div class="card light">
+      <div class="card-h"><h3>Avance</h3>${chip(r.triTono, r.triTono === "none" ? "Pendiente" : r.triTono === "ok" ? "Al día" : r.triTono === "warn" ? "Atención" : "Atraso")}</div>
+      <div class="barlbl" style="margin:0 0 6px"><span>Mes</span><b>${r.avance == null ? "pendiente" : pct(r.avance)}</b></div>
+      ${barra(r.avance, r.esperado, r.mesTono)}
+      <div class="barlbl" style="margin:14px 0 6px"><span>3 meses (${fmt(r.metaTri)}${r.triAsumida ? ", calculada" : ""})</span><b>${r.avTri == null ? "pendiente" : pct(r.avTri)}</b></div>
+      ${barra(r.avTri, r.espTri, r.triTono)}
+      <p class="mean"><b>Qué significa:</b> verde vas bien, amarillo pon atención, rojo vas con atraso, según el día del mes en que estamos.</p>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>De presentación a cierre</h3>${r.conv == null ? chip("none", "Pendiente") : chip(r.conv >= 0.3 ? "ok" : r.conv >= 0.15 ? "warn" : "bad", pct(r.conv))}</div>
+      <div class="stats">
+        <div class="stat"><b class="${r.pres == null ? "p" : ""}">${fint(r.pres)}</b><span>Presentaciones</span></div>
+        <div class="stat"><b class="${r.cli == null ? "p" : ""}">${fint(r.cli)}</b><span>Clientes nuevos</span></div>
+        <div class="stat"><b class="${r.soc == null ? "p" : ""}">${fint(r.soc)}</b><span>Socios nuevos</span></div>
+      </div>
+      <p class="mean"><b>Qué significa:</b> ${esc(convMean)}</p>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>Finanzas</h3>${r.ganancia == null ? chip("none", "Pendiente") : chip(r.ganancia >= 0 ? "ok" : "bad", r.ganancia >= 0 ? "Ganando" : "Perdiendo")}</div>
+      <dl class="money-list">
+        <div><dt>Cobrado</dt><dd class="${r.cobrado == null ? "p" : ""}">${fmt(r.cobrado)}</dd></div>
+        <div><dt>Producto</dt><dd class="${r.producto == null ? "p" : ""}">${r.producto == null ? "pendiente" : "− " + fmt(r.producto)}</dd></div>
+        ${r.gastos.map(([l, v]) => `<div><dt>${l}</dt><dd class="${v == null ? "p" : ""}">${v == null ? "pendiente" : "− " + fmt(v)}</dd></div>`).join("")}
+        <div class="tot"><dt>Ganancia</dt><dd style="color:${r.ganancia == null ? "var(--mute)" : r.ganancia >= 0 ? "var(--ok)" : "var(--bad)"}">${r.ganancia == null ? "pendiente" : fmt(r.ganancia)}</dd></div>
+      </dl>
+      <p class="mean"><b>Qué significa:</b> ${esc(finMean)}</p>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>Contenido en redes</h3>${r.contPend ? chip("none", "Pendiente") : v.cambio == null ? chip("none", "Sin mes pasado") : chip(v.cambio >= 0 ? "ok" : "bad", v.cambio >= 0 ? "Subiendo" : "Bajando")}</div>
+      <div class="stats">${r.cont.map((c) => `<div class="stat"><b class="${c.v == null ? "p" : ""}">${fint(c.v)}</b><span>${c.l}</span>${delta(c.cambio)}</div>`).join("")}</div>
+      <p class="mean"><b>Qué significa:</b> ${esc(contMean)}</p>
+    </div>
+
+    <div class="card">
+      <div class="card-h"><h3>Tu gente</h3></div>
+      <div class="stats">
+        <div class="stat"><b class="${r.seguimiento == null ? "p" : ""}">${fint(r.seguimiento)}</b><span>En seguimiento</span></div>
+        <div class="stat"><b class="${r.activos == null ? "p" : ""}">${fint(r.activos)}</b><span>Clientes cada mes</span></div>
+        <div class="stat"><b class="${r.equipo == null ? "p" : ""}">${fint(r.equipo)}</b><span>Socios activos</span></div>
+      </div>
+      <p class="mean"><b>Qué significa:</b> ${r.seguimiento ? `Tienes ${r.seguimiento} conversaciones abiertas: ahí está tu venta más cercana.` : "Tu próxima venta casi siempre está en alguien a quien ya le hablaste."}</p>
+    </div>
+
+    <div class="stack">
+      <a class="btn wa" id="send" target="_blank" rel="noopener">Envíame mi tablero por WhatsApp</a>
+      <button class="btn quiet" id="edit">Actualizar mis números</button>
+    </div>
+    <p class="note">${esc(CONFIG.asesor)} revisa tu tablero y te responde con un consejo concreto para tu semana.</p>
+
+    <div class="offer">
+      <h3>¿Cansado de anotar todo a mano?</h3>
+      <p>Hay un CRM para networkers que llena este tablero solo: tus prospectos, seguimientos, ventas y recompras, con alertas en tu celular.</p>
+      <a class="btn main" id="crm" target="_blank" rel="noopener">Quiero que se llene solo</a>
+    </div>
+    <button class="link" id="reset">Empezar de cero</button>
+  </section>`;
+
+  requestAnimationFrame(() => setTimeout(() => document.querySelectorAll(".bar span[data-w]").forEach((s) => { s.style.width = s.dataset.w + "%"; }), 60));
+  $("#send").href = waLink(r, cosas, "tablero");
+  $("#crm").href = waLink(r, cosas, "crm");
+  $("#edit").onclick = () => ir(1);
+  $("#reset").onclick = () => { datos = {}; try { localStorage.removeItem(KEY); } catch {} ir(-1); };
+}
+
+/** Mensaje de WhatsApp con el resumen y una etiqueta para que José priorice. */
+function waLink(r, cosas, tipo) {
+  const caliente = tipo === "crm" || r.mesTono === "bad" || (r.ganancia != null && r.ganancia < 0) || (r.equipo ?? 0) >= 3;
+  const tag = tipo === "crm" ? "🔥 Quiere el CRM" : caliente ? "🔥 Necesita ayuda ya" : "🌱 Interesado";
+  const L = [
+    tipo === "crm" ? `Hola ${CONFIG.asesor}, ${CONFIG.ofertaCRM}.` : `Hola ${CONFIG.asesor}, acabo de armar mi Tablero del Networker.`,
+    "",
+    `👤 ${datos.nombre || "—"} · ${pais().nombre}${datos.empresa ? ` · ${datos.empresa}` : ""}`,
+    `🎯 Meta del mes: ${fmt(r.meta)} · Cobrado: ${fmt(r.cobrado)}${r.avance == null ? "" : ` (${pct(r.avance)}, ${r.mesEtq.toLowerCase()})`}`,
+    `💰 Ganancia real: ${r.ganancia == null ? "pendiente" : fmt(r.ganancia)}${r.gastosPend ? " (sin gastos anotados)" : ""}`,
+    `🗣️ Presentaciones: ${fint(r.pres)} · Cierres: ${r.cierres == null ? "pendiente" : r.cierres}${r.conv == null ? "" : ` (${pct(r.conv)})`}`,
+    `📱 Vistas: ${fint(r.cont[0].v)} · Mensajes: ${fint(r.cont[2].v)}`,
+    `👥 En seguimiento: ${fint(r.seguimiento)} · Socios activos: ${fint(r.equipo)}`,
+    "",
+    "Mis 3 cosas de esta semana:",
+    ...cosas.map(([t], i) => `${i + 1}. ${t}`),
+    "",
+    tag,
+  ];
+  return `https://wa.me/${CONFIG.whatsapp}?text=${encodeURIComponent(L.join("\n"))}`;
+}
+
+/* ---------------- navegación ---------------- */
+function ir(n) {
+  paso = Math.max(-1, Math.min(PASOS.length, n));
+  pintarProgreso();
+  if (paso === -1) portada(); else if (paso === PASOS.length) tablero(); else pregunta();
+  window.scrollTo({ top: 0, behavior: "smooth" });
+  const h = app.querySelector("h1,h2");
+  if (h) { h.setAttribute("tabindex", "-1"); h.focus({ preventScroll: true }); }
+}
+ir(-1);
+
+if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});
+</script>
+</body>
+</html>

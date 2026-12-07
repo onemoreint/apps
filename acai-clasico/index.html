@@ -4,11 +4,12 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Açaí clásico · La Estrella, Antioquia</title>
-<meta name="description" content="Açaí clásico: vaso de 500 ml con açaí, cereal, banano y leche en polvo. $25.900 COP. Pide por WhatsApp en La Estrella, Antioquia.">
+<meta name="description" content="Açaí clásico con cereal, banano y leche en polvo. Vaso de 300 ml $18.000 y de 500 ml $22.000 COP. Pide por WhatsApp en La Estrella, Antioquia.">
 <meta name="theme-color" content="#2b0d36">
 <link rel="preconnect" href="https://images.pexels.com">
 <script>(function(){var d=document.documentElement;d.classList.add('js');try{if(!sessionStorage.getItem('acai-intro')){sessionStorage.setItem('acai-intro','1');d.classList.add('intro');}}catch(e){d.classList.add('intro');}})();</script>
 <style>
+@property --ang{syntax:'<angle>';inherits:false;initial-value:0deg}
 :root{
   --acai:#4a1a5c;--acai-2:#6b2a80;--acai-3:#9a55b0;--acai-n:#2b0d36;--acai-nn:#1a0622;--acai-soft:#efe4f2;
   --crema:#fbf5ea;--crema-2:#f1e5cd;--papel:#fffaf0;--banano:#f6c945;--banano-2:#e9a917;
@@ -25,10 +26,9 @@ img{max-width:100%;display:block}
 a{color:inherit}
 h1,h2,h3{font-family:var(--f-t);line-height:1.04;letter-spacing:-.025em;margin:0}
 .wrap{width:min(1160px,100% - 40px);margin-inline:auto}
-.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0)}
 ::selection{background:var(--banano);color:var(--acai-n)}
 
-/* ============ SPLASH (doble red de seguridad: animación CSS + JS) ============ */
+/* ============ SPLASH (doble red: animación CSS + JS) ============ */
 #splash{display:none}
 html.intro #splash{display:grid;position:fixed;inset:0;z-index:200;place-items:center;align-content:center;gap:22px;
   background:radial-gradient(120% 90% at 50% 40%,#5b2370,var(--acai-nn));color:#fff;
@@ -38,7 +38,7 @@ html.intro.sale{overflow:auto}
 .sp-gota{width:118px;height:118px;position:relative;animation:spIn .9s var(--ease) both}
 .sp-gota svg{width:100%;height:100%}
 .sp-ring circle{fill:none;stroke:var(--banano);stroke-width:2.5;stroke-dasharray:302;stroke-dashoffset:302;animation:spRing 1.6s var(--ease) .2s forwards;transform:rotate(-90deg);transform-origin:50% 50%}
-.sp-txt{font:800 1.5rem/1 var(--f-t);letter-spacing:-.01em;animation:spTx .8s var(--ease) .5s both}
+.sp-txt{font:800 1.5rem/1 var(--f-t);animation:spTx .8s var(--ease) .5s both}
 .sp-sub{font-size:.85rem;color:#dcc6e4;letter-spacing:.18em;text-transform:uppercase;animation:spTx .8s var(--ease) .75s both}
 .sp-dots{display:flex;gap:7px;animation:spTx .6s var(--ease) .9s both}
 .sp-dots i{width:9px;height:9px;border-radius:50%;background:var(--banano);animation:dot .9s ease-in-out infinite}
@@ -50,12 +50,18 @@ html.intro.sale{overflow:auto}
 @keyframes spKill{to{display:none;opacity:0;visibility:hidden}}
 @keyframes dot{50%{transform:translateY(-7px);opacity:.55}}
 
+/* ============ CURSOR LUMINOSO (solo mouse) ============ */
+.luz,.punto{position:fixed;left:0;top:0;pointer-events:none;z-index:130;display:none}
+.con-mouse .luz,.con-mouse .punto{display:block}
+.luz{width:380px;height:380px;margin:-190px 0 0 -190px;border-radius:50%;background:radial-gradient(circle,rgba(246,201,69,.16),rgba(154,85,176,.12) 40%,transparent 70%);mix-blend-mode:screen}
+.punto{width:12px;height:12px;margin:-6px 0 0 -6px;border-radius:50%;background:var(--banano);transition:width .25s var(--ease),height .25s var(--ease),margin .25s var(--ease),background .25s;mix-blend-mode:difference}
+.punto.grande{width:46px;height:46px;margin:-23px 0 0 -23px;background:#fff}
+
 /* ============ PROGRESO + NAV ============ */
 .progreso{position:fixed;top:0;left:0;right:0;height:3px;z-index:120;pointer-events:none}
 .progreso i{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(0);background:linear-gradient(90deg,var(--banano),#fff3c4,var(--acai-3))}
 .nav{position:fixed;top:12px;left:50%;transform:translateX(-50%);z-index:110;display:flex;align-items:center;gap:4px;padding:6px;
-  background:rgba(43,13,54,.72);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(255,255,255,.14);border-radius:999px;box-shadow:0 14px 30px -18px rgba(0,0,0,.7);
-  transition:transform .5s var(--ease),opacity .5s}
+  background:rgba(43,13,54,.72);backdrop-filter:blur(14px) saturate(1.4);-webkit-backdrop-filter:blur(14px) saturate(1.4);border:1px solid rgba(255,255,255,.14);border-radius:999px;box-shadow:0 14px 30px -18px rgba(0,0,0,.7);transition:transform .5s var(--ease),opacity .5s}
 .nav.oculta{transform:translate(-50%,-140%);opacity:0}
 .nav a{color:#f3e9f6;text-decoration:none;font-size:.86rem;font-weight:700;padding:9px 14px;border-radius:999px;white-space:nowrap;transition:background .25s,color .25s}
 .nav a.on{background:var(--banano);color:var(--acai-n)}
@@ -64,7 +70,7 @@ html.intro.sale{overflow:auto}
 
 /* ============ HERO ============ */
 .hero{position:relative;min-height:100svh;display:flex;align-items:center;color:#fff;overflow:hidden;isolation:isolate;
-  background:radial-gradient(90% 70% at 78% 30%,#5d2473 0%,transparent 60%),radial-gradient(70% 60% at 10% 90%,#3c1250 0%,transparent 60%),var(--acai-nn);padding:110px 0 70px}
+  background:radial-gradient(90% 70% at 78% 30%,#5d2473 0%,transparent 60%),radial-gradient(70% 60% at 10% 90%,#3c1250 0%,transparent 60%),var(--acai-nn);padding:110px 0 90px}
 #bayas{position:absolute;inset:0;z-index:-1;width:100%;height:100%}
 .hero::after{content:"";position:absolute;inset:0;z-index:-1;pointer-events:none;opacity:.22;mix-blend-mode:overlay;
   background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.55'/%3E%3C/svg%3E")}
@@ -73,26 +79,28 @@ html.intro.sale{overflow:auto}
 @keyframes aurora{to{transform:translate(-8vmax,10vmax) rotate(80deg) scale(1.1)}}
 .hero .wrap{display:grid;grid-template-columns:1.08fr .92fr;gap:48px;align-items:center}
 .chip{display:inline-flex;align-items:center;gap:9px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.18);font-weight:700;font-size:.85rem;padding:8px 15px;border-radius:999px;backdrop-filter:blur(6px)}
-.chip b{width:8px;height:8px;border-radius:50%;background:var(--banano);box-shadow:0 0 0 0 rgba(246,201,69,.7);animation:ping 2s infinite}
-@keyframes ping{70%,100%{box-shadow:0 0 0 10px rgba(246,201,69,0)}}
+.chip b{width:8px;height:8px;border-radius:50%;background:var(--banano);animation:ping 2s infinite}
+@keyframes ping{0%{box-shadow:0 0 0 0 rgba(246,201,69,.7)}70%,100%{box-shadow:0 0 0 10px rgba(246,201,69,0)}}
 .hero h1{font-size:clamp(2.6rem,6.4vw,5.1rem);font-weight:900;margin:20px 0 18px}
 .hero h1 .w{display:inline-block;overflow:hidden;vertical-align:bottom;padding-bottom:.08em;margin-bottom:-.08em}
 .hero h1 .w>span{display:inline-block}
-html.js .hero h1 .w>span{transform:translateY(105%);transition:transform 1s var(--ease)}
+html.js .hero h1 .w>span{transform:translateY(105%);transition:transform 1s var(--ease);animation:mostrar 0s linear 5s forwards}
 html.js.listo .hero h1 .w>span{transform:none}
-html.js .hero h1 .w>span{animation:mostrar 0s linear 5s forwards}
 @keyframes mostrar{to{transform:none}}
 .hero h1 .w:nth-child(2)>span{transition-delay:.08s}.hero h1 .w:nth-child(3)>span{transition-delay:.16s}.hero h1 .w:nth-child(4)>span{transition-delay:.22s}.hero h1 .w:nth-child(5)>span{transition-delay:.28s}.hero h1 .w:nth-child(6)>span{transition-delay:.36s}
 .hero h1 .brillo{background:linear-gradient(100deg,var(--banano) 20%,#fff6cf 40%,var(--banano) 60%);background-size:250% 100%;-webkit-background-clip:text;background-clip:text;color:transparent;animation:shim 4.5s linear infinite}
 @keyframes shim{from{background-position:130% 0}to{background-position:-130% 0}}
-.bajada{font-size:clamp(1.05rem,1.9vw,1.3rem);color:#e3d2ea;max-width:32ch;margin:0 0 28px}
-.precio-hero{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap;margin-bottom:26px}
-.precio-hero strong{font:900 clamp(2.2rem,4.4vw,3rem)/1 var(--f-t);color:#fff}
-.precio-hero span{color:#d9c4e1}
+.bajada{font-size:clamp(1.05rem,1.9vw,1.3rem);color:#e3d2ea;max-width:34ch;margin:0 0 24px}
+.precios-hero{display:flex;gap:12px;flex-wrap:wrap;margin-bottom:26px}
+.ph{display:flex;align-items:baseline;gap:8px;padding:12px 16px;border-radius:18px;background:rgba(255,255,255,.07);border:1px solid rgba(255,255,255,.16);backdrop-filter:blur(6px);transition:transform .3s var(--ease),background .3s}
+.ph:hover{transform:translateY(-4px);background:rgba(255,255,255,.12)}
+.ph span{font-weight:800;color:var(--banano);font-size:.95rem}
+.ph strong{font:900 clamp(1.6rem,3.2vw,2.2rem)/1 var(--f-t)}
+.ph small{color:#d9c4e1}
 .acciones{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
 .aviso-dom{margin:18px 0 0;font-size:.93rem;color:#cdb6d6}
 
-.btn{appearance:none;border:0;cursor:pointer;text-decoration:none;position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;font:800 1.05rem/1 var(--f-x);padding:18px 28px;border-radius:999px;transition:transform .25s var(--ease),box-shadow .25s,background .25s;will-change:transform}
+.btn{appearance:none;border:0;cursor:pointer;text-decoration:none;position:relative;overflow:hidden;display:inline-flex;align-items:center;justify-content:center;gap:10px;font:800 1.05rem/1 var(--f-x);padding:18px 28px;border-radius:999px;transition:transform .25s var(--ease),box-shadow .25s,background .25s,opacity .25s;will-change:transform}
 .btn:active{transform:scale(.97)}
 .btn svg{width:22px;height:22px;flex:none}
 .btn-wa{background:var(--wa);color:#fff;box-shadow:0 14px 30px -12px rgba(31,168,85,.75)}
@@ -101,21 +109,25 @@ html.js .hero h1 .w>span{animation:mostrar 0s linear 5s forwards}
 @keyframes barrido{0%,60%{left:-60%}100%{left:130%}}
 .btn-sec{background:rgba(255,255,255,.08);color:#fff;border:1.5px solid rgba(255,255,255,.28)}
 .btn-sec:hover{background:rgba(255,255,255,.16)}
+.btn[aria-disabled="true"]{opacity:.55}
 .btn:focus-visible,.paso button:focus-visible,.nav a:focus-visible{outline:3px solid var(--banano);outline-offset:3px}
+.onda{position:absolute;border-radius:50%;pointer-events:none;background:rgba(255,255,255,.5);transform:scale(0);animation:onda .7s ease-out forwards}
+@keyframes onda{to{transform:scale(4);opacity:0}}
 
 /* Foto principal con tilt 3D */
-.escena{perspective:1100px;position:relative}
+.escena{perspective:1100px;position:relative;will-change:transform}
 .vaso{position:relative;border-radius:34px;aspect-ratio:4/5;transform-style:preserve-3d;transition:transform .6s var(--ease);box-shadow:0 50px 80px -40px rgba(0,0,0,.85),0 0 0 1px rgba(255,255,255,.08)}
 .vaso .marco{position:absolute;inset:0;border-radius:inherit;overflow:hidden;background:linear-gradient(160deg,#3a1149,#1a0622)}
 .vaso img{width:100%;height:100%;object-fit:cover;object-position:50% 35%;transform:scale(1.08);transition:transform 1.4s var(--ease),opacity .8s;opacity:0}
 .vaso img.ok{opacity:1}
 .vaso:hover img{transform:scale(1.13)}
 .vaso .reflejo{position:absolute;inset:0;border-radius:inherit;pointer-events:none;background:radial-gradient(circle at var(--mx,30%) var(--my,20%),rgba(255,255,255,.28),transparent 45%);mix-blend-mode:soft-light}
-.precio-flota{position:absolute;left:-26px;bottom:44px;transform:translateZ(60px);background:var(--banano);color:var(--acai-n);border-radius:22px;padding:14px 18px;box-shadow:0 18px 34px -14px rgba(0,0,0,.6);animation:flota 4s ease-in-out infinite}
-.precio-flota small{display:block;font-weight:700;font-size:.75rem;letter-spacing:.06em;text-transform:uppercase}
-.precio-flota strong{font:900 1.6rem/1.1 var(--f-t)}
+.precio-flota{position:absolute;left:-26px;bottom:44px;transform:translateZ(60px);background:var(--banano);color:var(--acai-n);border-radius:22px;padding:12px 16px;box-shadow:0 18px 34px -14px rgba(0,0,0,.6);animation:flota 4s ease-in-out infinite;display:grid;gap:2px}
+.precio-flota div{display:flex;justify-content:space-between;gap:14px;align-items:baseline}
+.precio-flota small{font-weight:800;font-size:.78rem}
+.precio-flota strong{font:900 1.25rem/1.1 var(--f-t)}
 .sello{position:absolute;right:-18px;top:28px;width:104px;height:104px;transform:translateZ(80px);animation:gira 18s linear infinite}
-.sello text{font:800 10.5px var(--f-x);letter-spacing:2.4px;fill:#fff}
+.sello text{font:800 10.5px var(--f-x);letter-spacing:2.2px;fill:#fff}
 .sello .c{fill:var(--acai-2);stroke:rgba(255,255,255,.4)}
 @keyframes flota{50%{transform:translateZ(60px) translateY(-10px)}}
 @keyframes gira{to{transform:translateZ(80px) rotate(360deg)}}
@@ -127,12 +139,19 @@ html.js .hero h1 .w>span{animation:mostrar 0s linear 5s forwards}
 .respaldo{position:absolute;inset:0;display:grid;place-items:center;opacity:0;transition:opacity .4s}
 .sin-foto .respaldo{opacity:1}
 .respaldo svg{width:70%;height:auto}
-.scroll-hint{position:absolute;left:50%;bottom:22px;transform:translateX(-50%);width:26px;height:42px;border:2px solid rgba(255,255,255,.4);border-radius:14px}
+.scroll-hint{position:absolute;left:50%;bottom:30px;transform:translateX(-50%);width:26px;height:42px;border:2px solid rgba(255,255,255,.4);border-radius:14px;z-index:2}
 .scroll-hint::after{content:"";position:absolute;left:50%;top:8px;width:4px;height:8px;margin-left:-2px;border-radius:2px;background:var(--banano);animation:rueda 1.8s ease-in-out infinite}
 @keyframes rueda{60%{transform:translateY(12px);opacity:0}100%{opacity:0}}
 
+/* Goteo de açaí bajo el hero */
+.goteo{display:block;width:100%;height:70px;margin-top:-1px;position:relative;z-index:1}
+.goteo path{fill:var(--acai-nn)}
+.goteo .gota{fill:var(--acai-nn);transform-box:fill-box;transform-origin:50% 0;animation:gotea 3.2s ease-in infinite}
+.goteo .gota:nth-of-type(2){animation-delay:-1.1s}.goteo .gota:nth-of-type(3){animation-delay:-2.2s}.goteo .gota:nth-of-type(4){animation-delay:-.5s}
+@keyframes gotea{0%{transform:translateY(-12px) scale(.4);opacity:0}25%{opacity:1}80%{transform:translateY(26px) scale(1);opacity:1}100%{transform:translateY(40px) scale(.6);opacity:0}}
+
 /* ============ CINTA ============ */
-.cinta{background:var(--banano);color:var(--acai-n);overflow:hidden;transform:rotate(-1.6deg) scale(1.03);margin:-22px 0 0;position:relative;z-index:2;box-shadow:0 14px 30px -18px rgba(0,0,0,.5)}
+.cinta{background:var(--banano);color:var(--acai-n);overflow:hidden;transform:rotate(-1.6deg) scale(1.03);margin:10px 0 0;position:relative;z-index:2;box-shadow:0 14px 30px -18px rgba(0,0,0,.5)}
 .cinta .pista{display:flex;width:max-content;animation:cinta 26s linear infinite}
 .cinta span{font:900 clamp(1.1rem,2.4vw,1.6rem)/1 var(--f-t);padding:16px 22px;white-space:nowrap;display:flex;align-items:center;gap:22px}
 .cinta span::after{content:"";width:12px;height:12px;border-radius:50%;background:var(--acai)}
@@ -148,6 +167,11 @@ section{padding:96px 0;position:relative}
 /* reveal (umbral bajo + red de seguridad 6 s) */
 html.js .rv{opacity:0;transform:translateY(34px);transition:opacity .9s var(--ease),transform .9s var(--ease);transition-delay:var(--d,0s)}
 html.js .rv.in{opacity:1;transform:none}
+/* títulos letra por letra */
+html.js .rv.split{opacity:1;transform:none}
+.split .pal{display:inline-block;white-space:nowrap}
+html.js .split .ch{display:inline-block;opacity:0;transform:translateY(.55em) rotate(10deg);transition:opacity .5s var(--ease),transform .7s var(--ease);transition-delay:calc(var(--i)*22ms)}
+html.js .split.in .ch{opacity:1;transform:none}
 
 /* Ingredientes */
 .ings{display:grid;grid-template-columns:repeat(4,1fr);gap:18px;list-style:none;margin:0;padding:0}
@@ -156,6 +180,8 @@ html.js .rv.in{opacity:1;transform:none}
 .ing img.ok{opacity:1}
 .ing:hover img{transform:scale(1.1)}
 .ing::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 40%,rgba(26,6,34,.88))}
+.ing .brillo-c{position:absolute;inset:0;z-index:3;pointer-events:none;background:radial-gradient(circle at var(--x,50%) var(--y,50%),rgba(255,255,255,.28),transparent 40%);opacity:0;transition:opacity .3s}
+.ing:hover .brillo-c{opacity:1}
 .ing .info{position:absolute;left:18px;right:18px;bottom:18px;z-index:2}
 .ing .num{font:800 .78rem var(--f-m);color:var(--banano);letter-spacing:.1em}
 .ing h3{font-size:1.45rem;font-weight:900;margin-top:4px}
@@ -163,28 +189,45 @@ html.js .rv.in{opacity:1;transform:none}
 .alergeno{display:inline-flex;align-items:center;gap:10px;margin-top:28px;background:#fff6dc;border:1px solid #f1dc9c;color:#6b4d00;font-weight:800;padding:11px 16px;border-radius:14px}
 .alergeno i{width:24px;height:24px;border-radius:50%;background:var(--banano);display:grid;place-items:center;font-style:normal;font-weight:900;color:var(--acai-n)}
 
-/* Menú (tarjeta estilo carta) */
+/* Menú: dos tamaños */
 .menu{background:var(--papel);border-block:1px solid var(--crema-2)}
-.plato{display:grid;grid-template-columns:1fr 1.1fr;gap:0;background:#fff;border-radius:32px;overflow:hidden;box-shadow:var(--sombra);border:1px solid var(--crema-2)}
-.plato .foto{position:relative;min-height:420px;overflow:hidden;background:linear-gradient(160deg,var(--acai-2),var(--acai-n))}
+.plato{display:grid;grid-template-columns:.9fr 1.1fr;background:#fff;border-radius:32px;overflow:hidden;box-shadow:var(--sombra);border:1px solid var(--crema-2)}
+.plato .foto{position:relative;min-height:460px;overflow:hidden;background:linear-gradient(160deg,var(--acai-2),var(--acai-n))}
 .plato .foto img{position:absolute;inset:-8% 0;width:100%;height:116%;object-fit:cover;opacity:0;transition:opacity .6s}
 .plato .foto img.ok{opacity:1}
-.plato .cuerpo{padding:clamp(26px,4vw,48px);display:flex;flex-direction:column;gap:18px}
+.plato .cuerpo{padding:clamp(24px,4vw,44px);display:flex;flex-direction:column;gap:16px}
 .plato .tag{align-self:flex-start;font-weight:800;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;color:var(--acai);background:var(--acai-soft);padding:7px 12px;border-radius:999px}
 .plato h3{font-size:clamp(1.9rem,3.4vw,2.6rem);font-weight:900;color:var(--acai)}
 .plato .desc{color:var(--gris);margin:0;font-size:1.05rem}
-.lista{list-style:none;padding:0;margin:0;display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.lista li{display:flex;align-items:center;gap:10px;font-weight:700;background:var(--crema);border-radius:14px;padding:11px 13px}
-.lista li::before{content:"✓";width:22px;height:22px;flex:none;border-radius:50%;display:grid;place-items:center;font-size:.75rem;background:var(--acai);color:#fff}
-.plato .pie{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;border-top:1.5px dashed var(--crema-2);padding-top:18px;margin-top:auto}
-.plato .pie strong{font:900 2rem/1 var(--f-t)}
-.plato .pie small{display:block;color:var(--gris);font-size:.85rem}
+.tamanos{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:6px}
+.tam{--ang:0deg;position:relative;border-radius:24px;padding:16px 14px 18px;text-align:center;background:var(--crema);border:2px solid var(--crema-2);transition:transform .35s var(--ease),box-shadow .35s,border-color .35s}
+.tam:hover{transform:translateY(-6px);box-shadow:0 20px 34px -20px rgba(74,26,92,.6)}
+.tam.activo{border-color:transparent;background:linear-gradient(var(--crema),var(--crema)) padding-box,conic-gradient(from var(--ang),var(--banano),var(--acai-3),var(--acai),var(--banano)) border-box;animation:borde 4s linear infinite}
+@keyframes borde{to{--ang:360deg}}
+.tam .badge{position:absolute;top:10px;right:10px;min-width:26px;height:26px;padding:0 7px;border-radius:999px;background:var(--acai);color:#fff;font:900 .85rem/26px var(--f-t);transform:scale(0);transition:transform .35s var(--ease)}
+.tam.activo .badge{transform:scale(1)}
+.tam svg.copa{width:auto;height:150px;margin:0 auto 6px;overflow:visible}
+.tam[data-tam="300"] svg.copa{height:112px;margin-top:38px}
+.copa .liq{transform:translateY(170px);transition:transform 1.8s var(--ease) .2s}
+.tam.in .copa .liq,.tam.lleno .copa .liq{transform:translateY(var(--nivel))}
+.copa .ola{animation:ola 2.6s linear infinite}
+.copa .ola2{animation:ola 3.8s linear infinite reverse;opacity:.55}
+@keyframes ola{to{transform:translateX(-60px)}}
+.copa .rod{animation:bob 3s ease-in-out infinite}
+.copa .rod:nth-of-type(2){animation-delay:-1s}.copa .rod:nth-of-type(3){animation-delay:-2s}
+@keyframes bob{50%{transform:translateY(-3px)}}
+.tam .ml{font:900 1.5rem/1 var(--f-t);color:var(--acai)}
+.tam .pr{font:900 1.25rem/1.2 var(--f-t);margin:4px 0 12px}
+.tam .pr small{font:600 .75rem var(--f-x);color:var(--gris)}
+.tam .btn{padding:13px 16px;font-size:.92rem;width:100%}
+.plato .pie-nota{font-size:.88rem;color:var(--gris);margin:0}
 .btn-acai{background:var(--acai);color:#fff;box-shadow:0 14px 26px -14px rgba(74,26,92,.8)}
 .btn-acai:hover{background:var(--acai-2)}
 
 /* Galería con parallax */
 .galeria{display:grid;grid-template-columns:1.25fr 1fr;gap:18px}
-.gal{position:relative;border-radius:28px;overflow:hidden;min-height:300px;background:linear-gradient(160deg,var(--acai-2),var(--acai-n));box-shadow:var(--sombra)}
+.gal{position:relative;border-radius:28px;overflow:hidden;min-height:300px;background:linear-gradient(160deg,var(--acai-2),var(--acai-n));box-shadow:var(--sombra);clip-path:inset(12% 12% 12% 12% round 28px);transition:clip-path 1.2s var(--ease)}
+html:not(.js) .gal,.gal.in{clip-path:inset(0 0 0 0 round 28px)}
 .gal.alta{grid-row:span 2;min-height:620px}
 .gal img{position:absolute;left:0;width:100%;height:120%;top:-10%;object-fit:cover;opacity:0;transition:opacity .6s;will-change:transform}
 .gal img.ok{opacity:1}
@@ -200,25 +243,28 @@ html.js .rv.in{opacity:1;transform:none}
 .pasos{list-style:none;padding:0;margin:0;display:grid;gap:14px;counter-reset:p}
 .pasos li{display:flex;gap:14px;align-items:flex-start;color:#eadcf0}
 .pasos li::before{counter-increment:p;content:counter(p);flex:none;width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font:900 1rem var(--f-t);background:var(--banano);color:var(--acai-n)}
-.comanda{position:relative;background:var(--papel);color:var(--tinta);border-radius:20px 20px 0 0;padding:26px 24px 30px;box-shadow:0 40px 70px -30px rgba(0,0,0,.8);transform:rotate(1.2deg);transition:transform .6s var(--ease)}
-.comanda:hover{transform:rotate(0)}
+.marco-comanda{--ang:0deg;padding:3px;border-radius:24px 24px 6px 6px;background:conic-gradient(from var(--ang),var(--banano),var(--acai-3),transparent 40%,transparent 60%,var(--acai-3),var(--banano));animation:borde 5s linear infinite;transform:rotate(1.2deg);transition:transform .6s var(--ease)}
+.marco-comanda:hover{transform:rotate(0)}
+.comanda{position:relative;background:var(--papel);color:var(--tinta);border-radius:21px 21px 0 0;padding:26px 24px 30px;box-shadow:0 40px 70px -30px rgba(0,0,0,.8)}
 .comanda::after{content:"";position:absolute;left:0;right:0;bottom:-14px;height:14px;background:linear-gradient(-45deg,transparent 10px,var(--papel) 0) 0 0/20px 14px repeat-x,linear-gradient(45deg,transparent 10px,var(--papel) 0) 0 0/20px 14px repeat-x}
-.c-head{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--f-m);border-bottom:2px dashed #d8c9ad;padding-bottom:12px;margin-bottom:16px}
+.c-head{display:flex;justify-content:space-between;align-items:baseline;font-family:var(--f-m);border-bottom:2px dashed #d8c9ad;padding-bottom:12px;margin-bottom:12px}
 .c-head span{font-weight:900;letter-spacing:.2em;text-transform:uppercase}
 .c-head small{color:var(--gris)}
-.c-item{display:flex;justify-content:space-between;gap:12px;align-items:center}
-.c-item b{font-family:var(--f-t);font-size:1.15rem}
+.c-item{display:flex;justify-content:space-between;gap:12px;align-items:center;padding:10px 0}
+.c-item+.c-item{border-top:1px dashed #e4d7bd}
+.c-item b{font-family:var(--f-t);font-size:1.12rem}
 .c-item small{display:block;color:var(--gris);font-family:var(--f-m);font-size:.8rem}
-.paso{display:inline-flex;align-items:center;background:var(--acai-soft);border-radius:999px;padding:5px;position:relative}
-.paso button{width:46px;height:46px;border:0;border-radius:50%;cursor:pointer;font:900 1.5rem/1 var(--f-x);display:grid;place-items:center;background:#fff;color:var(--acai);box-shadow:0 4px 10px -6px rgba(74,26,92,.6);transition:transform .2s var(--ease),background .2s}
+.paso{display:inline-flex;align-items:center;background:var(--acai-soft);border-radius:999px;padding:5px;flex:none}
+.paso button{width:44px;height:44px;border:0;border-radius:50%;cursor:pointer;font:900 1.45rem/1 var(--f-x);display:grid;place-items:center;background:#fff;color:var(--acai);box-shadow:0 4px 10px -6px rgba(74,26,92,.6);transition:transform .2s var(--ease),background .2s}
 .paso button:hover{background:var(--banano)}
 .paso button:active{transform:scale(.88)}
 .paso button:disabled{opacity:.35;cursor:not-allowed;background:#fff}
-.paso output{min-width:50px;text-align:center;font:900 1.35rem/1 var(--f-t);display:inline-block}
+.paso output{min-width:44px;text-align:center;font:900 1.3rem/1 var(--f-t);display:inline-block}
 .paso output.salta{animation:salta .35s var(--ease)}
-@keyframes salta{40%{transform:scale(1.35)}}
-.c-lineas{font-family:var(--f-m);font-size:.92rem;margin:18px 0 0;padding:14px 0 0;border-top:1px dashed #d8c9ad;display:grid;gap:8px}
+@keyframes salta{40%{transform:scale(1.4)}}
+.c-lineas{font-family:var(--f-m);font-size:.9rem;margin:8px 0 0;padding:14px 0 0;border-top:1px dashed #d8c9ad;display:grid;gap:8px}
 .c-lineas div{display:flex;justify-content:space-between;gap:10px}
+.c-lineas .vacia{color:var(--gris)}
 .c-lineas .dom{color:var(--gris)}
 .c-total{display:flex;justify-content:space-between;align-items:flex-end;margin-top:16px;padding-top:14px;border-top:2px solid var(--tinta)}
 .c-total span:first-child{font:900 1rem var(--f-m);letter-spacing:.14em;text-transform:uppercase}
@@ -232,18 +278,19 @@ html.js .rv.in{opacity:1;transform:none}
 .nota-dom{margin:16px 0 0;font-size:.88rem;color:var(--gris);text-align:right}
 .comanda .btn-wa{width:100%;margin-top:22px}
 .c-num{margin:12px 0 0;text-align:center;font-size:.82rem;color:var(--gris)}
-.config-aviso{display:none;margin-top:14px;background:#fff6dc;color:#5a4100;border-radius:14px;padding:12px 14px;font-size:.88rem}
-body.sin-wa .config-aviso{display:block}
-.berry{position:fixed;z-index:150;width:12px;height:12px;border-radius:50%;pointer-events:none;background:radial-gradient(circle at 35% 30%,#c58ad8,var(--acai-2) 55%,var(--acai-n))}
+.berry{position:fixed;z-index:150;width:12px;height:12px;border-radius:50%;pointer-events:none;left:0;top:0;background:radial-gradient(circle at 35% 30%,#c58ad8,var(--acai-2) 55%,var(--acai-n))}
 
 /* ============ FAB + BARRA MÓVIL + TOAST ============ */
-.fab{position:fixed;right:20px;bottom:22px;z-index:90;width:62px;height:62px;border-radius:50%;background:var(--wa);color:#fff;display:grid;place-items:center;box-shadow:0 16px 30px -12px rgba(31,168,85,.85);animation:anillo 2.4s infinite;transition:transform .3s var(--ease)}
+.fab{position:fixed;right:20px;bottom:22px;z-index:90;width:62px;height:62px;border-radius:50%;background:var(--wa);color:#fff;display:grid;place-items:center;animation:anillo 2.4s infinite;transition:transform .3s var(--ease)}
 .fab:hover{transform:scale(1.08) rotate(-6deg)}
 .fab svg{width:30px;height:30px}
+.fab .cuenta{position:absolute;top:-4px;right:-4px;min-width:24px;height:24px;padding:0 6px;border-radius:999px;background:var(--banano);color:var(--acai-n);font:900 .8rem/24px var(--f-t);text-align:center}
 @keyframes anillo{0%{box-shadow:0 0 0 0 rgba(31,168,85,.55),0 16px 30px -12px rgba(31,168,85,.85)}70%,100%{box-shadow:0 0 0 18px rgba(31,168,85,0),0 16px 30px -12px rgba(31,168,85,.85)}}
 .barra-movil{display:none}
 .toast{position:fixed;left:50%;bottom:30px;z-index:160;transform:translate(-50%,30px);opacity:0;pointer-events:none;background:var(--acai-n);color:#fff;font-weight:700;padding:13px 20px;border-radius:999px;box-shadow:0 16px 30px -12px rgba(0,0,0,.6);transition:transform .45s var(--ease),opacity .45s;white-space:nowrap}
 .toast.ver{transform:translate(-50%,0);opacity:1}
+.late{animation:late .5s var(--ease)}
+@keyframes late{30%{transform:scale(1.12)}}
 
 footer{background:var(--acai-nn);color:#cdb6d6;padding:54px 0 64px;font-size:.88rem;text-align:center}
 footer strong{color:#fff;font-family:var(--f-t);font-size:1.2rem;display:block;margin-bottom:8px}
@@ -256,20 +303,22 @@ footer a{color:var(--banano)}
   .hero .wrap,.pedido,.plato{grid-template-columns:1fr}
   .ings{grid-template-columns:repeat(2,1fr)}
   .galeria{grid-template-columns:1fr}.gal.alta{grid-row:auto;min-height:440px}
-  .plato .foto{min-height:320px}
+  .plato .foto{min-height:300px}
 }
 @media (max-width:760px){
   .nav .n-link{display:none}
   .nav{top:10px}
-  .hero{padding:92px 0 64px;min-height:auto}
+  .hero{padding:92px 0 70px;min-height:auto}
   .hero .wrap{gap:34px}
   .escena{order:-1;width:min(86%,380px);margin-inline:auto}
-  .precio-flota{left:-14px;bottom:26px;padding:10px 14px}.precio-flota strong{font-size:1.3rem}
+  .precio-flota{left:-14px;bottom:26px;padding:10px 12px}.precio-flota strong{font-size:1.05rem}
   .sello{width:84px;height:84px;right:-10px}
   .orbita:nth-of-type(1){left:-14px}.orbita:nth-of-type(2){right:-12px}
   .scroll-hint{display:none}
+  .goteo{height:46px}
   section{padding:68px 0}
-  .lista{grid-template-columns:1fr}
+  .tamanos{gap:10px}
+  .tam svg.copa{height:120px}.tam[data-tam="300"] svg.copa{height:90px;margin-top:30px}
   .fab{display:none}
   body{padding-bottom:calc(90px + env(safe-area-inset-bottom))}
   .barra-movil{display:flex;position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom));z-index:95;gap:10px;align-items:center;justify-content:space-between;
@@ -279,7 +328,6 @@ footer a{color:var(--banano)}
   .barra-movil small{color:#d9c4e1;font-size:.76rem}
   .barra-movil .btn{padding:14px 18px;font-size:.95rem}
   .toast{bottom:calc(98px + env(safe-area-inset-bottom))}
-  .c-item{flex-direction:column;align-items:flex-start;gap:14px}
 }
 </style>
 </head>
@@ -300,12 +348,13 @@ footer a{color:var(--banano)}
   <div class="sp-dots"><i></i><i></i><i></i></div>
 </div>
 
+<div class="luz" aria-hidden="true"></div><div class="punto" aria-hidden="true"></div>
 <div class="progreso" aria-hidden="true"><i id="prog"></i></div>
 
 <nav class="nav" aria-label="Secciones">
   <a class="n-logo" href="#inicio"><i aria-hidden="true"></i><span data-nombre>Açaí clásico</span></a>
   <a class="n-link" href="#trae" data-sec="trae">Tu vaso</a>
-  <a class="n-link" href="#menu" data-sec="menu">Menú</a>
+  <a class="n-link" href="#menu" data-sec="menu">Tamaños</a>
   <a class="n-link" href="#fotos" data-sec="fotos">Fotos</a>
   <a href="#pedido" data-sec="pedido">Pedir</a>
 </nav>
@@ -317,25 +366,29 @@ footer a{color:var(--banano)}
   <div class="aurora" aria-hidden="true"></div>
   <div class="wrap">
     <div>
-      <span class="chip"><b></b>Vaso de 500 ml · tapa domo · La Estrella</span>
+      <span class="chip"><b></b>Vasos de 300 ml y 500 ml · La Estrella</span>
       <h1 aria-label="Açaí cremoso, banano y cereal crocante">
         <span class="w"><span>Açaí</span></span> <span class="w"><span>cremoso,</span></span>
         <span class="w"><span class="brillo">banano</span></span> <span class="w"><span>y</span></span> <span class="w"><span>cereal</span></span>
         <span class="w"><span>crocante</span></span>
       </h1>
-      <p class="bajada">Un vaso de 500 ml con açaí, cereal, banano y leche en polvo.</p>
-      <div class="precio-hero"><strong data-precio>$25.900</strong><span>COP por vaso</span></div>
+      <p class="bajada">Açaí, cereal, banano y leche en polvo, en vaso de 300 ml o de 500 ml.</p>
+      <div class="precios-hero">
+        <div class="ph"><span>300 ml</span><strong data-precio="300">$18.000</strong></div>
+        <div class="ph"><span>500 ml</span><strong data-precio="500">$22.000</strong></div>
+        <div class="ph" style="align-items:center"><small>COP por vaso</small></div>
+      </div>
       <div class="acciones">
         <a class="btn btn-wa iman" href="#pedido" data-pedir>
           <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
           Pedir por WhatsApp
         </a>
-        <a class="btn btn-sec iman" href="#pedido">Elegir cantidad</a>
+        <a class="btn btn-sec iman" href="#menu">Elegir tamaño</a>
       </div>
       <p class="aviso-dom">🛵 Domicilio cotizado aparte según tu dirección.</p>
     </div>
 
-    <div class="escena">
+    <div class="escena" id="escena">
       <div class="vaso" id="tilt" data-foto="principal">
         <div class="marco">
           <img alt="Copa transparente con açaí morado y rodajas de banano encima" decoding="async" fetchpriority="high">
@@ -345,11 +398,14 @@ footer a{color:var(--banano)}
           <div class="reflejo"></div>
         </div>
         <span class="orbita">Açaí</span><span class="orbita">Banano</span><span class="orbita">Cereal + leche en polvo</span>
-        <div class="precio-flota"><small>Vaso 500 ml</small><strong data-precio>$25.900</strong></div>
+        <div class="precio-flota">
+          <div><small>300 ml</small><strong data-precio="300">$18.000</strong></div>
+          <div><small>500 ml</small><strong data-precio="500">$22.000</strong></div>
+        </div>
         <svg class="sello" viewBox="0 0 120 120" aria-hidden="true">
           <circle class="c" cx="60" cy="60" r="58"/>
           <defs><path id="circ" d="M60 60m-42 0a42 42 0 1 1 84 0a42 42 0 1 1-84 0"/></defs>
-          <text><textPath href="#circ">• AÇAÍ CLÁSICO • 500 ML • LA ESTRELLA </textPath></text>
+          <text><textPath href="#circ">• AÇAÍ CLÁSICO • 300 Y 500 ML </textPath></text>
           <circle cx="60" cy="60" r="16" fill="#f6c945"/>
         </svg>
         <span class="etq">Imagen referencial</span>
@@ -359,44 +415,94 @@ footer a{color:var(--banano)}
   <a class="scroll-hint" href="#trae" aria-label="Bajar"></a>
 </header>
 
+<svg class="goteo" viewBox="0 0 1440 70" preserveAspectRatio="none" aria-hidden="true">
+  <path d="M0 0H1440V14C1400 14 1392 38 1366 38 1340 38 1344 14 1296 14 1240 14 1236 52 1204 52 1172 52 1178 14 1120 14 1060 14 1062 30 1036 30 1010 30 1012 14 940 14 880 14 876 46 846 46 816 46 820 14 760 14 700 14 702 34 676 34 650 34 652 14 580 14 520 14 514 56 484 56 454 56 458 14 400 14 340 14 342 28 318 28 294 28 296 14 230 14 170 14 166 44 138 44 110 44 114 14 60 14 30 14 28 24 14 24 4 24 0 14 0 14Z"/>
+  <ellipse class="gota" cx="484" cy="58" rx="6" ry="8"/>
+  <ellipse class="gota" cx="1204" cy="54" rx="5" ry="7"/>
+  <ellipse class="gota" cx="846" cy="48" rx="5" ry="7"/>
+  <ellipse class="gota" cx="138" cy="46" rx="5" ry="7"/>
+</svg>
+
 <div class="cinta" aria-hidden="true"><div class="pista">
-  <span>Açaí</span><span>Banano</span><span>Cereal crocante</span><span>Leche en polvo</span><span>Vaso de 500 ml</span><span>Pide por WhatsApp</span>
-  <span>Açaí</span><span>Banano</span><span>Cereal crocante</span><span>Leche en polvo</span><span>Vaso de 500 ml</span><span>Pide por WhatsApp</span>
+  <span>Açaí</span><span>Banano</span><span>Cereal crocante</span><span>Leche en polvo</span><span>300 ml · $18.000</span><span>500 ml · $22.000</span>
+  <span>Açaí</span><span>Banano</span><span>Cereal crocante</span><span>Leche en polvo</span><span>300 ml · $18.000</span><span>500 ml · $22.000</span>
 </div></div>
 
 <!-- ================= QUÉ TRAE ================= -->
 <section id="trae" aria-labelledby="t-trae">
   <div class="wrap">
     <div class="kicker rv">Ingredientes</div>
-    <h2 class="titulo rv" id="t-trae">Qué trae tu vaso</h2>
-    <p class="sub rv">Cuatro ingredientes, servidos en un vaso transparente de 500 ml con tapa tipo domo.</p>
+    <h2 class="titulo rv split" id="t-trae">Qué trae tu vaso</h2>
+    <p class="sub rv">Los mismos cuatro ingredientes en los dos tamaños.</p>
     <ul class="ings">
-      <li class="ing rv tilt-s" style="--d:.0s" data-foto="acai"><img alt="Canastos con frutos de açaí" loading="lazy" decoding="async"><span class="etq">Imagen referencial</span><div class="info"><div class="num">01</div><h3>Açaí</h3></div></li>
-      <li class="ing rv tilt-s" style="--d:.08s" data-foto="cereal"><img alt="Cereal crocante en un tazón" loading="lazy" decoding="async"><span class="etq">Imagen referencial</span><div class="info"><div class="num">02</div><h3>Cereal</h3></div></li>
-      <li class="ing rv tilt-s" style="--d:.16s" data-foto="banano"><img alt="Rodajas de banano en un tazón" loading="lazy" decoding="async"><span class="etq">Imagen referencial</span><div class="info"><div class="num">03</div><h3>Banano</h3></div></li>
-      <li class="ing rv tilt-s" style="--d:.24s" data-foto="leche"><img alt="Cuchara con leche en polvo" loading="lazy" decoding="async"><span class="etq">Imagen referencial</span><div class="info"><div class="num">04</div><h3>Leche en polvo</h3></div></li>
+      <li class="ing rv tilt-s" style="--d:.0s" data-foto="acai"><img alt="Canastos con frutos de açaí" loading="lazy" decoding="async"><span class="etq">Imagen referencial</span><span class="brillo-c"></span><div class="info"><div class="num">01</div><h3>Açaí</h3></div></li>
+      <li class="ing rv tilt-s" style="--d:.08s" data-foto="cereal"><img alt="Cereal crocante en un tazón" loading="lazy" decoding="async"><span class="etq">Imagen referencial</span><span class="brillo-c"></span><div class="info"><div class="num">02</div><h3>Cereal</h3></div></li>
+      <li class="ing rv tilt-s" style="--d:.16s" data-foto="banano"><img alt="Rodajas de banano en un tazón" loading="lazy" decoding="async"><span class="etq">Imagen referencial</span><span class="brillo-c"></span><div class="info"><div class="num">03</div><h3>Banano</h3></div></li>
+      <li class="ing rv tilt-s" style="--d:.24s" data-foto="leche"><img alt="Cuchara con leche en polvo" loading="lazy" decoding="async"><span class="etq">Imagen referencial</span><span class="brillo-c"></span><div class="info"><div class="num">04</div><h3>Leche en polvo</h3></div></li>
     </ul>
     <p class="alergeno rv"><i>!</i>Contiene leche</p>
   </div>
 </section>
 
-<!-- ================= MENÚ ================= -->
+<!-- ================= MENÚ / TAMAÑOS ================= -->
 <section class="menu" id="menu" aria-labelledby="t-menu">
   <div class="wrap">
     <div class="kicker rv">Menú</div>
-    <h2 class="titulo rv" id="t-menu">Un solo vaso, bien hecho</h2>
-    <p class="sub rv">Toca «Agregar al pedido» y arma tu comanda en segundos.</p>
+    <h2 class="titulo rv split" id="t-menu">Elige tu tamaño</h2>
+    <p class="sub rv">Toca «Agregar» en el tamaño que quieras. Puedes combinar los dos.</p>
     <article class="plato rv">
       <div class="foto" data-foto="principal" data-parallax><img alt="Açaí con banano servido en copa transparente" loading="lazy" decoding="async"><span class="etq">Imagen referencial</span></div>
       <div class="cuerpo">
-        <span class="tag">Vaso 500 ml · tapa domo</span>
+        <span class="tag">Açaí · cereal · banano · leche en polvo</span>
         <h3 data-nombre>Açaí clásico</h3>
-        <p class="desc">Un vaso de 500 ml con açaí, cereal, banano y leche en polvo.</p>
-        <ul class="lista"><li>Açaí</li><li>Cereal</li><li>Banano</li><li>Leche en polvo</li></ul>
-        <div class="pie">
-          <div><strong data-precio>$25.900</strong><small>COP por vaso · domicilio aparte</small></div>
-          <a class="btn btn-acai iman" href="#pedido" data-agregar>＋ Agregar al pedido</a>
+        <p class="desc">Açaí, cereal, banano y leche en polvo.</p>
+        <div class="tamanos">
+          <div class="tam rv" data-tam="300" style="--d:.1s">
+            <span class="badge" data-cant="300">0</span>
+            <svg class="copa" viewBox="0 0 120 170" aria-hidden="true">
+              <defs><clipPath id="clip300"><path d="M14 22 28 160q1 8 9 8h46q8 0 9-8l14-138z"/></clipPath></defs>
+              <g clip-path="url(#clip300)">
+                <g class="liq" style="--nivel:34px">
+                  <path class="ola2" fill="#9a55b0" d="M0 8Q15 0 30 8T60 8T90 8T120 8T150 8T180 8V200H0Z"/>
+                  <path class="ola" fill="#5a1f6e" d="M0 12Q15 4 30 12T60 12T90 12T120 12T150 12T180 12V200H0Z"/>
+                  <g fill="#f7e7a6" stroke="#d8b350" stroke-width="1"><circle class="rod" cx="38" cy="6" r="9"/><circle class="rod" cx="62" cy="3" r="10"/><circle class="rod" cx="86" cy="7" r="9"/></g>
+                  <g fill="#e8b45a"><rect x="48" y="14" width="9" height="6" rx="3"/><rect x="72" y="16" width="9" height="6" rx="3"/></g>
+                  <g fill="#fff"><circle cx="45" cy="9" r="1.6"/><circle cx="70" cy="12" r="1.4"/><circle cx="56" cy="20" r="1.2"/></g>
+                </g>
+              </g>
+              <path d="M14 22 28 160q1 8 9 8h46q8 0 9-8l14-138z" fill="#fff" fill-opacity=".12" stroke="#c9b8d2" stroke-width="2.5"/>
+              <path d="M24 34 36 150" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/>
+              <rect x="9" y="16" width="102" height="8" rx="4" fill="#e9dff0" stroke="#c9b8d2" stroke-width="2"/>
+            </svg>
+            <div class="ml">300 ml</div>
+            <div class="pr"><span data-precio="300">$18.000</span> <small>COP</small></div>
+            <button type="button" class="btn btn-acai" data-agregar="300">＋ Agregar</button>
+          </div>
+          <div class="tam rv" data-tam="500" style="--d:.2s">
+            <span class="badge" data-cant="500">1</span>
+            <svg class="copa" viewBox="0 0 120 170" aria-hidden="true">
+              <defs><clipPath id="clip500"><path d="M14 52 28 160q1 8 9 8h46q8 0 9-8l14-108z"/></clipPath></defs>
+              <g clip-path="url(#clip500)">
+                <g class="liq" style="--nivel:50px">
+                  <path class="ola2" fill="#9a55b0" d="M0 8Q15 0 30 8T60 8T90 8T120 8T150 8T180 8V200H0Z"/>
+                  <path class="ola" fill="#5a1f6e" d="M0 12Q15 4 30 12T60 12T90 12T120 12T150 12T180 12V200H0Z"/>
+                  <g fill="#f7e7a6" stroke="#d8b350" stroke-width="1"><circle class="rod" cx="36" cy="6" r="9"/><circle class="rod" cx="60" cy="3" r="10"/><circle class="rod" cx="84" cy="7" r="9"/></g>
+                  <g fill="#e8b45a"><rect x="46" y="14" width="9" height="6" rx="3"/><rect x="70" y="16" width="9" height="6" rx="3"/></g>
+                  <g fill="#fff"><circle cx="44" cy="9" r="1.6"/><circle cx="68" cy="12" r="1.4"/><circle cx="54" cy="20" r="1.2"/></g>
+                </g>
+              </g>
+              <path d="M14 52 28 160q1 8 9 8h46q8 0 9-8l14-108z" fill="#fff" fill-opacity=".12" stroke="#c9b8d2" stroke-width="2.5"/>
+              <path d="M24 64 36 150" stroke="#fff" stroke-opacity=".7" stroke-width="4" stroke-linecap="round"/>
+              <path d="M10 50Q10 2 60 0q50 2 50 50z" fill="#fff" fill-opacity=".18" stroke="#c9b8d2" stroke-width="2.5"/>
+              <path d="M24 40Q26 16 52 8" fill="none" stroke="#fff" stroke-opacity=".8" stroke-width="4" stroke-linecap="round"/>
+              <rect x="7" y="46" width="106" height="8" rx="4" fill="#e9dff0" stroke="#c9b8d2" stroke-width="2"/>
+            </svg>
+            <div class="ml">500 ml</div>
+            <div class="pr"><span data-precio="500">$22.000</span> <small>COP</small></div>
+            <button type="button" class="btn btn-acai" data-agregar="500">＋ Agregar</button>
+          </div>
         </div>
+        <p class="pie-nota">🛵 Domicilio cotizado aparte · Contiene leche</p>
       </div>
     </article>
   </div>
@@ -406,7 +512,7 @@ footer a{color:var(--banano)}
 <section id="fotos" aria-labelledby="t-fotos">
   <div class="wrap">
     <div class="kicker rv">Antojo a la vista</div>
-    <h2 class="titulo rv" id="t-fotos">Morado intenso, cremoso y frío</h2>
+    <h2 class="titulo rv split" id="t-fotos">Morado intenso, cremoso y frío</h2>
     <p class="sub rv">Fotografías referenciales del açaí y sus ingredientes.</p>
     <div class="galeria">
       <figure class="gal alta rv" data-foto="principal" data-parallax style="margin:0"><img alt="Copa con açaí y banano, con frutos de açaí alrededor" loading="lazy" decoding="async"><span class="etq">Imagen referencial</span><figcaption>Açaí con banano</figcaption></figure>
@@ -421,41 +527,47 @@ footer a{color:var(--banano)}
   <div class="wrap pedido">
     <div>
       <div class="kicker rv">Pide en minutos</div>
-      <h2 class="titulo rv" id="t-pedido">Arma tu comanda</h2>
-      <p class="sub rv">Elige cuántos vasos quieres y te abrimos WhatsApp con el mensaje listo.</p>
+      <h2 class="titulo rv split" id="t-pedido">Arma tu comanda</h2>
+      <p class="sub rv">Elige cuántos vasos quieres de cada tamaño y te abrimos WhatsApp con el mensaje listo.</p>
       <ol class="pasos rv">
-        <li>Elige la cantidad con + y −.</li>
+        <li>Ajusta la cantidad de 300 ml y de 500 ml con + y −.</li>
         <li>Toca «Pedir por WhatsApp».</li>
         <li>Te confirmamos disponibilidad y el costo del domicilio a tu dirección en La Estrella.</li>
       </ol>
     </div>
-    <div class="comanda rv">
-      <div class="c-head"><span>Comanda</span><small>La Estrella, Ant.</small></div>
-      <div class="c-item">
-        <div><b><span data-nombre>Açaí clásico</span> · 500 ml</b><small><span data-precio>$25.900</span> COP c/u</small></div>
-        <div class="paso" role="group" aria-label="Cantidad de vasos">
-          <button type="button" data-menos aria-label="Quitar un vaso">−</button>
-          <output data-cantidad aria-live="polite">1</output>
-          <button type="button" data-mas aria-label="Agregar un vaso">+</button>
+    <div class="marco-comanda rv">
+      <div class="comanda" id="comanda">
+        <div class="c-head"><span>Comanda</span><small>La Estrella, Ant.</small></div>
+        <div class="c-item">
+          <div><b><span data-nombre>Açaí clásico</span> · 300 ml</b><small><span data-precio="300">$18.000</span> COP c/u</small></div>
+          <div class="paso" role="group" aria-label="Cantidad de vasos de 300 ml">
+            <button type="button" data-menos="300" aria-label="Quitar un vaso de 300 ml">−</button>
+            <output data-cant="300" aria-live="polite">0</output>
+            <button type="button" data-mas="300" aria-label="Agregar un vaso de 300 ml">+</button>
+          </div>
         </div>
+        <div class="c-item">
+          <div><b><span data-nombre>Açaí clásico</span> · 500 ml</b><small><span data-precio="500">$22.000</span> COP c/u</small></div>
+          <div class="paso" role="group" aria-label="Cantidad de vasos de 500 ml">
+            <button type="button" data-menos="500" aria-label="Quitar un vaso de 500 ml">−</button>
+            <output data-cant="500" aria-live="polite">1</output>
+            <button type="button" data-mas="500" aria-label="Agregar un vaso de 500 ml">+</button>
+          </div>
+        </div>
+        <div class="c-lineas" id="lineas"></div>
+        <div class="c-total">
+          <span>Subtotal</span>
+          <span class="monto"><b data-subtotal-anim>$22.000</b><em>COP</em>
+            <svg viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true"><path id="raya" pathLength="1" d="M3 6q28-6 56-1t58-1M8 10q40-4 104-2"/></svg>
+          </span>
+        </div>
+        <p class="nota-dom">🛵 Domicilio cotizado aparte</p>
+        <a class="btn btn-wa" href="#pedido" data-pedir>
+          <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg>
+          Pedir por WhatsApp
+        </a>
+        <p class="c-num">WhatsApp: <span data-num-visible>+57 323 371 0566</span></p>
       </div>
-      <div class="c-lineas">
-        <div><span><span data-cantidad>1</span> × <span data-nombre>Açaí clásico</span></span><span data-subtotal>$25.900</span></div>
-        <div class="dom"><span>Domicilio</span><span>Cotizado aparte</span></div>
-      </div>
-      <div class="c-total">
-        <span>Subtotal</span>
-        <span class="monto"><b data-subtotal-anim>$25.900</b><em>COP</em>
-          <svg viewBox="0 0 120 12" preserveAspectRatio="none" aria-hidden="true"><path id="raya" pathLength="1" d="M3 6q28-6 56-1t58-1M8 10q40-4 104-2"/></svg>
-        </span>
-      </div>
-      <p class="nota-dom">🛵 Domicilio cotizado aparte</p>
-      <a class="btn btn-wa" href="#pedido" data-pedir>
-        <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Z"/></svg>
-        Pedir por WhatsApp
-      </a>
-      <p class="c-num">WhatsApp: <span data-num-visible>+57 323 371 0566</span></p>
-      <div class="config-aviso" role="status"><strong>Falta configurar el número de WhatsApp</strong> en <code>CONFIG.WHATSAPP_NUMERO</code>.</div>
     </div>
   </div>
 </section>
@@ -465,17 +577,18 @@ footer a{color:var(--banano)}
   <div class="wrap">
     <strong data-nombre>Açaí clásico</strong>
     <p>Pedidos por WhatsApp en La Estrella, Antioquia · <a href="#pedido" data-pedir><span data-num-visible>+57 323 371 0566</span></a></p>
-    <p>Precio por vaso: <span data-precio>$25.900</span> COP. Domicilio cotizado aparte. Contiene leche.</p>
+    <p>Vaso de 300 ml: <span data-precio="300">$18.000</span> COP · Vaso de 500 ml: <span data-precio="500">$22.000</span> COP. Domicilio cotizado aparte. Contiene leche.</p>
     <p class="creditos">Imágenes referenciales de Pexels (licencia Pexels): one click, Jr Sardo, Tara Winstead, pavlvsk y Towfiqu barbhuiya.</p>
   </div>
 </footer>
 
 <a class="fab" href="#pedido" data-pedir aria-label="Pedir por WhatsApp">
   <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2a10 10 0 0 0-8.6 15.1L2 22l5-1.3A10 10 0 1 0 12 2Zm0 18.2a8.2 8.2 0 0 1-4.2-1.2l-.3-.2-3 .8.8-2.9-.2-.3A8.2 8.2 0 1 1 12 20.2Zm4.5-6.1c-.2-.1-1.5-.7-1.7-.8-.2-.1-.4-.1-.6.1l-.8 1c-.1.2-.3.2-.5.1a6.7 6.7 0 0 1-3.3-2.9c-.3-.4.3-.4.7-1.3.1-.2 0-.3 0-.4l-.8-1.9c-.2-.5-.4-.4-.6-.4h-.5a1 1 0 0 0-.7.3 3 3 0 0 0-.9 2.2 5.2 5.2 0 0 0 1.1 2.7 11.8 11.8 0 0 0 4.5 4c1.7.7 2.3.8 3.2.6.5-.1 1.5-.6 1.7-1.2.2-.6.2-1.1.2-1.2-.1-.1-.3-.2-.5-.3Z"/></svg>
+  <span class="cuenta" data-total-vasos>1</span>
 </a>
 
-<div class="barra-movil" aria-label="Pedido rápido">
-  <div class="info"><strong data-subtotal>$25.900</strong><small><span data-cantidad-texto>1 vaso</span> · domicilio aparte</small></div>
+<div class="barra-movil" id="barra" aria-label="Pedido rápido">
+  <div class="info"><strong data-subtotal>$22.000</strong><small><span data-cantidad-texto>1 vaso</span> · domicilio aparte</small></div>
   <a class="btn btn-wa" href="#pedido" data-pedir>Pedir por WhatsApp</a>
 </div>
 
@@ -486,10 +599,13 @@ footer a{color:var(--banano)}
    CONFIGURACIÓN EDITABLE — único lugar para estos datos
    ========================================================= */
 var CONFIG = {
-  WHATSAPP_NUMERO: "573233710566",   // con indicativo, solo dígitos
-  PRECIO_UNITARIO: 25900,            // COP por vaso
+  WHATSAPP_NUMERO: "573233710566",          // con indicativo, solo dígitos
   PRODUCTO: "Açaí clásico",
-  CANTIDAD_MAX: 20,
+  TAMANOS: {                                // precios en COP por vaso
+    "300": { ml: 300, precio: 18000, inicial: 0 },
+    "500": { ml: 500, precio: 22000, inicial: 1 }
+  },
+  CANTIDAD_MAX: 20,                         // por tamaño
   // Fotos reales de Pexels (licencia libre). Cámbialas por tus fotos, ej.: "img/acai-principal.jpg"
   IMAGENES: {
     principal: "https://images.pexels.com/photos/29737129/pexels-photo-29737129/free-photo-of-delicious-acai-berry-ice-cream-sundae.jpeg?auto=compress&cs=tinysrgb&w=1200",
@@ -507,18 +623,26 @@ var CONFIG = {
   var $$ = function(s,c){return Array.prototype.slice.call((c||document).querySelectorAll(s))};
   var safe = function(fn,n){try{fn()}catch(e){console.warn('[acai] '+n,e)}};
   var finos = matchMedia('(hover:hover) and (pointer:fine)').matches;
+  var ORDEN = ["500","300"];
 
-  /* ---------- lógica de pedido (pura, probada) ---------- */
+  /* ---------- lógica de pedido ---------- */
   var formatoCOP = function(n){return "$"+String(Math.round(n)).replace(/\B(?=(\d{3})+(?!\d))/g,".")};
   var textoVasos = function(c){return c===1?"1 vaso":c+" vasos"};
   var num = function(){return String(CONFIG.WHATSAPP_NUMERO||"").replace(/\D/g,"")};
   var numOk = function(){return /^\d{10,15}$/.test(num())};
-  var mensaje = function(c){return "Hola, quiero pedir "+c+" vaso(s) de "+CONFIG.PRODUCTO+" de 500 ml. El subtotal es "+formatoCOP(c*CONFIG.PRECIO_UNITARIO)+" COP. ¿Me confirman disponibilidad y el costo del domicilio para mi dirección en La Estrella?"};
-  var enlace = function(c){return numOk()?"https://wa.me/"+num()+"?text="+encodeURIComponent(mensaje(c)):null};
   var numVisible = function(){var n=num();return n.length===12&&n.indexOf("57")===0?"+57 "+n.slice(2,5)+" "+n.slice(5,8)+" "+n.slice(8):"+"+n};
 
-  var cantidad = 1, mostrado = CONFIG.PRECIO_UNITARIO;
+  var cant = {}; Object.keys(CONFIG.TAMANOS).forEach(function(k){cant[k]=CONFIG.TAMANOS[k].inicial||0});
+  var totalVasos = function(){return Object.keys(cant).reduce(function(s,k){return s+cant[k]},0)};
+  var subtotal = function(){return Object.keys(cant).reduce(function(s,k){return s+cant[k]*CONFIG.TAMANOS[k].precio},0)};
 
+  function mensaje(){
+    var partes = ORDEN.filter(function(k){return cant[k]>0}).map(function(k){return cant[k]+" vaso(s) de "+CONFIG.PRODUCTO+" de "+CONFIG.TAMANOS[k].ml+" ml"});
+    return "Hola, quiero pedir "+partes.join(" y ")+". El subtotal es "+formatoCOP(subtotal())+" COP. ¿Me confirman disponibilidad y el costo del domicilio para mi dirección en La Estrella?";
+  }
+  var enlace = function(){return numOk()&&totalVasos()>0?"https://wa.me/"+num()+"?text="+encodeURIComponent(mensaje()):null};
+
+  var mostrado = subtotal();
   function animarMonto(destino){
     var el=$('[data-subtotal-anim]'); if(!el) return;
     var desde=mostrado, t0=performance.now(), dur=450; mostrado=destino;
@@ -528,18 +652,26 @@ var CONFIG = {
   }
 
   function render(anim){
-    var sub=cantidad*CONFIG.PRECIO_UNITARIO;
-    $$('[data-precio]').forEach(function(e){e.textContent=formatoCOP(CONFIG.PRECIO_UNITARIO)});
+    var sub=subtotal(), tv=totalVasos();
+    $$('[data-precio]').forEach(function(e){var t=CONFIG.TAMANOS[e.getAttribute('data-precio')]; if(t) e.textContent=formatoCOP(t.precio)});
     $$('[data-nombre]').forEach(function(e){e.textContent=CONFIG.PRODUCTO});
-    $$('[data-cantidad]').forEach(function(e){e.textContent=cantidad});
-    $$('[data-cantidad-texto]').forEach(function(e){e.textContent=textoVasos(cantidad)});
+    $$('[data-cant]').forEach(function(e){e.textContent=cant[e.getAttribute('data-cant')]});
+    $$('[data-cantidad-texto]').forEach(function(e){e.textContent=tv?textoVasos(tv):"Sin vasos"});
+    $$('[data-total-vasos]').forEach(function(e){e.textContent=tv});
     $$('[data-subtotal]').forEach(function(e){e.textContent=formatoCOP(sub)});
     $$('[data-num-visible]').forEach(function(e){e.textContent=numOk()?numVisible():"Número por configurar"});
+    $$('.tam').forEach(function(t){var k=t.getAttribute('data-tam'); t.classList.toggle('activo',cant[k]>0)});
+    var lin=$('#lineas');
+    if(lin){
+      var html=ORDEN.filter(function(k){return cant[k]>0}).map(function(k){return '<div><span>'+cant[k]+' × '+CONFIG.TAMANOS[k].ml+' ml</span><span>'+formatoCOP(cant[k]*CONFIG.TAMANOS[k].precio)+'</span></div>'}).join('');
+      lin.innerHTML=(html||'<div class="vacia"><span>Aún no hay vasos</span><span>$0</span></div>')+'<div class="dom"><span>Domicilio</span><span>Cotizado aparte</span></div>';
+    }
     if(anim) animarMonto(sub); else { var a=$('[data-subtotal-anim]'); if(a) a.textContent=formatoCOP(sub); mostrado=sub; }
-    $('[data-menos]').disabled = cantidad<=1;
-    $('[data-mas]').disabled = cantidad>=CONFIG.CANTIDAD_MAX;
-    var url=enlace(cantidad);
-    document.body.classList.toggle('sin-wa',!url);
+    Object.keys(cant).forEach(function(k){
+      var m=$('[data-menos="'+k+'"]'), p=$('[data-mas="'+k+'"]');
+      if(m) m.disabled=cant[k]<=0; if(p) p.disabled=cant[k]>=CONFIG.CANTIDAD_MAX;
+    });
+    var url=enlace();
     $$('[data-pedir]').forEach(function(a){
       if(url){a.href=url;a.target="_blank";a.rel="noopener";a.removeAttribute('aria-disabled')}
       else{a.href="#pedido";a.removeAttribute('target');a.setAttribute('aria-disabled','true')}
@@ -550,24 +682,46 @@ var CONFIG = {
 
   function rafaga(origen){
     var r=origen.getBoundingClientRect(), cx=r.left+r.width/2, cy=r.top+r.height/2;
-    for(var i=0;i<12;i++){(function(i){
+    for(var i=0;i<14;i++){(function(i){
       var b=document.createElement('i'); b.className='berry'; if(i%4===0) b.style.background='#f6c945';
-      var s=6+Math.random()*9; b.style.width=b.style.height=s+'px'; b.style.left=cx+'px'; b.style.top=cy+'px';
+      var s=6+Math.random()*9; b.style.width=b.style.height=s+'px';
       document.body.appendChild(b);
-      var ang=Math.random()*Math.PI*2, dist=40+Math.random()*70;
-      var an=b.animate([{transform:'translate(-50%,-50%) scale(1)',opacity:1},{transform:'translate('+(Math.cos(ang)*dist-s/2)+'px,'+(Math.sin(ang)*dist+30-s/2)+'px) scale(.3)',opacity:0}],{duration:700+Math.random()*300,easing:'cubic-bezier(.2,.8,.2,1)'});
+      var ang=Math.random()*Math.PI*2, dist=40+Math.random()*80;
+      var an=b.animate([{transform:'translate('+(cx-s/2)+'px,'+(cy-s/2)+'px) scale(1)',opacity:1},{transform:'translate('+(cx+Math.cos(ang)*dist-s/2)+'px,'+(cy+Math.sin(ang)*dist+30-s/2)+'px) scale(.3)',opacity:0}],{duration:700+Math.random()*300,easing:'cubic-bezier(.2,.8,.2,1)'});
       an.onfinish=function(){b.remove()};
     })(i)}
   }
+  /* una baya vuela hasta la barra / botón flotante / comanda */
+  function volar(origen){
+    var destino = getComputedStyle($('#barra')).display!=='none' ? $('#barra') : (getComputedStyle($('.fab')).display!=='none' ? $('.fab') : $('#comanda'));
+    var a=origen.getBoundingClientRect(), b=destino.getBoundingClientRect();
+    var x0=a.left+a.width/2-9, y0=a.top+a.height/2-9, x1=b.left+Math.min(b.width/2,60)-9, y1=b.top+b.height/2-9;
+    var el=document.createElement('i'); el.className='berry'; el.style.width=el.style.height='18px'; document.body.appendChild(el);
+    var an=el.animate([{transform:'translate('+x0+'px,'+y0+'px) scale(1)'},{transform:'translate('+((x0+x1)/2)+'px,'+(Math.min(y0,y1)-140)+'px) scale(1.4)',offset:.45},{transform:'translate('+x1+'px,'+y1+'px) scale(.5)',opacity:.4}],{duration:850,easing:'cubic-bezier(.5,0,.3,1)'});
+    an.onfinish=function(){el.remove(); destino.classList.remove('late'); void destino.offsetWidth; destino.classList.add('late')};
+  }
+
+  function cambiar(k,d,btn){
+    var n=cant[k]+d; if(n<0||n>CONFIG.CANTIDAD_MAX) return;
+    cant[k]=n; render(true);
+    $$('output[data-cant="'+k+'"]').forEach(function(o){o.classList.remove('salta'); void o.offsetWidth; o.classList.add('salta')});
+    if(d>0&&btn){rafaga(btn); toast('🟣 '+textoVasos(cant[k])+' de '+CONFIG.TAMANOS[k].ml+' ml en tu comanda')}
+  }
 
   function initPedido(){
-    $('[data-mas]').addEventListener('click',function(e){ if(cantidad<CONFIG.CANTIDAD_MAX){cantidad++;render(true);saltar();rafaga(e.currentTarget);toast('🟣 '+textoVasos(cantidad)+' en tu comanda')} });
-    $('[data-menos]').addEventListener('click',function(){ if(cantidad>1){cantidad--;render(true);saltar()} });
-    $$('[data-agregar]').forEach(function(a){a.addEventListener('click',function(){ setTimeout(function(){toast('🟣 '+textoVasos(cantidad)+' en tu comanda · ajusta la cantidad')},500) })});
-    $$('[data-pedir]').forEach(function(a){a.addEventListener('click',function(e){ if(!numOk()){e.preventDefault(); toast('Falta configurar el número de WhatsApp')} })});
+    Object.keys(cant).forEach(function(k){
+      var p=$('[data-mas="'+k+'"]'), m=$('[data-menos="'+k+'"]'), ag=$('[data-agregar="'+k+'"]');
+      if(p) p.addEventListener('click',function(e){cambiar(k,1,e.currentTarget)});
+      if(m) m.addEventListener('click',function(){cambiar(k,-1)});
+      if(ag) ag.addEventListener('click',function(e){var b=e.currentTarget; cambiar(k,1,b); volar(b)});
+    });
+    $$('[data-pedir]').forEach(function(a){a.addEventListener('click',function(e){
+      if(!numOk()){e.preventDefault(); toast('Falta configurar el número de WhatsApp'); return}
+      if(totalVasos()===0){e.preventDefault(); toast('Agrega al menos un vaso'); var c=$('#pedido'); if(c) c.scrollIntoView({behavior:'smooth'}); return}
+      rafaga(a);
+    })});
     render(false);
   }
-  function saltar(){var o=$('.paso output'); o.classList.remove('salta'); void o.offsetWidth; o.classList.add('salta')}
 
   /* ---------- fotos: ruta única en CONFIG, respaldo si fallan ---------- */
   function initFotos(){
@@ -590,6 +744,16 @@ var CONFIG = {
     setTimeout(fin,2500);
   }
 
+  /* ---------- títulos letra por letra ---------- */
+  function initSplit(){
+    $$('.split').forEach(function(h){
+      var txt=h.textContent.trim(), i=0; h.setAttribute('aria-label',txt);
+      h.innerHTML=txt.split(' ').map(function(w){
+        return '<span class="pal" aria-hidden="true">'+w.split('').map(function(c){return '<span class="ch" style="--i:'+(i++)+'">'+c+'</span>'}).join('')+'</span>';
+      }).join(' ');
+    });
+  }
+
   /* ---------- reveal (umbral bajo + red de 6 s) ---------- */
   function initReveal(){
     var els=$$('.rv');
@@ -599,19 +763,19 @@ var CONFIG = {
     setTimeout(function(){els.forEach(function(e){e.classList.add('in')})},6000);
   }
 
-  /* ---------- progreso, nav activa, parallax ---------- */
+  /* ---------- progreso, nav activa, parallax, hero al hacer scroll ---------- */
   function initScroll(){
-    var prog=$('#prog'), nav=$('.nav'), last=0, par=$$('[data-parallax] img'), links=$$('.nav [data-sec]');
+    var prog=$('#prog'), nav=$('.nav'), last=0, par=$$('[data-parallax] img'), links=$$('.nav [data-sec]'), esc=$('#escena');
     var secs=links.map(function(a){return document.getElementById(a.getAttribute('data-sec'))});
     var tick=false;
     function update(){
       tick=false;
       var y=scrollY, h=document.documentElement.scrollHeight-innerHeight;
       prog.style.transform='scaleX('+(h>0?y/h:0)+')';
-      nav.classList.toggle('oculta', y>last && y>400);
-      last=y;
+      nav.classList.toggle('oculta', y>last && y>400); last=y;
       var actual=null; secs.forEach(function(s,i){ if(s && s.getBoundingClientRect().top < innerHeight*.45) actual=i });
       links.forEach(function(a,i){a.classList.toggle('on',i===actual)});
+      if(esc && y<innerHeight*1.2){ esc.style.transform='translate3d(0,'+(y*.12).toFixed(1)+'px,0) rotate('+(y*.012).toFixed(2)+'deg) scale('+(1-y*.00018).toFixed(4)+')' }
       par.forEach(function(img){var r=img.parentNode.getBoundingClientRect(); if(r.bottom<0||r.top>innerHeight) return;
         var p=(r.top+r.height/2-innerHeight/2)/innerHeight; img.style.transform='translate3d(0,'+(p*-40).toFixed(1)+'px,0)'});
     }
@@ -619,24 +783,29 @@ var CONFIG = {
     update();
   }
 
-  /* ---------- tilt 3D en la foto principal y tarjetas ---------- */
+  /* ---------- tilt 3D y brillo en tarjetas ---------- */
   function initTilt(){
     if(!finos) return;
     var v=$('#tilt'), refl=$('.reflejo',v);
-    var mover=function(e){var r=v.getBoundingClientRect(), x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
+    $('.hero').addEventListener('pointermove',function(e){var r=v.getBoundingClientRect(), x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
       v.style.transform='rotateY('+((x-.5)*16)+'deg) rotateX('+((.5-y)*12)+'deg)';
-      refl.style.setProperty('--mx',x*100+'%'); refl.style.setProperty('--my',y*100+'%')};
-    $('.hero').addEventListener('pointermove',mover);
+      refl.style.setProperty('--mx',x*100+'%'); refl.style.setProperty('--my',y*100+'%')});
     $('.hero').addEventListener('pointerleave',function(){v.style.transform=''});
     $$('.tilt-s').forEach(function(c){
-      c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect(), x=(e.clientX-r.left)/r.width-.5, y=(e.clientY-r.top)/r.height-.5;
-        c.style.transform='perspective(800px) rotateY('+(x*10)+'deg) rotateX('+(-y*10)+'deg) translateY(-6px)'});
+      c.addEventListener('pointermove',function(e){var r=c.getBoundingClientRect(), x=(e.clientX-r.left)/r.width, y=(e.clientY-r.top)/r.height;
+        c.style.transform='perspective(800px) rotateY('+((x-.5)*12)+'deg) rotateX('+((.5-y)*12)+'deg) translateY(-6px)';
+        c.style.setProperty('--x',x*100+'%'); c.style.setProperty('--y',y*100+'%')});
       c.addEventListener('pointerleave',function(){c.style.transform=''});
     });
   }
 
-  /* ---------- botones magnéticos ---------- */
-  function initIman(){
+  /* ---------- botones magnéticos + onda al tocar ---------- */
+  function initBotones(){
+    $$('.btn').forEach(function(b){
+      b.addEventListener('pointerdown',function(e){var r=b.getBoundingClientRect(), s=Math.max(r.width,r.height), o=document.createElement('span');
+        o.className='onda'; o.style.width=o.style.height=s+'px'; o.style.left=(e.clientX-r.left-s/2)+'px'; o.style.top=(e.clientY-r.top-s/2)+'px';
+        b.appendChild(o); setTimeout(function(){o.remove()},700)});
+    });
     if(!finos) return;
     $$('.iman').forEach(function(b){
       b.addEventListener('pointermove',function(e){var r=b.getBoundingClientRect();
@@ -645,12 +814,22 @@ var CONFIG = {
     });
   }
 
-  /* ---------- partículas: bayas de açaí flotando ---------- */
+  /* ---------- cursor luminoso (solo mouse) ---------- */
+  function initCursor(){
+    if(!finos) return;
+    document.body.classList.add('con-mouse');
+    var luz=$('.luz'), pto=$('.punto'), mx=innerWidth/2, my=innerHeight/2, lx=mx, ly=my;
+    addEventListener('pointermove',function(e){mx=e.clientX; my=e.clientY; pto.style.transform='translate('+mx+'px,'+my+'px)'});
+    $$('a,button').forEach(function(el){el.addEventListener('pointerenter',function(){pto.classList.add('grande')}); el.addEventListener('pointerleave',function(){pto.classList.remove('grande')})});
+    (function loop(){lx+=(mx-lx)*.12; ly+=(my-ly)*.12; luz.style.transform='translate('+lx+'px,'+ly+'px)'; requestAnimationFrame(loop)})();
+  }
+
+  /* ---------- partículas: bayas de açaí y rodajas de banano ---------- */
   function initBayas(){
     var cv=$('#bayas'), cx=cv.getContext('2d'), dpr=Math.min(2,devicePixelRatio||1), W,H, ps=[], mx=-999,my=-999, vivo=true;
     function size(){var r=cv.getBoundingClientRect(); W=r.width; H=r.height; cv.width=W*dpr; cv.height=H*dpr; cx.setTransform(dpr,0,0,dpr,0,0)}
-    function nueva(inicio){var z=Math.random(); return {x:Math.random()*W, y:inicio?Math.random()*H:H+20, r:2+z*7, z:z, vy:.15+z*.55, fase:Math.random()*6.28, am:.3+Math.random()*.6, oro:Math.random()<.12}}
-    size(); var n=Math.round(Math.min(70,W*H/16000)); for(var i=0;i<n;i++) ps.push(nueva(true));
+    function nueva(inicio){var z=Math.random(), t=Math.random(); return {x:Math.random()*W, y:inicio?Math.random()*H:H+20, r:2+z*7, z:z, vy:.15+z*.55, fase:Math.random()*6.28, am:.3+Math.random()*.6, tipo:t<.1?'banano':(t<.22?'oro':'baya'), rot:Math.random()*6.28}}
+    size(); var n=Math.round(Math.min(80,W*H/14000)); for(var i=0;i<n;i++) ps.push(nueva(true));
     addEventListener('resize',size);
     $('.hero').addEventListener('pointermove',function(e){var r=cv.getBoundingClientRect(); mx=e.clientX-r.left; my=e.clientY-r.top});
     new IntersectionObserver(function(en){vivo=en[0].isIntersecting; if(vivo) requestAnimationFrame(loop)}).observe(cv);
@@ -658,11 +837,17 @@ var CONFIG = {
       if(!vivo) return;
       cx.clearRect(0,0,W,H);
       ps.forEach(function(p,i){
-        p.y-=p.vy; p.x+=Math.sin(t/1400+p.fase)*p.am*.4;
-        var dx=p.x-mx, dy=p.y-my, d=Math.sqrt(dx*dx+dy*dy); if(d<110){p.x+=dx/d*2.2; p.y+=dy/d*2.2}
+        p.y-=p.vy; p.x+=Math.sin(t/1400+p.fase)*p.am*.4; p.rot+=.004;
+        var dx=p.x-mx, dy=p.y-my, d=Math.sqrt(dx*dx+dy*dy); if(d<110&&d>0){p.x+=dx/d*2.2; p.y+=dy/d*2.2}
         if(p.y<-20) ps[i]=nueva(false);
+        if(p.tipo==='banano'){
+          var R=p.r*1.6+3; cx.save(); cx.translate(p.x,p.y); cx.rotate(p.rot); cx.globalAlpha=.35+p.z*.45;
+          cx.fillStyle='#f7e7a6'; cx.strokeStyle='#d8b350'; cx.lineWidth=1.2; cx.beginPath(); cx.arc(0,0,R,0,6.283); cx.fill(); cx.stroke();
+          cx.fillStyle='#b48a35'; for(var s=0;s<3;s++){var a=s*2.09; cx.beginPath(); cx.arc(Math.cos(a)*R*.35,Math.sin(a)*R*.35,R*.08+.4,0,6.283); cx.fill()}
+          cx.restore(); return;
+        }
         var g=cx.createRadialGradient(p.x-p.r*.35,p.y-p.r*.35,p.r*.1,p.x,p.y,p.r);
-        if(p.oro){g.addColorStop(0,'rgba(255,246,207,'+(.5+p.z*.4)+')');g.addColorStop(1,'rgba(246,201,69,0)')}
+        if(p.tipo==='oro'){g.addColorStop(0,'rgba(255,246,207,'+(.5+p.z*.4)+')');g.addColorStop(1,'rgba(246,201,69,0)')}
         else{g.addColorStop(0,'rgba(214,163,230,'+(.35+p.z*.5)+')');g.addColorStop(.55,'rgba(123,47,149,'+(.3+p.z*.5)+')');g.addColorStop(1,'rgba(43,13,54,0)')}
         cx.fillStyle=g; cx.beginPath(); cx.arc(p.x,p.y,p.r,0,6.283); cx.fill();
       });
@@ -671,10 +856,10 @@ var CONFIG = {
     requestAnimationFrame(loop);
   }
 
-  safe(initFotos,'fotos'); safe(initPedido,'pedido'); safe(initSplash,'splash'); safe(initReveal,'reveal');
-  safe(initScroll,'scroll'); safe(initTilt,'tilt'); safe(initIman,'iman'); safe(initBayas,'bayas');
+  safe(initFotos,'fotos'); safe(initSplit,'split'); safe(initPedido,'pedido'); safe(initSplash,'splash'); safe(initReveal,'reveal');
+  safe(initScroll,'scroll'); safe(initTilt,'tilt'); safe(initBotones,'botones'); safe(initCursor,'cursor'); safe(initBayas,'bayas');
 
-  window.__acai={CONFIG:CONFIG,formatoCOP:formatoCOP,mensaje:mensaje,enlace:enlace,get cantidad(){return cantidad}};
+  window.__acai={CONFIG:CONFIG,formatoCOP:formatoCOP,mensaje:mensaje,enlace:enlace,cant:cant,subtotal:subtotal};
 })();
 </script>
 </body>

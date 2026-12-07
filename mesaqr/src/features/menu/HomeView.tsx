@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react';
-import { Plus, Search, X } from 'lucide-react';
+import { ArrowRight, Plus, Search, X } from 'lucide-react';
 import { ORDER_TYPE_EMOJI, ORDER_TYPE_LABEL, type MenuProduct } from '@/shared/types/menu';
 import { EXPERIENCE } from '@/shared/config/experience';
 import { asset } from '@/shared/lib/asset';
@@ -30,50 +30,63 @@ export function HomeView({ idx, qtyInCart, onOpen, onQuickAdd, onCategory, onCra
   const [query, setQuery] = useState('');
   const results = useMemo(() => searchProducts(idx, query), [idx, query]);
   const favs = useMemo(() => favorites(idx), [idx]);
+  const featured = favs.find((product) => product.image_url);
   const searching = query.trim().length > 0;
 
   return (
     <>
       <header className="px-4 pt-6">
-        <div className="flex items-center gap-4">
-          {business.logo_url && (
-            <img
-              src={asset(business.logo_url)!}
-              alt={`Logo de ${business.name}`}
-              width={96}
-              height={96}
-              className="size-24 shrink-0 rounded-full bg-black object-cover shadow-[0_6px_20px_-8px_rgb(0_0_0/0.6)] sm:size-28"
-            />
-          )}
-          <div className="min-w-0 flex-1">
-            <h1 className="font-display text-[2.375rem] leading-[1] font-extrabold tracking-tight sm:text-5xl">{business.name}</h1>
-            {business.description && <p className="mt-1.5 text-ink-2 sm:text-lg">{business.description}</p>}
+        <div className="relative isolate grid overflow-hidden rounded-[2rem] bg-[#2a1c16] text-[#fff5df] sm:grid-cols-2">
+          <div className="flex flex-col items-start justify-center p-6 sm:p-9">
+            {business.logo_url && (
+              <img
+                src={asset(business.logo_url)!}
+                alt=""
+                width={56}
+                height={56}
+                className="mb-4 size-14 rounded-full bg-black object-cover"
+              />
+            )}
+            <h1 className="font-display text-4xl leading-none font-extrabold tracking-tight sm:text-5xl">{business.name}</h1>
+            {business.description && <p className="mt-2 text-sm text-[#f4dfc6] sm:text-base">{business.description}</p>}
+            <button
+              type="button"
+              onClick={onAllMenu}
+              className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#ffd176] px-5 py-2 font-display font-extrabold text-[#2a1c16]"
+            >
+              Ver el menú <ArrowRight size={18} aria-hidden />
+            </button>
           </div>
+          {featured && (
+            <button
+              type="button"
+              onClick={() => onOpen(featured)}
+              className="relative isolate block min-h-40 w-full overflow-hidden text-left focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white sm:min-h-60"
+            >
+              <ProductImage key={featured.id} src={featured.image_url} alt="" eager className="absolute inset-0 size-full" />
+              <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" aria-hidden />
+              <span className="absolute inset-x-4 bottom-4 text-base font-bold text-white">{featured.name}</span>
+            </button>
+          )}
         </div>
 
-        <a
-          href={waLink(business.whatsapp, `Hola ${business.name}, tengo una consulta.`)}
-          className="mt-5 flex items-center gap-3 rounded-2xl bg-send px-4 py-3 text-white shadow-[0_8px_20px_-10px_rgb(15_123_69/0.8)]"
-          aria-label={`Escríbenos por WhatsApp al ${displayPhone(business.whatsapp)}`}
-        >
-          <span className="grid size-11 shrink-0 place-items-center rounded-full bg-white/15">
-            <WhatsAppGlyph size={26} />
-          </span>
-          <span className="min-w-0 flex-1 leading-tight">
-            <span className="block text-sm font-semibold whitespace-nowrap text-white/85">Pedidos por WhatsApp</span>
-            <span className="block font-display text-[1.5rem] font-extrabold tracking-tight whitespace-nowrap tabular-nums min-[360px]:text-[1.75rem]">{displayPhone(business.whatsapp)}</span>
-          </span>
-        </a>
-
-        <div className="mt-3 flex flex-wrap items-center gap-2">
+        <div className="mt-4 flex flex-wrap items-center gap-2">
           {business.order_types.map((t) => (
             <span key={t} className="ticket rounded-lg px-3 py-1 text-sm font-semibold">
               <span aria-hidden>{ORDER_TYPE_EMOJI[t]}</span> {ORDER_TYPE_LABEL[t]}
             </span>
           ))}
+          <a
+            href={waLink(business.whatsapp, `Hola ${business.name}, tengo una consulta.`)}
+            className="inline-flex min-h-11 items-center gap-2 rounded-full bg-send px-3 text-sm font-bold text-white"
+            aria-label={`Escríbenos por WhatsApp al ${displayPhone(business.whatsapp)}`}
+          >
+            <WhatsAppGlyph size={19} />
+            <span>WhatsApp</span>
+          </a>
         </div>
 
-        <p className="mt-7 font-display text-2xl leading-tight font-extrabold tracking-tight">{EXPERIENCE.welcome}</p>
+        <p className="mt-5 font-display text-2xl leading-tight font-extrabold tracking-tight">{EXPERIENCE.welcome}</p>
 
         <div className="relative mt-3">
           <Search size={20} className="pointer-events-none absolute top-1/2 left-4 -translate-y-1/2 text-ink-3" aria-hidden />

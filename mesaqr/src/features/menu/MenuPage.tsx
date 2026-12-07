@@ -346,7 +346,7 @@ export default function MenuPage() {
               <p className="text-ink-2">{business.name}</p>
             </div>
             <div className="sticky top-0 z-20 mt-2 border-b border-line bg-paper/95 backdrop-blur">
-              <CategoryTabs categories={categories} active={activeCat} onSelect={(id) => scrollToCategory(id, true)} />
+              <CategoryTabs categories={categories.filter((category) => idx.byCategory.get(category.id)?.length)} active={activeCat} onSelect={(id) => scrollToCategory(id, true)} />
             </div>
             <main>
               {categories.map((c, ci) => {
@@ -360,7 +360,7 @@ export default function MenuPage() {
                       if (el) sectionsRef.current.set(c.id, el);
                       else sectionsRef.current.delete(c.id);
                     }}
-                    className="scroll-mt-16 px-4 pt-6"
+                    className="scroll-mt-[4.5rem] px-4 pt-6"
                     aria-labelledby={`cat-${c.id}`}
                   >
                     <h2 id={`cat-${c.id}`} className="font-display text-2xl font-extrabold tracking-tight">

@@ -13,8 +13,14 @@ export function CategoryTabs({ categories, active, onSelect }: Props) {
   // Mantiene visible la pestaña activa al desplazarse por el menú
   useEffect(() => {
     if (!active) return;
-    const el = navRef.current?.querySelector<HTMLElement>(`[data-cat="${active}"]`);
-    el?.scrollIntoView({ behavior: 'smooth', inline: 'center', block: 'nearest' });
+    const nav = navRef.current;
+    const el = nav?.querySelector<HTMLElement>(`[data-cat="${CSS.escape(active)}"]`);
+    if (!nav || !el) return;
+    const offset = el.getBoundingClientRect().left - nav.getBoundingClientRect().left;
+    nav.scrollTo({
+      left: nav.scrollLeft + offset - (nav.clientWidth - el.offsetWidth) / 2,
+      behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'instant' : 'smooth',
+    });
   }, [active]);
 
   return (
@@ -28,7 +34,7 @@ export function CategoryTabs({ categories, active, onSelect }: Props) {
             data-cat={c.id}
             onClick={() => onSelect(c.id)}
             aria-current={on ? 'true' : undefined}
-            className={`h-10 shrink-0 rounded-full px-4 font-display font-semibold whitespace-nowrap transition-colors ${
+            className={`h-11 shrink-0 rounded-full px-4 font-display font-semibold whitespace-nowrap transition-colors ${
               on ? 'bg-ink text-white' : 'bg-shelf text-ink'
             }`}
           >

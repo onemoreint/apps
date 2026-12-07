@@ -36,9 +36,12 @@ export function CartSheet({ rate, showBs, canEdit, onEdit, onReview, onClose, su
             Ver el menú
           </button>
         ) : (
-          <button type="button" onClick={onReview} className="h-13 w-full rounded-full bg-brand font-display text-lg font-bold text-brand-ink">
-            Revisar pedido
-          </button>
+          <div className="space-y-3">
+            <CartSummary totals={totals} rate={rate} showBs={showBs} />
+            <button type="button" onClick={onReview} className="h-13 w-full rounded-full bg-brand font-display text-lg font-bold text-brand-ink">
+              Revisar pedido
+            </button>
+          </div>
         )
       }
     >
@@ -109,9 +112,6 @@ export function CartSheet({ rate, showBs, canEdit, onEdit, onReview, onClose, su
             </p>
           </div>
 
-          <div className="mt-3">
-            <CartSummary totals={totals} rate={rate} showBs={showBs} />
-          </div>
         </>
       )}
     </Sheet>

@@ -38,16 +38,19 @@ export function HomeView({ idx, qtyInCart, onOpen, onQuickAdd, onCategory, onCra
       <header className="px-4 pt-6">
         <div className="relative isolate grid overflow-hidden rounded-[2rem] bg-[#2a1c16] text-[#fff5df] sm:grid-cols-2">
           <div className="flex flex-col items-start justify-center p-6 sm:p-9">
-            {business.logo_url && (
-              <img
-                src={asset(business.logo_url)!}
-                alt=""
-                width={56}
-                height={56}
-                className="mb-4 size-14 rounded-full bg-black object-cover"
-              />
-            )}
-            <h1 className="font-display text-4xl leading-none font-extrabold tracking-tight sm:text-5xl">{business.name}</h1>
+            <h1 className="font-display text-4xl leading-none font-extrabold tracking-tight sm:text-5xl">
+              {business.logo_url ? (
+                <img
+                  src={asset(business.logo_url)!}
+                  alt={business.name}
+                  width={144}
+                  height={144}
+                  className="size-28 rounded-full bg-black object-contain sm:size-36"
+                />
+              ) : (
+                business.name
+              )}
+            </h1>
             {business.description && <p className="mt-2 text-sm text-[#f4dfc6] sm:text-base">{business.description}</p>}
             <button
               type="button"

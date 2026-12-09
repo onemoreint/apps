@@ -36,8 +36,8 @@ export function HomeView({ idx, qtyInCart, onOpen, onQuickAdd, onCategory, onCra
   return (
     <>
       <header className="px-4 pt-6">
-        <div className="relative isolate grid overflow-hidden rounded-[2rem] bg-[#2a1c16] text-[#fff5df] sm:grid-cols-2">
-          <div className="flex flex-col items-start justify-center p-6 sm:p-9">
+        <div className="mesaqr-cinematic relative isolate grid overflow-hidden rounded-[2rem] bg-[#2a1c16] text-[#fff5df] sm:grid-cols-2">
+          <div className="relative z-10 flex flex-col items-start justify-center p-6 sm:p-9">
             <h1 className="font-display text-4xl leading-none font-extrabold tracking-tight sm:text-5xl">
               {business.logo_url ? (
                 <img
@@ -45,7 +45,7 @@ export function HomeView({ idx, qtyInCart, onOpen, onQuickAdd, onCategory, onCra
                   alt={business.name}
                   width={144}
                   height={144}
-                  className="size-28 rounded-full bg-black object-contain sm:size-36"
+                  className="size-32 rounded-full bg-black object-contain sm:size-36"
                 />
               ) : (
                 business.name
@@ -64,11 +64,11 @@ export function HomeView({ idx, qtyInCart, onOpen, onQuickAdd, onCategory, onCra
             <button
               type="button"
               onClick={() => onOpen(featured)}
-              className="relative isolate block min-h-40 w-full overflow-hidden text-left focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white sm:min-h-60"
+              className="mesaqr-cinematic-media relative isolate block min-h-56 w-full overflow-hidden text-left focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white sm:min-h-60"
             >
-              <ProductImage key={featured.id} src={featured.image_url} alt="" eager className="absolute inset-0 size-full" />
+              <ProductImage key={featured.id} src={featured.image_url} alt="" eager className="mesaqr-cinematic-image absolute inset-0 size-full" />
               <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" aria-hidden />
-              <span className="absolute inset-x-4 bottom-4 text-base font-bold text-white">{featured.name}</span>
+              <span className="absolute inset-x-4 bottom-4 text-white"><span className="block text-xs font-semibold uppercase tracking-widest text-[#ffd176]">Destacado de la casa</span><span className="block font-display text-xl font-extrabold">{featured.name}</span></span>
             </button>
           )}
         </div>
@@ -174,7 +174,7 @@ export function HomeView({ idx, qtyInCart, onOpen, onQuickAdd, onCategory, onCra
                 {favs.map((p, i) => {
                   const badge = topBadge(p);
                   return (
-                    <li key={p.id} className="w-[46%] max-w-56 min-w-40 shrink-0 snap-start sm:w-auto sm:max-w-none sm:min-w-0">
+                    <li key={p.id} className="mesaqr-premium-card w-[46%] max-w-56 min-w-40 shrink-0 snap-start sm:w-auto sm:max-w-none sm:min-w-0">
                       <div className="relative">
                         <button type="button" tabIndex={-1} aria-hidden onClick={() => onOpen(p)} className="block w-full">
                           <ProductImage src={p.image_url} alt="" eager={i < 2} className="aspect-[4/3] w-full rounded-2xl" />
@@ -214,7 +214,7 @@ export function HomeView({ idx, qtyInCart, onOpen, onQuickAdd, onCategory, onCra
                     <button
                       type="button"
                       onClick={() => onCategory(c.id)}
-                      className="relative block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-shelf text-left"
+                      className="mesaqr-premium-category relative block aspect-[4/3] w-full overflow-hidden rounded-2xl bg-shelf text-left"
                     >
                       <ProductImage src={cover} alt="" className="absolute inset-0 size-full" />
                       <span className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/25 to-transparent" aria-hidden />

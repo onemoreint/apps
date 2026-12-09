@@ -32,6 +32,9 @@ export function HomeView({ idx, qtyInCart, onOpen, onQuickAdd, onCategory, onCra
   const favs = useMemo(() => favorites(idx), [idx]);
   const featured = favs.find((product) => product.image_url);
   const searching = query.trim().length > 0;
+  const suggestions = favs.filter(p => p.image_url).slice(0, 3);
+  const [activeSuggestion, setActiveSuggestion] = useState(0);
+  const suggestion = suggestions[activeSuggestion % Math.max(suggestions.length, 1)];
 
   return (
     <>
@@ -51,15 +54,15 @@ export function HomeView({ idx, qtyInCart, onOpen, onQuickAdd, onCategory, onCra
                 business.name
               )}
             </h1>
-            <span className="mesaqr-edition">MC LORENZ · CINEMATIC MENU</span>
-            <p className="mesaqr-headline">El sabor<br />tiene actitud.</p>
+            <span className="mesaqr-edition">MC LORENZ · SMART MENU 3.0</span>
+            <p className="mesaqr-headline">Tu antojo.<br />Otro nivel.</p>
             {business.description && <p className="mt-2 text-sm text-[#f4dfc6] sm:text-base">{business.description}</p>}
             <button
               type="button"
               onClick={onAllMenu}
               className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#ffd176] px-5 py-2 font-display font-extrabold text-[#2a1c16]"
             >
-              Ver el menú <ArrowRight size={18} aria-hidden />
+              Explorar menú <ArrowRight size={18} aria-hidden />
             </button>
           </div>
           {featured && (
@@ -75,6 +78,22 @@ export function HomeView({ idx, qtyInCart, onOpen, onQuickAdd, onCategory, onCra
           )}
         </div>
 
+        <section className="mesaqr-neural-panel" aria-label="Asistente de menú">
+          <div className="mesaqr-neural-top"><span className="mesaqr-live-dot" /> MC LORENZ / ASISTENTE DE MENÚ</div>
+          <p className="mesaqr-neural-title">¿Qué se te antoja hoy?</p>
+          <p className="mesaqr-neural-sub">Explora recomendaciones del menú según tus gustos.</p>
+          <div className="mesaqr-neural-actions">
+            <button type="button" onClick={onCraving}>✦ Encontrar mi antojo</button>
+            <button type="button" onClick={onAllMenu}>Ver catálogo ↗</button>
+          </div>
+          {suggestion && <div className="mesaqr-neural-suggestion">
+            <button type="button" onClick={() => onOpen(suggestion)} className="mesaqr-neural-product">
+              <ProductImage src={suggestion.image_url} alt="" className="size-16 rounded-xl" />
+              <span><small>FAVORITO DE LA CASA</small><strong>{suggestion.name}</strong><span>{formatUsd(suggestion.price_usd)}</span></span>
+            </button>
+            {suggestions.length > 1 && <button type="button" className="mesaqr-neural-next" aria-label="Siguiente recomendación" onClick={() => setActiveSuggestion(n => (n + 1) % suggestions.length)}>→</button>}
+          </div>}
+        </section>
         <div className="mt-4 flex flex-wrap items-center gap-2">
           {business.order_types.map((t) => (
             <span key={t} className="ticket rounded-lg px-3 py-1 text-sm font-semibold">

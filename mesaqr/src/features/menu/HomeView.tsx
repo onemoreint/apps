@@ -36,8 +36,8 @@ export function HomeView({ idx, qtyInCart, onOpen, onQuickAdd, onCategory, onCra
   return (
     <>
       <header className="px-4 pt-6">
-        <div className="mesaqr-cinematic relative isolate grid overflow-hidden rounded-[2rem] bg-[#2a1c16] text-[#fff5df] sm:grid-cols-2">
-          <div className="relative z-10 flex flex-col items-start justify-center p-6 sm:p-9">
+        <div className="mesaqr-cinematic mesaqr-editorial relative isolate grid overflow-hidden rounded-[2rem] bg-[#2a1c16] text-[#fff5df] sm:grid-cols-2">
+          <div className="relative z-10 flex flex-col items-start justify-center p-6 sm:p-9 mesaqr-editorial-copy">
             <h1 className="font-display text-4xl leading-none font-extrabold tracking-tight sm:text-5xl">
               {business.logo_url ? (
                 <img
@@ -51,6 +51,8 @@ export function HomeView({ idx, qtyInCart, onOpen, onQuickAdd, onCategory, onCra
                 business.name
               )}
             </h1>
+            <span className="mesaqr-edition">MC LORENZ · CINEMATIC MENU</span>
+            <p className="mesaqr-headline">El sabor<br />tiene actitud.</p>
             {business.description && <p className="mt-2 text-sm text-[#f4dfc6] sm:text-base">{business.description}</p>}
             <button
               type="button"

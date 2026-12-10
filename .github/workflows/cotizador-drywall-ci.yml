@@ -1,0 +1,32 @@
+name: Cotizador Drywall · pruebas
+
+# Solo verifica. La app se publica tal cual desde cotizador-drywall/ con GitHub Pages.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'cotizador-drywall/**'
+      - '.github/workflows/cotizador-drywall-ci.yml'
+  pull_request:
+    paths:
+      - 'cotizador-drywall/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: cotizador-drywall
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Motor de cálculo
+        run: node --test tests/*.test.mjs

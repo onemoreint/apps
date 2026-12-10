@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="es-CO">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Cotizador Drywall · Precio por m² en Colombia</title>
+  <meta name="description" content="Cotice muros, cielo raso y acabados en drywall por m² en minutos. Precios de referencia por ciudad, factores de ajuste, PDF y WhatsApp. Funciona sin internet.">
+  <meta name="theme-color" content="#0f3440">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="icons/favicon-32.png" sizes="32x32">
+  <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+  <link rel="stylesheet" href="css/app.css">
+</head>
+<body>
+  <header class="barra">
+    <div class="marca">
+      <svg class="marca-ico" viewBox="0 0 40 40" aria-hidden="true"><rect width="40" height="40" rx="10" fill="#f5c518"/><path d="M9 29V11h4v18zm6 0V11h4v18zm6 0V11h4v18z" fill="#0f3440" opacity=".9"/><path d="M28 11h4v18h-4z" fill="#0f3440" opacity=".45"/></svg>
+      <div>
+        <strong>Cotizador Drywall</strong>
+        <span>Precio por m² · Colombia</span>
+      </div>
+    </div>
+    <nav class="pestanas" aria-label="Secciones">
+      <button data-ir="cotizar" class="activa">Cotizar</button>
+      <button data-ir="historial">Guardadas</button>
+      <button data-ir="ajustes">Mi negocio</button>
+    </nav>
+  </header>
+
+  <main id="app">
+    <!-- COTIZAR -->
+    <section id="v-cotizar" class="vista activa">
+      <div class="aviso" id="aviso-precios">
+        <strong>Precios de referencia.</strong> Mano de obra tomada de una guía pública (julio 2026), sin verificar. Revíselos y use el precio manual cuando el suyo sea distinto.
+        <button class="x" data-accion="cerrar-aviso" aria-label="Cerrar aviso">×</button>
+      </div>
+
+      <div class="tarjeta">
+        <div class="tarjeta-tit"><h2>Cliente y obra</h2><span class="num-cot" id="num-cot"></span></div>
+        <div class="rejilla">
+          <label>Cliente<input id="c-nombre" autocomplete="off" placeholder="Nombre del cliente"></label>
+          <label>WhatsApp del cliente<input id="c-tel" inputmode="tel" autocomplete="off" placeholder="300 123 4567"></label>
+          <label class="ancho">Obra / dirección<input id="c-obra" autocomplete="off" placeholder="Ej.: Apto 302, remodelación de cocina"></label>
+        </div>
+      </div>
+
+      <div class="tarjeta">
+        <h2>Precio base</h2>
+        <div class="rejilla">
+          <label>Ciudad<select id="ciudad"></select></label>
+          <label>% masillado (encintar, masillar, lijar)
+            <div class="con-sufijo"><input id="masillado" type="number" min="0" max="100" step="1" inputmode="decimal"><span>%</span></div>
+            <small>La guía usa de 20% a 35% sobre el montaje.</small>
+          </label>
+        </div>
+        <div class="nivel">
+          <span class="etq">Nivel de precio</span>
+          <div class="segmentos" role="radiogroup" aria-label="Nivel de precio">
+            <button data-nivel="0" role="radio">Económico</button>
+            <button data-nivel="0.5" role="radio">Promedio</button>
+            <button data-nivel="1" role="radio">Alto</button>
+          </div>
+          <input id="nivel" type="range" min="0" max="1" step="0.05" aria-label="Ajuste fino del nivel de precio">
+          <small id="nivel-txt"></small>
+        </div>
+      </div>
+
+      <div class="tarjeta">
+        <div class="tarjeta-tit"><h2>Partidas</h2><small>Muros, cielos, elementos y pintura</small></div>
+        <div id="partidas"></div>
+        <div class="agregar">
+          <button class="btn sec" data-agregar="muro">+ Muro</button>
+          <button class="btn sec" data-agregar="cielo">+ Cielo raso</button>
+          <button class="btn sec" data-agregar="especial">+ Elemento (ml)</button>
+          <button class="btn sec" data-agregar="pintura">+ Solo pintura</button>
+        </div>
+      </div>
+
+      <div class="tarjeta">
+        <h2>Factores que ajustan el precio</h2>
+        <small class="sub">Se suman sobre el subtotal de mano de obra. La ciudad ya está incluida arriba.</small>
+        <div id="factores"></div>
+      </div>
+
+      <div class="tarjeta">
+        <div class="tarjeta-tit"><h2>Otros cargos</h2><small>Materiales, transporte, andamios…</small></div>
+        <div id="otros"></div>
+        <button class="btn sec" data-accion="agregar-otro">+ Agregar cargo</button>
+      </div>
+
+      <div class="tarjeta">
+        <h2>Condiciones</h2>
+        <div class="rejilla">
+          <label>Incluye<textarea id="incluye" rows="4"></textarea></label>
+          <label>No incluye<textarea id="noincluye" rows="4"></textarea></label>
+          <label>Forma de pago<input id="pago"></label>
+          <label>Validez (días)<input id="validez" type="number" min="1" step="1" inputmode="numeric"></label>
+        </div>
+      </div>
+
+      <div class="acciones-fin">
+        <button class="btn sec" data-accion="nueva">Nueva cotización</button>
+        <button class="btn sec" data-accion="guardar">Guardar</button>
+      </div>
+
+      <div class="total-fijo">
+        <div>
+          <small>Total estimado</small>
+          <strong id="total">$0</strong>
+          <span id="total-det"></span>
+        </div>
+        <button class="btn pri" data-accion="ver">Ver cotización</button>
+      </div>
+    </section>
+
+    <!-- VISTA PARA EL CLIENTE -->
+    <section id="v-vista" class="vista">
+      <div class="vista-barra no-imprimir">
+        <button class="btn sec" data-accion="volver">← Editar</button>
+        <div class="vista-acciones">
+          <button class="btn sec" data-accion="copiar">Copiar texto</button>
+          <button class="btn wa" data-accion="whatsapp">Enviar por WhatsApp</button>
+          <button class="btn pri" data-accion="imprimir">PDF / Imprimir</button>
+        </div>
+      </div>
+      <article id="documento" class="documento"></article>
+    </section>
+
+    <!-- GUARDADAS -->
+    <section id="v-historial" class="vista">
+      <div class="tarjeta">
+        <div class="tarjeta-tit"><h2>Cotizaciones guardadas</h2><small>En este dispositivo</small></div>
+        <div id="lista-guardadas"></div>
+      </div>
+    </section>
+
+    <!-- MI NEGOCIO -->
+    <section id="v-ajustes" class="vista">
+      <div class="tarjeta">
+        <h2>Mi negocio</h2>
+        <small class="sub">Estos datos salen en el encabezado de sus cotizaciones.</small>
+        <div class="rejilla">
+          <label>Nombre del negocio<input id="a-negocio" placeholder="Ej.: Drywall y Acabados Pérez"></label>
+          <label>Responsable<input id="a-responsable" placeholder="Su nombre"></label>
+          <label>WhatsApp / teléfono<input id="a-tel" inputmode="tel"></label>
+          <label>Correo<input id="a-correo" type="email"></label>
+          <label>NIT o C.C. (opcional)<input id="a-nit"></label>
+          <label>Ciudad por defecto<select id="a-ciudad"></select></label>
+        </div>
+      </div>
+      <div class="tarjeta">
+        <h2>Valores por defecto</h2>
+        <div class="rejilla">
+          <label>Incluye<textarea id="a-incluye" rows="4"></textarea></label>
+          <label>No incluye<textarea id="a-noincluye" rows="4"></textarea></label>
+          <label>Forma de pago<input id="a-pago"></label>
+          <label>Validez (días)<input id="a-validez" type="number" min="1" step="1"></label>
+        </div>
+        <p class="guardado" id="a-guardado" hidden>Guardado ✓</p>
+      </div>
+      <div class="tarjeta">
+        <h2>Tabla de referencia</h2>
+        <small class="sub" id="fuente-txt"></small>
+        <div id="tabla-ref" class="tabla-scroll"></div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="firma no-imprimir">
+    Desarrollado por <strong>José Lugo</strong> · <a href="https://wa.me/573126387467">+57 312 638 7467</a> · <a href="mailto:jose.lugocdv@gmail.com">jose.lugocdv@gmail.com</a>
+  </footer>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

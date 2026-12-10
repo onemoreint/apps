@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react';
-import { ArrowRight, Plus, Search, X } from 'lucide-react';
+import { Plus, Search, X } from 'lucide-react';
+import { BurgerBuild } from './BurgerBuild';
 import { ORDER_TYPE_EMOJI, ORDER_TYPE_LABEL, type MenuProduct } from '@/shared/types/menu';
 import { EXPERIENCE } from '@/shared/config/experience';
 import { asset } from '@/shared/lib/asset';
@@ -38,46 +39,36 @@ export function HomeView({ idx, qtyInCart, onOpen, onQuickAdd, onCategory, onCra
 
   return (
     <>
+      <BurgerBuild
+        title={
+          business.logo_url ? (
+            <img
+              src={asset(business.logo_url)!}
+              alt={business.name}
+              width={72}
+              height={72}
+              className="rounded-full bg-black object-contain"
+            />
+          ) : (
+            business.name
+          )
+        }
+        edition="MC LORENZ · SMART MENU 3.0"
+        description={business.description}
+        onExplore={onAllMenu}
+      />
       <header className="px-4 pt-6">
-        <div className="mesaqr-cinematic mesaqr-editorial relative isolate grid overflow-hidden rounded-[2rem] bg-[#2a1c16] text-[#fff5df] sm:grid-cols-2">
-          <div className="relative z-10 flex flex-col items-start justify-center p-6 sm:p-9 mesaqr-editorial-copy">
-            <h1 className="font-display text-4xl leading-none font-extrabold tracking-tight sm:text-5xl">
-              {business.logo_url ? (
-                <img
-                  src={asset(business.logo_url)!}
-                  alt={business.name}
-                  width={144}
-                  height={144}
-                  className="size-32 rounded-full bg-black object-contain sm:size-36"
-                />
-              ) : (
-                business.name
-              )}
-            </h1>
-            <span className="mesaqr-edition">MC LORENZ · SMART MENU 3.0</span>
-            <p className="mesaqr-headline">Tu antojo.<br />Otro nivel.</p>
-            {business.description && <p className="mt-2 text-sm text-[#f4dfc6] sm:text-base">{business.description}</p>}
-            <button
-              type="button"
-              onClick={onAllMenu}
-              className="mt-5 inline-flex min-h-11 items-center gap-2 rounded-full bg-[#ffd176] px-5 py-2 font-display font-extrabold text-[#2a1c16]"
-            >
-              Explorar menú <ArrowRight size={18} aria-hidden />
-            </button>
-          </div>
-          {featured && (
-            <button
-              type="button"
-              onClick={() => onOpen(featured)}
-              className="mesaqr-cinematic-media relative isolate block min-h-56 w-full overflow-hidden text-left focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white sm:min-h-60"
-            >
-              <ProductImage key={featured.id} src={featured.image_url} alt="" eager className="mesaqr-cinematic-image absolute inset-0 size-full" />
-              <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" aria-hidden />
-              <span className="absolute inset-x-4 bottom-4 text-white"><span className="block text-xs font-semibold uppercase tracking-widest text-[#ffd176]">Destacado de la casa</span><span className="block font-display text-xl font-extrabold">{featured.name}</span></span>
-            </button>
-          )}
-        </div>
-
+        {featured && (
+          <button
+            type="button"
+            onClick={() => onOpen(featured)}
+            className="mesaqr-cinematic mesaqr-cinematic-media relative isolate block min-h-56 w-full overflow-hidden rounded-[2rem] text-left focus-visible:outline-2 focus-visible:-outline-offset-4 focus-visible:outline-white sm:min-h-72"
+          >
+            <ProductImage key={featured.id} src={featured.image_url} alt="" eager className="mesaqr-cinematic-image absolute inset-0 size-full" />
+            <span className="absolute inset-0 bg-gradient-to-t from-black/85 via-transparent to-transparent" aria-hidden />
+            <span className="absolute inset-x-5 bottom-5 text-white"><span className="block text-xs font-semibold uppercase tracking-widest text-[#ffd176]">Destacado de la casa</span><span className="block font-display text-2xl font-extrabold">{featured.name}</span></span>
+          </button>
+        )}
         <section className="mesaqr-neural-panel" aria-label="Asistente de menú">
           <div className="mesaqr-neural-top"><span className="mesaqr-live-dot" /> MC LORENZ / ASISTENTE DE MENÚ</div>
           <p className="mesaqr-neural-title">¿Qué se te antoja hoy?</p>

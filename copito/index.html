@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Copito · Que nieve en tu Mac</title>
+<meta name="description" content="Copito pone nieve que se acumula sobre tus ventanas y el Dock, muñecos, un arbolito con luces y trenes de regalo para tus amigos. Para Mac con Apple silicon. Gratis para empezar.">
+<meta property="og:title" content="Copito · Que nieve en tu Mac">
+<meta property="og:description" content="Nieve que se acumula sobre tus ventanas, muñecos con sombrero vueltiao y trenes de regalo. Gratis para empezar.">
+<meta name="theme-color" content="#0b1026">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>❄️</text></svg>">
+<style>
+  :root { --noche:#0b1026; --noche2:#16224a; --hielo:#9fd8ff; --nieve:#fbfdff; --rojo:#d62839; --oro:#f2c14e; --verde:#1e8449;
+    --texto:#1d2333; --suave:#5d6680; --borde:#e3e8f2; --radio:20px; }
+  * { box-sizing:border-box; margin:0; padding:0; }
+  html { scroll-behavior:smooth; }
+  body { font-family:"Avenir Next","Segoe UI",system-ui,sans-serif; color:var(--texto); background:#f7f9fd; line-height:1.55; }
+  a { color:inherit; }
+  .wrap { width:min(1120px, 92vw); margin:0 auto; }
+  nav { position:sticky; top:0; z-index:20; background:rgba(11,16,38,.82); backdrop-filter:blur(12px); color:#fff; }
+  nav .wrap { display:flex; align-items:center; gap:22px; height:62px; }
+  .logo { font-weight:800; font-size:20px; text-decoration:none; display:flex; gap:8px; align-items:center; }
+  .logo b { color:var(--hielo); }
+  nav .links { display:flex; gap:20px; margin-left:auto; font-size:15px; }
+  nav .links a { text-decoration:none; opacity:.85; }
+  nav .links a:hover { opacity:1; }
+  .btn { display:inline-flex; align-items:center; gap:8px; padding:13px 22px; border-radius:999px; font-weight:700; text-decoration:none;
+    border:0; cursor:pointer; font:inherit; font-weight:700; transition:transform .15s, box-shadow .15s; }
+  .btn:hover { transform:translateY(-1px); }
+  .btn.rojo { background:var(--rojo); color:#fff; box-shadow:0 8px 24px rgba(214,40,57,.35); }
+  .btn.blanco { background:#fff; color:var(--noche); }
+  .btn.borde { border:2px solid rgba(255,255,255,.4); color:#fff; }
+  .btn.oscuro { background:var(--noche); color:#fff; }
+  .btn.chico { padding:9px 16px; font-size:14px; }
+
+  header.hero { position:relative; overflow:hidden; color:#fff; background:linear-gradient(#0b1026 0%, #1d2b55 60%, #3b5a8c 100%); padding:70px 0 0; }
+  canvas#nieve { position:absolute; inset:0; pointer-events:none; }
+  .hero .wrap { position:relative; display:grid; grid-template-columns: 1fr 1.1fr; gap:40px; align-items:center; }
+  .hero h1 { font-size:clamp(40px, 6vw, 68px); line-height:1.02; letter-spacing:-.02em; }
+  .hero h1 span { color:var(--hielo); }
+  .hero p.lead { font-size:19px; color:#d5e0f5; margin:20px 0 28px; max-width:520px; }
+  .hero .ctas { display:flex; gap:12px; flex-wrap:wrap; }
+  .hero small { display:block; margin-top:14px; color:#a9b8d6; font-size:13px; }
+  .mac { position:relative; height:400px; }
+  .pantalla { position:absolute; inset:0 0 0 0; border-radius:18px 18px 0 0; background:linear-gradient(160deg, #2a4a7f, #6b3a7a); overflow:hidden; border:10px solid #111522; border-bottom:0; }
+  .ventana { position:absolute; left:9%; top:26%; width:62%; height:58%; background:#fff; border-radius:10px; box-shadow:0 20px 40px rgba(0,0,0,.35); }
+  .ventana .barra { height:26px; background:#eef1f6; border-radius:10px 10px 0 0; display:flex; gap:6px; align-items:center; padding-left:10px; }
+  .ventana .barra i { width:10px; height:10px; border-radius:50%; display:block; }
+  .ventana .lineas { padding:16px; display:grid; gap:9px; }
+  .ventana .lineas div { height:9px; background:#e6eaf2; border-radius:5px; }
+  .ventana2 { left:48%; top:12%; width:44%; height:40%; }
+  .monton { position:absolute; left:0; right:0; top:-13px; height:16px; }
+  .dock { position:absolute; left:18%; right:18%; bottom:10px; height:46px; background:rgba(255,255,255,.25); border-radius:14px; display:flex; gap:8px; align-items:center; justify-content:center; }
+  .dock i { width:30px; height:30px; border-radius:8px; display:block; }
+  .dock .monton { top:-11px; }
+  .muneco { position:absolute; right:5%; bottom:58px; width:64px; }
+  .tren-mini { position:absolute; left:6%; bottom:58px; width:150px; }
+  .suelo-hero { position:relative; height:70px; background:#f7f9fd; margin-top:-1px; border-radius:50% 50% 0 0 / 40px 40px 0 0; }
+
+  section { padding:80px 0; }
+  .titulo { text-align:center; max-width:680px; margin:0 auto 46px; }
+  .titulo .etq { display:inline-block; font-size:13px; font-weight:800; letter-spacing:.12em; text-transform:uppercase; color:var(--rojo); margin-bottom:10px; }
+  .titulo h2 { font-size:clamp(30px, 4vw, 44px); line-height:1.1; letter-spacing:-.01em; }
+  .titulo p { color:var(--suave); font-size:18px; margin-top:12px; }
+  .grid3 { display:grid; grid-template-columns:repeat(3, 1fr); gap:18px; }
+  .card { background:#fff; border:1px solid var(--borde); border-radius:var(--radio); padding:26px; }
+  .card .ico { font-size:30px; }
+  .card h3 { font-size:19px; margin:10px 0 6px; }
+  .card p { color:var(--suave); font-size:15.5px; }
+  .climas { display:flex; flex-wrap:wrap; gap:10px; justify-content:center; }
+  .chip { background:#fff; border:1px solid var(--borde); border-radius:999px; padding:10px 18px; font-weight:700; }
+  .chip.plus { border-color:var(--rojo); }
+  .chip.plus::after { content:"PLUS"; font-size:10px; background:var(--rojo); color:#fff; padding:2px 6px; border-radius:6px; margin-left:8px; vertical-align:2px; }
+
+  .latino { background:linear-gradient(135deg, #2b1338, #6a1f2c); color:#fff; }
+  .latino .titulo p { color:#f1cfd6; }
+  .latino .card { background:rgba(255,255,255,.07); border-color:rgba(255,255,255,.16); }
+  .latino .card p { color:#f0d8dd; }
+
+  .tren { display:grid; grid-template-columns:1fr 1fr; gap:40px; align-items:center; }
+  .tren h2 { font-size:clamp(30px, 4vw, 42px); line-height:1.1; }
+  .tren p { color:var(--suave); font-size:18px; margin:14px 0 22px; }
+  .pasos { counter-reset:p; display:grid; gap:12px; margin-bottom:26px; }
+  .pasos li { list-style:none; counter-increment:p; display:flex; gap:12px; align-items:flex-start; }
+  .pasos li::before { content:counter(p); flex:0 0 28px; height:28px; border-radius:50%; background:var(--rojo); color:#fff; font-weight:800; display:grid; place-items:center; font-size:14px; }
+  .tarjeta-tren { background:linear-gradient(#0b1026, #2b416f); border-radius:24px; padding:30px; color:#2b1d14; position:relative; min-height:300px; overflow:hidden; }
+  .tarjeta-tren .nota { background:#fffdf6; border:4px solid var(--rojo); border-radius:18px; padding:18px 20px; text-align:center; font-weight:600; max-width:300px; margin:10px auto 0; }
+  .tarjeta-tren .nota small { display:block; color:var(--rojo); font-weight:800; letter-spacing:.08em; font-size:12px; margin-bottom:6px; }
+  .tarjeta-tren svg { position:absolute; left:50%; transform:translateX(-50%); bottom:30px; width:280px; }
+  .tarjeta-tren .piso { position:absolute; left:0; right:0; bottom:0; height:38px; background:#eef4fb; border-radius:50% 50% 0 0 / 18px 18px 0 0; }
+
+  .precios { display:grid; grid-template-columns:1fr 1fr; gap:20px; max-width:860px; margin:0 auto; }
+  .plan { background:#fff; border:1px solid var(--borde); border-radius:24px; padding:30px; display:flex; flex-direction:column; }
+  .plan.destacado { border:2px solid var(--rojo); box-shadow:0 20px 50px rgba(214,40,57,.12); }
+  .plan h3 { font-size:22px; }
+  .plan .precio { font-size:44px; font-weight:800; letter-spacing:-.02em; margin:8px 0 2px; }
+  .plan .precio small { font-size:16px; color:var(--suave); font-weight:600; }
+  .plan ul { list-style:none; display:grid; gap:9px; margin:18px 0 24px; flex:1; }
+  .plan li::before { content:"❄︎"; color:#5aa9e6; margin-right:9px; }
+  .plan .opciones { display:grid; gap:10px; }
+  .nota-precio { text-align:center; color:var(--suave); font-size:14px; margin-top:18px; }
+
+  .instalar { display:grid; grid-template-columns:repeat(3,1fr); gap:18px; }
+  details { background:#fff; border:1px solid var(--borde); border-radius:16px; padding:18px 22px; margin-bottom:12px; }
+  details summary { font-weight:700; cursor:pointer; font-size:17px; }
+  details p { color:var(--suave); margin-top:10px; }
+  .faq { max-width:780px; margin:0 auto; }
+
+  .final { background:var(--noche); color:#fff; text-align:center; position:relative; overflow:hidden; }
+  .final h2 { font-size:clamp(32px, 5vw, 52px); line-height:1.05; }
+  .final p { color:#c9d6ee; font-size:18px; margin:14px 0 28px; }
+  footer { background:#070a19; color:#8e9abb; font-size:14px; padding:30px 0; }
+  footer .wrap { display:flex; flex-wrap:wrap; gap:16px; justify-content:space-between; }
+
+  @media (max-width: 860px) {
+    nav .links { display:none; }
+    .hero .wrap, .tren, .precios { grid-template-columns:1fr; }
+    .mac { height:300px; }
+    .grid3, .instalar { grid-template-columns:1fr; }
+  }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior:auto; } }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="wrap">
+    <a class="logo" href="#">❄︎ <b>Copito</b></a>
+    <div class="links">
+      <a href="#funciones">Funciones</a>
+      <a href="#latino">Fechas latinas</a>
+      <a href="#tren">Tren de regalo</a>
+      <a href="#precios">Precios</a>
+      <a href="#preguntas">Preguntas</a>
+    </div>
+    <a class="btn rojo chico" href="#descargar">Descargar gratis</a>
+  </div>
+</nav>
+
+<header class="hero">
+  <canvas id="nieve" aria-hidden="true"></canvas>
+  <div class="wrap">
+    <div>
+      <h1>Que nieve en <span>tu Mac.</span></h1>
+      <p class="lead">Copito pone nieve que cae y se queda encima de tus ventanas y del Dock. Haz muñecos, planta un arbolito con luces y mándale un tren de Navidad a quien quieras.</p>
+      <div class="ctas">
+        <a class="btn rojo" href="#descargar">⬇︎ Descargar gratis para Mac</a>
+        <a class="btn borde" href="regalo/">🚂 Manda un tren ahora</a>
+      </div>
+      <small>Mac con Apple silicon (M1 o más nuevo) · macOS 14 o más reciente · sin cuenta</small>
+    </div>
+    <div class="mac" aria-label="Escritorio de Mac con nieve sobre las ventanas, un muñeco y un tren">
+      <div class="pantalla">
+        <div class="ventana">
+          <svg class="monton" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 10 Q3 3 8 5 T18 3 T30 5 T42 2 T55 4 T68 2 T80 5 T92 3 T100 6 V10Z" fill="#fbfdff"/></svg>
+          <div class="barra"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+          <div class="lineas"><div style="width:70%"></div><div></div><div style="width:85%"></div><div style="width:60%"></div><div></div></div>
+        </div>
+        <div class="ventana ventana2">
+          <svg class="monton" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 10 Q5 4 12 6 T26 3 T40 5 T55 3 T70 6 T85 3 T100 7 V10Z" fill="#fbfdff"/></svg>
+          <div class="barra"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i></div>
+          <div class="lineas"><div style="width:50%"></div><div></div><div style="width:75%"></div></div>
+        </div>
+        <svg class="muneco" viewBox="-45 -2 90 125"><g transform="translate(0,120) scale(1,-1)">
+          <path d="M-14 64 L-40 84 M14 64 L41 80" stroke="#6e4b2a" stroke-width="3" stroke-linecap="round"/>
+          <circle cy="24" r="26" fill="#fbfdff" stroke="#c5d6ea"/><circle cy="60" r="19" fill="#fbfdff" stroke="#c5d6ea"/>
+          <circle cy="87" r="14" fill="#fbfdff" stroke="#c5d6ea"/><rect x="-16" y="72" width="32" height="7" rx="3" fill="#d62839"/>
+          <circle cx="-5" cy="91" r="2" fill="#1b1b1f"/><circle cx="5" cy="91" r="2" fill="#1b1b1f"/>
+          <polygon points="0,88 13,86 0,84" fill="#f28c28"/>
+          <ellipse cy="100" rx="27" ry="5" fill="#eadbb4" stroke="#1b1b1f" stroke-width="1.5"/>
+          <polygon points="-11,101 11,101 9,116 -9,116" fill="#eadbb4" stroke="#1b1b1f"/>
+          <path d="M-10 105h20M-10 109h20M-10 113h20" stroke="#1b1b1f" stroke-width="1.4"/>
+        </g></svg>
+        <svg class="tren-mini" viewBox="-14 -8 250 90"><g transform="translate(0,82) scale(1,-1)">
+          <polygon points="-10,6 4,6 4,22" fill="#f2c14e"/><rect x="0" y="12" width="54" height="26" rx="6" fill="#c0392b"/>
+          <rect x="47" y="12" width="34" height="44" rx="3" fill="#922b21"/><rect x="55" y="35" width="18" height="14" rx="2" fill="#ffe9a8"/>
+          <rect x="43" y="56" width="42" height="5" rx="2" fill="#1b1b1f"/><rect x="10" y="37" width="10" height="18" fill="#1b1b1f"/>
+          <rect x="92" y="8" width="58" height="22" rx="3" fill="#1e8449"/><rect x="109" y="31" width="24" height="18" rx="2" fill="#d62839"/>
+          <rect x="119" y="31" width="4" height="20" fill="#f2c14e"/><rect x="162" y="8" width="58" height="22" rx="3" fill="#1f4e79"/>
+          <g fill="#2b2b33"><circle cx="12" cy="9" r="9"/><circle cx="34" cy="9" r="9"/><circle cx="64" cy="9" r="9"/><circle cx="104" cy="9" r="7"/><circle cx="138" cy="9" r="7"/><circle cx="174" cy="9" r="7"/><circle cx="208" cy="9" r="7"/></g>
+        </g></svg>
+        <div class="dock">
+          <svg class="monton" viewBox="0 0 100 10" preserveAspectRatio="none"><path d="M0 10 Q6 5 14 6 T30 4 T48 6 T64 3 T80 6 T100 5 V10Z" fill="#fbfdff"/></svg>
+          <i style="background:#4db8ff"></i><i style="background:#ffd24d"></i><i style="background:#ff4d4d"></i><i style="background:#4dff88"></i><i style="background:#ff7ae0"></i><i style="background:#fff"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="suelo-hero"></div>
+</header>
+
+<section id="funciones">
+  <div class="wrap">
+    <div class="titulo">
+      <span class="etq">Un inviernito en tu escritorio</span>
+      <h2>Todo lo que pasa cuando abres Copito</h2>
+      <p>Vive en la barra de menú. Tus clics pasan a través de la nieve, así que sigues trabajando como siempre.</p>
+    </div>
+    <div class="grid3">
+      <div class="card"><div class="ico">❄️</div><h3>Nieve que se queda</h3><p>Se acumula encima de cada ventana y del Dock, le salen carámbanos y se cae si arrastras la ventana.</p></div>
+      <div class="card"><div class="ico">☃️</div><h3>Muñecos con estilo</h3><p>Ponles gorro navideño, sombrero de copa, de lana o un sombrero vueltiao. Y elige el color de la bufanda.</p></div>
+      <div class="card"><div class="ico">🎄</div><h3>Arbolito con luces</h3><p>Plántalo en tu escritorio, elige el tamaño y la estrella. Las luces titilan solas.</p></div>
+      <div class="card"><div class="ico">🎯</div><h3>Guerra de bolas</h3><p>Mantén ⌥ Opción y haz clic donde quieras: llega una bola de nieve volando. Si le das a un muñeco, se tambalea.</p></div>
+      <div class="card"><div class="ico">🖼️</div><h3>Fondos únicos</h3><p>Copito dibuja un paisaje de invierno distinto cada vez, a la resolución de tu pantalla. Nadie más tiene el tuyo.</p></div>
+      <div class="card"><div class="ico">🔋</div><h3>Cuida la batería</h3><p>Se pausa con apps a pantalla completa y con la pantalla apagada, y baja el ritmo cuando estás con batería.</p></div>
+    </div>
+    <div style="margin-top:46px" class="climas">
+      <span class="chip">❄️ Nieve</span><span class="chip">🍂 Hojas</span><span class="chip">⛈️ Lluvia con rayos</span><span class="chip">🌸 Sakura</span>
+      <span class="chip">✨ Luciérnagas</span><span class="chip">🌠 Estrellas fugaces</span><span class="chip plus">🏮 Velitas</span><span class="chip plus">🎆 Pólvora</span>
+    </div>
+  </div>
+</section>
+
+<section id="latino" class="latino">
+  <div class="wrap">
+    <div class="titulo">
+      <span class="etq" style="color:#ffb3bf">Hecho en Colombia</span>
+      <h2>Una Navidad que se parece a la nuestra</h2>
+      <p>Copito sabe qué día es. Si activas el clima del día, tu Mac celebra con las fechas latinas.</p>
+    </div>
+    <div class="grid3">
+      <div class="card"><div class="ico">🏮</div><h3>7 de diciembre: Velitas</h3><p>Faroles de colores se encienden a lo largo de tu pantalla y suben chispitas, como en la Noche de las Velitas.</p></div>
+      <div class="card"><div class="ico">🎆</div><h3>31 de diciembre: Pólvora</h3><p>Fuegos artificiales sobre tu escritorio para recibir el Año Nuevo.</p></div>
+      <div class="card"><div class="ico">⏳</div><h3>Cuenta regresiva</h3><p>En el panel ves cuántos días faltan para Nochebuena, que es cuando de verdad celebramos.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="tren">
+  <div class="wrap tren">
+    <div>
+      <span class="etq" style="font-size:13px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--rojo)">Tren de regalo</span>
+      <h2>Manda un tren de Navidad por WhatsApp</h2>
+      <p>Escribe un mensaje y elige qué lleva el tren: un regalo, un muñeco o un arbolito. Comparte el enlace. Si tu amigo tiene Copito, el tren llega a su escritorio. Si no, lo ve en el navegador, también en el celular.</p>
+      <ol class="pasos">
+        <li>Escribe tu mensaje (hasta 180 letras).</li>
+        <li>Toca «Enviar por WhatsApp».</li>
+        <li>El tren llega, se detiene y el duende le entrega tu nota.</li>
+      </ol>
+      <a class="btn rojo" href="regalo/">🚂 Crear mi tren</a>
+    </div>
+    <div class="tarjeta-tren" aria-hidden="true">
+      <div class="nota"><small>DE: MAMÁ</small>Te extrañamos mucho. ¡Feliz Navidad, mijo! 🎄</div>
+      <svg viewBox="-14 -8 250 90"><g transform="translate(0,82) scale(1,-1)">
+        <polygon points="-10,6 4,6 4,22" fill="#f2c14e"/><rect x="0" y="12" width="54" height="26" rx="6" fill="#c0392b"/>
+        <rect x="47" y="12" width="34" height="44" rx="3" fill="#922b21"/><rect x="55" y="35" width="18" height="14" rx="2" fill="#ffe9a8"/>
+        <rect x="43" y="56" width="42" height="5" rx="2" fill="#1b1b1f"/><rect x="10" y="37" width="10" height="18" fill="#1b1b1f"/>
+        <rect x="92" y="8" width="58" height="22" rx="3" fill="#1e8449"/><rect x="109" y="31" width="24" height="18" rx="2" fill="#d62839"/>
+        <rect x="119" y="31" width="4" height="20" fill="#f2c14e"/><rect x="162" y="8" width="58" height="22" rx="3" fill="#1f4e79"/>
+        <rect x="190" y="31" width="12" height="16" rx="4" fill="#1e8449"/><circle cx="196" cy="52" r="6" fill="#f5cba7"/>
+        <polygon points="189,55 203,55 207,66" fill="#d62839"/>
+        <g fill="#2b2b33"><circle cx="12" cy="9" r="9"/><circle cx="34" cy="9" r="9"/><circle cx="64" cy="9" r="9"/><circle cx="104" cy="9" r="7"/><circle cx="138" cy="9" r="7"/><circle cx="174" cy="9" r="7"/><circle cx="208" cy="9" r="7"/></g>
+      </g></svg>
+      <div class="piso"></div>
+    </div>
+  </div>
+</section>
+
+<section id="precios" style="background:#eef3fb">
+  <div class="wrap">
+    <div class="titulo">
+      <span class="etq">Precios</span>
+      <h2>Empieza gratis. Paga una vez si te enamoras.</h2>
+      <p>Sin suscripción y sin cuenta. Plus es tuyo para siempre, con las actualizaciones incluidas.</p>
+    </div>
+    <div class="precios">
+      <div class="plan">
+        <h3>Gratis</h3>
+        <div class="precio">US$0</div>
+        <ul>
+          <li>Nieve que se acumula en ventanas y Dock</li>
+          <li>6 climas: nieve, hojas, lluvia, sakura, luciérnagas y estrellas</li>
+          <li>1 muñeco de nieve con sombrero</li>
+          <li>Guerra de bolas, sacudir y quitanieves</li>
+          <li>Enviar y recibir trenes de regalo</li>
+          <li>Atajo ⌃⌥S para apagar y encender</li>
+        </ul>
+        <a class="btn oscuro" href="#descargar">Descargar gratis</a>
+      </div>
+      <div class="plan destacado">
+        <h3>Copito Plus</h3>
+        <div class="precio">US$2,99 <small>1 Mac · pago único</small></div>
+        <ul>
+          <li>Todo lo gratis, más:</li>
+          <li>Arbolito con luces, guirnalda y estrella</li>
+          <li>Luces navideñas colgando de tus ventanas</li>
+          <li>Hasta 8 muñecos</li>
+          <li>Fondos de invierno únicos, nuevos cada día</li>
+          <li>Fechas latinas: Velitas y Pólvora</li>
+        </ul>
+        <div class="opciones">
+          <a class="btn rojo" target="_blank" rel="noopener" href="https://wa.me/573126387467?text=Hola%20Jos%C3%A9%2C%20quiero%20Copito%20Plus%20para%201%20Mac%20(US%242%2C99)">Comprar para 1 Mac · US$2,99</a>
+          <a class="btn oscuro" target="_blank" rel="noopener" href="https://wa.me/573126387467?text=Hola%20Jos%C3%A9%2C%20quiero%20Copito%20Plus%20para%203%20Macs%20(US%244%2C99)">Familia: 3 Macs · US$4,99</a>
+        </div>
+      </div>
+    </div>
+    <p class="nota-precio">Compras por WhatsApp y te llega tu clave COPITO-… en minutos. La pegas en Copito › Ajustes y listo.</p>
+  </div>
+</section>
+
+<section id="descargar">
+  <div class="wrap">
+    <div class="titulo">
+      <span class="etq">Descargar</span>
+      <h2>Instálalo en un minuto</h2>
+      <p>Para Mac con Apple silicon (M1, M2, M3, M4 o más nuevo) y macOS 14 Sonoma o más reciente.</p>
+      <p style="margin-top:22px"><a class="btn rojo" href="descargas/Copito.dmg" download>⬇︎ Descargar Copito.dmg</a></p>
+    </div>
+    <div class="instalar">
+      <div class="card"><div class="ico">1</div><h3>Abre el .dmg</h3><p>Arrastra Copito a la carpeta Aplicaciones.</p></div>
+      <div class="card"><div class="ico">2</div><h3>Ábrelo la primera vez</h3><p>Copito todavía no viene del App Store, así que macOS pregunta. Ve a Ajustes del Sistema › Privacidad y seguridad y toca «Abrir igualmente». Solo se hace una vez.</p></div>
+      <div class="card"><div class="ico">3</div><h3>Busca el copo ❄︎</h3><p>Aparece arriba a la derecha, en la barra de menú. Ahí eliges el clima, haces muñecos y mandas trenes.</p></div>
+    </div>
+  </div>
+</section>
+
+<section id="preguntas" style="padding-top:20px">
+  <div class="wrap faq">
+    <div class="titulo"><span class="etq">Preguntas</span><h2>Bueno saber</h2></div>
+    <details><summary>¿Copito ve lo que hay en mi pantalla?</summary><p>No. Copito solo le pregunta a macOS dónde están y qué tamaño tienen las ventanas, para saber dónde poner la nieve. No lee títulos, contenido ni teclas, y no pide permiso de Grabación de pantalla ni de Accesibilidad.</p></details>
+    <details><summary>¿Me deja usar el Mac normal?</summary><p>Sí. Los clics atraviesan la nieve y llegan a tus apps. Si quieres apagarlo un rato, presiona ⌃⌥S desde cualquier app.</p></details>
+    <details><summary>¿Gasta mucha batería?</summary><p>Copito dibuja con la tarjeta gráfica, se detiene con juegos o videos a pantalla completa, duerme con la pantalla y baja el ritmo cuando estás con batería o en modo de bajo consumo.</p></details>
+    <details><summary>¿Qué se manda por internet?</summary><p>Solo dos cosas: una revisión diaria de si hay versión nueva, y la nota de un tren de regalo, pero únicamente si tú compartes el enlace. El mensaje viaja dentro del enlace; no lo guardamos en ningún servidor.</p></details>
+    <details><summary>¿Funciona en Mac con Intel o en Windows?</summary><p>No, por ahora solo en Mac con Apple silicon y macOS 14 o más nuevo. Pero cualquiera puede recibir un tren de regalo en el navegador, también desde el celular.</p></details>
+    <details><summary>Cambié de Mac, ¿pierdo Plus?</summary><p>No. Tu clave sirve en 1 o 3 Macs según tu plan. En el Mac viejo ve a Ajustes › «Quitar la licencia de este Mac» y pega la misma clave en el nuevo.</p></details>
+    <details><summary>¿Cómo lo desinstalo?</summary><p>Haz clic en el copo › Salir, y arrastra Copito de Aplicaciones a la Papelera.</p></details>
+  </div>
+</section>
+
+<section class="final">
+  <div class="wrap">
+    <h2>Este diciembre, que nieve<br>en tu escritorio.</h2>
+    <p>Gratis para empezar. Plus por un pago único.</p>
+    <a class="btn rojo" href="#descargar">⬇︎ Descargar Copito</a>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap">
+    <span>© 2026 Copito · JC Soluciones Tecnológicas · Hecho en Colombia por José Lugo</span>
+    <span><a href="regalo/">Tren de regalo</a> · <a href="https://wa.me/573126387467">Soporte por WhatsApp</a> · <a href="mailto:clerigman@gmail.com">clerigman@gmail.com</a></span>
+    <span>No está afiliado a Apple Inc.</span>
+  </div>
+</footer>
+
+<script>
+(() => {
+  const cv = document.getElementById('nieve'), ctx = cv.getContext('2d'), hero = cv.parentElement;
+  const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  let W, H, copos = [], visible = true;
+  const medir = () => {
+    const r = hero.getBoundingClientRect(), d = devicePixelRatio;
+    W = cv.width = r.width * d; H = cv.height = r.height * d;
+    cv.style.width = r.width + 'px'; cv.style.height = r.height + 'px';
+    copos = Array.from({ length: Math.round(r.width * r.height / 7000) }, () => ({ x: Math.random() * W, y: Math.random() * H, r: (1 + Math.random() * 2.6) * d, v: (0.3 + Math.random() * 0.9) * d, f: Math.random() * 6 }));
+  };
+  const nevar = (t) => {
+    if (visible) {
+      ctx.clearRect(0, 0, W, H);
+      ctx.fillStyle = 'rgba(255,255,255,.85)';
+      for (const c of copos) {
+        if (!quieto) { c.y += c.v; c.x += Math.sin(t / 1000 + c.f) * 0.35 * devicePixelRatio; }
+        if (c.y > H) { c.y = -4; c.x = Math.random() * W; }
+        ctx.beginPath(); ctx.arc(c.x, c.y, c.r, 0, 7); ctx.fill();
+      }
+    }
+    requestAnimationFrame(nevar);
+  };
+  new IntersectionObserver(([e]) => (visible = e.isIntersecting)).observe(hero);
+  addEventListener('resize', medir); medir(); requestAnimationFrame(nevar);
+})();
+</script>
+</body>
+</html>

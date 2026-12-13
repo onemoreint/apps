@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#0A0818" />
-  <title>Calculadora One More Global | Comparador de precios V16</title>
+  <title>Calculadora One More Global | Comparador de precios V17</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@500;700&family=Onest:wght@400;500;600;700&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
@@ -172,7 +172,14 @@ select option{background:#15112E;color:#F4F2FF}
 .manual-row .btn{width:auto;font-size:14px;font-weight:600}
 .mini-grid{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:12px;font-size:14px;color:var(--soft)}
 .mini-item strong{margin-left:5px;color:var(--text);font-weight:600}
-.ve-rate-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-bottom:14px}
+.country-chips{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:14px}
+.country-chip{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:4px 11px 4px 5px;border-radius:999px;border:1px solid var(--line);background:var(--raised);font-size:14px;font-weight:600;cursor:pointer;transition:border-color .15s,background .15s,transform .15s}
+.country-chip i{font-style:normal;font-family:var(--mono);font-size:11px;font-weight:600;padding:3px 6px;border-radius:999px;background:rgba(0,0,0,.35);color:var(--soft)}
+.country-chip:hover{border-color:var(--soft);transform:translateY(-1px)}
+.country-chip.active{border-color:var(--gain);background:rgba(184,255,92,.1);box-shadow:0 0 12px rgba(184,255,92,.25)}
+.country-chip.active i{background:var(--gain);color:#14210A}
+select optgroup{background:#0F0B24;color:var(--gain);font-style:normal;font-weight:600}
+.ve-rate-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-bottom:14px}
 .ve-rate-card{position:relative;overflow:hidden;display:grid;text-align:left;padding:8px 10px;background:var(--raised);border:1px solid var(--line);border-radius:10px;font-size:14px;font-weight:600;cursor:pointer;line-height:1.3}
 .ve-rate-card strong{font-size:17px;font-weight:700}
 .ve-rate-card small{font-size:13px;font-weight:400;color:var(--soft)}
@@ -349,7 +356,7 @@ select option{background:#15112E;color:#F4F2FF}
 <header class="topbar">
   <div class="title-block">
     <h1 class="hero-title" id="heroTitle">Calculadora One More</h1>
-    <p class="sub">Comparador Distribuidor vs Cliente, Global V16</p>
+    <p class="sub">Comparador Distribuidor vs Cliente, Global V17</p>
   </div>
   <div class="top-tools">
     <span class="status"><i></i>Núcleo en línea</span>
@@ -360,63 +367,78 @@ select option{background:#15112E;color:#F4F2FF}
   <div class="left-col">
     <section class="card animate-in delay-1">
       <div class="step-head"><span class="step-n" aria-hidden="true">1</span><h2>País y tasa</h2></div>
+      <div class="country-chips" role="group" aria-label="Países frecuentes">
+        <button type="button" class="country-chip" data-country="CO"><i>CO</i>Colombia</button>
+        <button type="button" class="country-chip" data-country="VE"><i>VE</i>Venezuela</button>
+        <button type="button" class="country-chip" data-country="AR"><i>AR</i>Argentina</button>
+        <button type="button" class="country-chip" data-country="US"><i>US</i>EE. UU.</button>
+        <button type="button" class="country-chip" data-country="PE"><i>PE</i>Perú</button>
+        <button type="button" class="country-chip" data-country="MX"><i>MX</i>México</button>
+      </div>
       <div class="form-group">
         <label for="country">País / Moneda local</label>
         <select id="country">
-          <option value="US">Estados Unidos · USD</option>
-          <option value="VE">Venezuela · VES</option>
-          <option value="MX">México · MXN</option>
-          <option value="CO" selected>Colombia · TRM · COP</option>
-          <option value="PE">Perú · PEN</option>
-          <option value="EC">Ecuador · USD</option>
-          <option value="DO">República Dominicana · DOP</option>
-          <option value="BR">Brasil · BRL</option>
-          <option value="TR">Turquía · TRY</option>
-          <option value="DE">Alemania · EUR</option>
-          <option value="FR">Francia · EUR</option>
-          <option value="IT">Italia · EUR</option>
-          <option value="GB">Inglaterra / Reino Unido · GBP</option>
-          <option value="ES">España · EUR</option>
-          <option value="PT">Portugal · EUR</option>
-          <option value="NL">Países Bajos · EUR</option>
-          <option value="BE">Bélgica · EUR</option>
-          <option value="DK">Dinamarca · DKK</option>
-          <option value="SE">Suecia · SEK</option>
-          <option value="BG">Bulgaria · BGN</option>
-          <option value="MK">Macedonia · MKD</option>
-          <option value="RO">Rumania · RON</option>
-          <option value="AZ">Azerbaiyán · AZN</option>
-          <option value="KZ">Kazajistán · KZT</option>
-          <option value="KG">Kirguistán · KGS</option>
-          <option value="TM">Turkmenistán · TMT</option>
-          <option value="UZ">Uzbekistán · UZS</option>
-          <option value="IN">India · INR</option>
-          <option value="ID">Indonesia · IDR</option>
-          <option value="PK">Pakistán · PKR</option>
-          <option value="MN">Mongolia · MNT</option>
-          <option value="BD">Bangladesh · BDT</option>
-          <option value="GE">Georgia · GEL</option>
-          <option value="JO">Jordania · JOD</option>
-          <option value="NG">Nigeria · NGN</option>
-          <option value="TN">Túnez · TND</option>
-          <option value="MA">Marruecos · MAD</option>
-          <option value="MT">Malta · EUR</option>
-          <option value="LV">Letonia · EUR</option>
-          <option value="SI">Eslovenia · EUR</option>
-          <option value="FI">Finlandia · EUR</option>
-          <option value="HR">Croacia · EUR</option>
-          <option value="PL">Polonia · PLN</option>
-          <option value="LU">Luxemburgo · EUR</option>
-          <option value="HU">Hungría · HUF</option>
-          <option value="EE">Estonia · EUR</option>
-          <option value="GR">Grecia · EUR</option>
-          <option value="SK">Eslovaquia · EUR</option>
-          <option value="CZ">Chequia · CZK</option>
-          <option value="AT">Austria · EUR</option>
-          <option value="LT">Lituania · EUR</option>
-          <option value="CY">Chipre · EUR</option>
-          <option value="IE">Irlanda · EUR</option>
-          <option value="NO">Noruega · NOK</option>
+          <optgroup label="América">
+            <option value="AR">Argentina · ARS</option>
+            <option value="BR">Brasil · BRL</option>
+            <option value="CO" selected>Colombia · TRM · COP</option>
+            <option value="EC">Ecuador · USD</option>
+            <option value="US">Estados Unidos · USD</option>
+            <option value="MX">México · MXN</option>
+            <option value="PE">Perú · PEN</option>
+            <option value="DO">República Dominicana · DOP</option>
+            <option value="VE">Venezuela · VES</option>
+          </optgroup>
+          <optgroup label="Europa">
+            <option value="DE">Alemania · EUR</option>
+            <option value="AT">Austria · EUR</option>
+            <option value="BE">Bélgica · EUR</option>
+            <option value="BG">Bulgaria · BGN</option>
+            <option value="CZ">Chequia · CZK</option>
+            <option value="CY">Chipre · EUR</option>
+            <option value="HR">Croacia · EUR</option>
+            <option value="DK">Dinamarca · DKK</option>
+            <option value="SK">Eslovaquia · EUR</option>
+            <option value="SI">Eslovenia · EUR</option>
+            <option value="ES">España · EUR</option>
+            <option value="EE">Estonia · EUR</option>
+            <option value="FI">Finlandia · EUR</option>
+            <option value="FR">Francia · EUR</option>
+            <option value="GR">Grecia · EUR</option>
+            <option value="HU">Hungría · HUF</option>
+            <option value="GB">Inglaterra / Reino Unido · GBP</option>
+            <option value="IE">Irlanda · EUR</option>
+            <option value="IT">Italia · EUR</option>
+            <option value="LV">Letonia · EUR</option>
+            <option value="LT">Lituania · EUR</option>
+            <option value="LU">Luxemburgo · EUR</option>
+            <option value="MK">Macedonia · MKD</option>
+            <option value="MT">Malta · EUR</option>
+            <option value="NO">Noruega · NOK</option>
+            <option value="NL">Países Bajos · EUR</option>
+            <option value="PL">Polonia · PLN</option>
+            <option value="PT">Portugal · EUR</option>
+            <option value="RO">Rumania · RON</option>
+            <option value="SE">Suecia · SEK</option>
+          </optgroup>
+          <optgroup label="Asia, África y Medio Oriente">
+            <option value="AZ">Azerbaiyán · AZN</option>
+            <option value="BD">Bangladesh · BDT</option>
+            <option value="GE">Georgia · GEL</option>
+            <option value="IN">India · INR</option>
+            <option value="ID">Indonesia · IDR</option>
+            <option value="JO">Jordania · JOD</option>
+            <option value="KZ">Kazajistán · KZT</option>
+            <option value="KG">Kirguistán · KGS</option>
+            <option value="MA">Marruecos · MAD</option>
+            <option value="MN">Mongolia · MNT</option>
+            <option value="NG">Nigeria · NGN</option>
+            <option value="PK">Pakistán · PKR</option>
+            <option value="TR">Turquía · TRY</option>
+            <option value="TM">Turkmenistán · TMT</option>
+            <option value="TN">Túnez · TND</option>
+            <option value="UZ">Uzbekistán · UZS</option>
+          </optgroup>
         </select>
       </div>
       <div id="venezuelaRateBox" style="display:none">
@@ -426,6 +448,14 @@ select option{background:#15112E;color:#F4F2FF}
           <p class="note" id="venezuelaRateNote" style="margin-top:6px"></p>
         </div>
         <div class="ve-rate-grid" id="venezuelaRateCards"></div>
+      </div>
+      <div id="argentinaRateBox" style="display:none">
+        <div class="form-group">
+          <label for="argentinaRateType">Tipo de dólar Argentina</label>
+          <select id="argentinaRateType"></select>
+          <p class="note" id="argentinaRateNote" style="margin-top:6px"></p>
+        </div>
+        <div class="ve-rate-grid" id="argentinaRateCards"></div>
       </div>
       <div class="rate-display">
         <div class="rate-label">Tasa usada</div>
@@ -443,11 +473,6 @@ select option{background:#15112E;color:#F4F2FF}
           </div>
           <button class="btn btn-line" onclick="useManualRate()">Usar tasa manual</button>
         </div>
-      </div>
-      <div class="mini-grid">
-        <div class="mini-item">Venezuela<strong id="miniVeRate">USDT Binance</strong></div>
-        <div class="mini-item">Colombia<strong>TRM</strong></div>
-        <div class="mini-item">Global<strong>Moneda local</strong></div>
       </div>
     </section>
 
@@ -608,7 +633,7 @@ select option{background:#15112E;color:#F4F2FF}
   </div>
 </div>
 <footer class="footer">
-  <span>Herramienta comercial para distribuidores One More, Global V16</span>
+  <span>Herramienta comercial para distribuidores One More, Global V17</span>
   <span class="signature">Creado por José Lugo Diamante Imperial <a href="https://wa.me/573126387467" target="_blank" rel="noopener">+57 312 638 7467</a></span>
 </footer>
 </main>
@@ -624,6 +649,7 @@ select option{background:#15112E;color:#F4F2FF}
 const countries = {
   US: { name: "Estados Unidos", currency: "USD", symbol: "USD", api: "fixed" },
   VE: { name: "Venezuela", currency: "VES", symbol: "Bs", api: "venezuela" },
+  AR: { name: "Argentina", currency: "ARS", symbol: "ARS", api: "argentina" },
   MX: { name: "México", currency: "MXN", symbol: "MXN", api: "global" },
   CO: { name: "Colombia", currency: "COP", symbol: "COP", api: "colombia" },
   PE: { name: "Perú", currency: "PEN", symbol: "S/", api: "global" },
@@ -711,6 +737,52 @@ function buildVenezuelaRates() {
   if (mini) mini.textContent = "USDT " + fmtBs(veRates[VE_DEFAULT_RATE_TYPE].value);
 }
 buildVenezuelaRates();
+// ============================================================
+// TASAS ARGENTINA — en vivo desde dolarapi.com (valores de respaldo abajo)
+// ============================================================
+const AR_RATES_FECHA = "12/12/2026";        // fecha de los valores de respaldo
+const AR_DEFAULT_RATE_TYPE = "blue";        // dólar que se usa por defecto
+const arRates = {
+  oficial: { label: "Dólar oficial", short: "Oficial", value: 1655, note: "Banco Nación" },
+  blue:    { label: "Dólar blue", short: "Blue", value: 1680, note: "Mercado informal" },
+  bolsa:   { label: "Dólar MEP", short: "MEP", value: 1665.4, note: "Bolsa" },
+  contadoconliqui: { label: "Contado con liqui", short: "CCL", value: 1761.2, note: "Bolsa exterior" },
+  cripto:  { label: "Dólar cripto", short: "Cripto", value: 1755.49, note: "USDT" },
+  tarjeta: { label: "Dólar tarjeta", short: "Tarjeta", value: 2151.5, note: "Con impuestos" }
+};
+let arRatesLive = false;
+function fmtArs(v) { return Number(v).toLocaleString("es-AR", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+function buildArgentinaRates() {
+  const sel = document.getElementById("argentinaRateType");
+  const cards = document.getElementById("argentinaRateCards");
+  const current = sel.value || AR_DEFAULT_RATE_TYPE;
+  sel.innerHTML = Object.keys(arRates).map(k =>
+    `<option value="${k}"${k === current ? " selected" : ""}>${arRates[k].label} ($ ${fmtArs(arRates[k].value)})</option>`
+  ).join("");
+  cards.innerHTML = Object.keys(arRates).map(k =>
+    `<button type="button" class="ve-rate-card ar-rate-card${k === current ? " active" : ""}" data-rate-type="${k}" onclick="selectArgentinaRate('${k}')">${arRates[k].short}<strong>${fmtArs(arRates[k].value)}</strong><small>${arRates[k].note}</small></button>`
+  ).join("");
+  const note = document.getElementById("argentinaRateNote");
+  if (note) note.textContent = (arRatesLive ? "Cotizaciones en vivo (precio de venta, dolarapi.com)." : "Valores de referencia al " + AR_RATES_FECHA + "; se actualizan solos al cargar.") + " Dólar por defecto: " + arRates[AR_DEFAULT_RATE_TYPE].label + ".";
+}
+async function loadArgentinaRates() {
+  try {
+    const data = await fetchJson("https://dolarapi.com/v1/dolares");
+    (Array.isArray(data) ? data : []).forEach(d => {
+      const v = Number(d?.venta);
+      if (arRates[d?.casa] && v > 0) arRates[d.casa].value = v;
+    });
+    arRatesLive = true;
+  } catch (e) { arRatesLive = false; }
+  buildArgentinaRates();
+}
+function selectArgentinaRate(type) {
+  const sel = document.getElementById("argentinaRateType");
+  if (sel) sel.value = type;
+  document.getElementById("manualRate").value = "";
+  fetchRate();
+}
+buildArgentinaRates();
 // ============================================================
 // PRODUCTOS Y TRATAMIENTOS
 // ============================================================
@@ -976,6 +1048,14 @@ async function fetchRate() {
       document.querySelectorAll('.ve-rate-card').forEach(card => {
         card.classList.toggle('active', card.dataset.rateType === rateType);
       });
+      return;
+    }
+    if (c.api === "argentina") {
+      await loadArgentinaRates();
+      let t = document.getElementById("argentinaRateType")?.value || AR_DEFAULT_RATE_TYPE;
+      if (!arRates[t]) t = AR_DEFAULT_RATE_TYPE;
+      document.querySelectorAll(".ar-rate-card").forEach(card => card.classList.toggle("active", card.dataset.rateType === t));
+      setRate(arRates[t].value, arRates[t].label + (arRatesLive ? " · en vivo" : " · referencia " + AR_RATES_FECHA));
       return;
     }
     if (c.api === "colombia") {
@@ -1381,6 +1461,13 @@ function updateVenezuelaRateVisibility() {
   const box = document.getElementById("venezuelaRateBox");
   const isVE = countrySelect.value === "VE";
   if (box) box.style.display = isVE ? "block" : "none";
+  const arBox = document.getElementById("argentinaRateBox");
+  if (arBox) arBox.style.display = countrySelect.value === "AR" ? "block" : "none";
+  document.querySelectorAll(".country-chip").forEach(ch => {
+    const on = ch.dataset.country === countrySelect.value;
+    ch.classList.toggle("active", on);
+    ch.setAttribute("aria-pressed", on ? "true" : "false");
+  });
   if (isVE) {
     const rateType = document.getElementById("venezuelaRateType")?.value || VE_DEFAULT_RATE_TYPE;
     document.querySelectorAll(".ve-rate-card").forEach(card => {
@@ -1444,6 +1531,12 @@ countrySelect.addEventListener("change", () => {
   updateAll();
   fetchRate();
 });
+document.querySelectorAll(".country-chip").forEach(ch => ch.addEventListener("click", () => {
+  if (countrySelect.value === ch.dataset.country) return;
+  countrySelect.value = ch.dataset.country;
+  countrySelect.dispatchEvent(new Event("change"));
+}));
+document.getElementById("argentinaRateType")?.addEventListener("change", e => selectArgentinaRate(e.target.value));
 document.getElementById("venezuelaRateType")?.addEventListener("change", () => {
   currentRate = null;
   document.getElementById("manualRate").value = "";

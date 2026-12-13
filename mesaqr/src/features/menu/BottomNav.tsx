@@ -1,5 +1,6 @@
 import { Flame, Home, ShoppingBag, UtensilsCrossed } from 'lucide-react';
 import { formatUsd, fromCents } from '@/shared/lib/money';
+import { CountUp } from '@/shared/ui/CountUp';
 import type { CartTotals } from '@/features/cart/cartMath';
 
 export type View = 'inicio' | 'menu' | 'ofertas';
@@ -64,7 +65,7 @@ export function BottomNav({ view, showOffers, totals, onView, onCart }: Props) {
           {has ? (
             <span className="flex flex-col items-start leading-tight">
               <span className="text-[0.8125rem] opacity-90">Mi pedido</span>
-              <span className="tabular-nums">{formatUsd(fromCents(totals.totalCents))}</span>
+              <CountUp usd={fromCents(totals.totalCents)} />
             </span>
           ) : (
             'Pedido'

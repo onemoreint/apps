@@ -7,6 +7,7 @@ interface Props {
   onSelect: (id: string) => void;
 }
 
+/** Pestañas tipo noren (cortinas japonesas): la categoría activa baja y se mece. */
 export function CategoryTabs({ categories, active, onSelect }: Props) {
   const navRef = useRef<HTMLElement>(null);
 
@@ -24,7 +25,8 @@ export function CategoryTabs({ categories, active, onSelect }: Props) {
   }, [active]);
 
   return (
-    <nav ref={navRef} aria-label="Categorías" className="no-scrollbar flex gap-7 overflow-x-auto px-4 pt-2 sm:px-6">
+    <div className="noren-rail">
+    <nav ref={navRef} aria-label="Categorías" className="no-scrollbar flex items-start gap-2 overflow-x-auto px-4 pb-2 sm:px-6">
       {categories.map((c) => {
         const on = c.id === active;
         return (
@@ -34,9 +36,9 @@ export function CategoryTabs({ categories, active, onSelect }: Props) {
             data-cat={c.id}
             onClick={() => onSelect(c.id)}
             aria-current={on ? 'true' : undefined}
-            className="air-tab shrink-0"
+            className="noren-tab shrink-0"
           >
-            <span className="air-tab-icon" aria-hidden>
+            <span className="noren-tab-icon" aria-hidden>
               {c.emoji || '🍽️'}
             </span>
             {c.name}
@@ -44,5 +46,6 @@ export function CategoryTabs({ categories, active, onSelect }: Props) {
         );
       })}
     </nav>
+    </div>
   );
 }

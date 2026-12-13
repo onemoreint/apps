@@ -12,6 +12,8 @@ import { favorites, searchProducts, topBadge } from './catalog';
 import type { MenuIndex } from './menuIndex';
 import { McLorenzBadge } from './McLorenzBadge';
 import { ProductRow } from './ProductRow';
+import { BurgerLab } from './BurgerLab';
+import type { AddInput } from '@/features/cart/cartStore';
 
 interface Props {
   idx: MenuIndex;
@@ -21,10 +23,11 @@ interface Props {
   onCategory: (categoryId: string) => void;
   onCraving: () => void;
   onAllMenu: () => void;
+  onBuild: (input: AddInput, product: MenuProduct) => void;
 }
 
 /** Inicio: bienvenida, buscador, favoritos de la casa y categorías visuales. */
-export function HomeView({ idx, qtyInCart, onOpen, onQuickAdd, onCategory, onCraving, onAllMenu }: Props) {
+export function HomeView({ idx, qtyInCart, onOpen, onQuickAdd, onCategory, onCraving, onAllMenu, onBuild }: Props) {
   const { business, categories } = idx.menu;
   const [query, setQuery] = useState('');
   const results = useMemo(() => searchProducts(idx, query), [idx, query]);
@@ -195,6 +198,8 @@ export function HomeView({ idx, qtyInCart, onOpen, onQuickAdd, onCategory, onCra
               </ul>
             </section>
           )}
+
+          <BurgerLab idx={idx} onAdd={onBuild} />
 
             <section className="air-panel mx-4 mt-7 sm:mx-6" aria-label="Asistente de menú">
               <div className="flex items-start gap-3">

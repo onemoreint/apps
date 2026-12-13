@@ -336,6 +336,7 @@ export default function MenuPage() {
             }}
             onCraving={() => setSheet({ kind: 'craving' })}
             onAllMenu={() => setView('menu')}
+            onBuild={(input, p) => commitAdd(input, p, 'followUp')}
           />
         )}
 
@@ -345,7 +346,7 @@ export default function MenuPage() {
               <h1 className="text-[28px] leading-tight font-bold tracking-[-0.02em]">Menú</h1>
               <p className="text-ink-2">{business.name}</p>
             </div>
-            <div className="sticky top-0 z-20 mt-2 border-b border-line-soft bg-paper shadow-[0_1px_2px_rgb(0_0_0/4%)]">
+            <div className="sticky top-0 z-20 mt-2 bg-paper/95 backdrop-blur-sm">
               <CategoryTabs categories={categories.filter((category) => idx.byCategory.get(category.id)?.length)} active={activeCat} onSelect={(id) => scrollToCategory(id, true)} />
             </div>
             <main>
@@ -360,7 +361,7 @@ export default function MenuPage() {
                       if (el) sectionsRef.current.set(c.id, el);
                       else sectionsRef.current.delete(c.id);
                     }}
-                    className="scroll-mt-[5.5rem] px-4 pt-8 sm:px-6"
+                    className="scroll-mt-[4.5rem] px-4 pt-8 sm:px-6"
                     aria-labelledby={`cat-${c.id}`}
                   >
                     <h2 id={`cat-${c.id}`} className="text-[22px] font-semibold tracking-[-0.02em]">
@@ -411,6 +412,9 @@ export default function MenuPage() {
           {business.show_bs && <p className="text-ink-3">Precios en dólares. Montos en Bs. referenciales a la tasa del día.</p>}
           <p className="text-ink-3">Fotos referenciales.</p>
           {DEMO_MODE && <p className="text-ink-3">Modo demostración: los pedidos se envían por WhatsApp pero no se guardan en el sistema.</p>}
+          <p className="giant-outline" aria-hidden>
+            {business.name.split(/\s+/)[0]}
+          </p>
           <div className="designer-signature">
             <span className="designer-signature-label">Diseñado por</span>
             <strong className="designer-signature-name">José Lugo</strong>

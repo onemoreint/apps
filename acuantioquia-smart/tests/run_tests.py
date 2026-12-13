@@ -308,10 +308,12 @@ with sync_playwright() as pw:
     ctx.close()
 
     # ---------- 9. Carrusel «Obras y proyectos» y galería interna (criterio 7) ----------
-    import io
-    from PIL import Image as PILImage
-    def png_bytes(color):
-        buf = io.BytesIO(); PILImage.new('RGB', (64, 48), color).save(buf, 'PNG'); return buf.getvalue()
+    import struct, zlib
+    def png_bytes(color, w=64, h=48):
+        # PNG mínimo con la biblioteca estándar (sin dependencias).
+        raw = b''.join(b'\x00' + bytes(color) * w for _ in range(h))
+        chunk = lambda k, d: struct.pack('>I', len(d)) + k + d + struct.pack('>I', zlib.crc32(k + d) & 0xffffffff)
+        return b'\x89PNG\r\n\x1a\n' + chunk(b'IHDR', struct.pack('>IIBBBBB', w, h, 8, 2, 0, 0, 0)) + chunk(b'IDAT', zlib.compress(raw)) + chunk(b'IEND', b'')
     CAR = '#car-main'
     def count(p, sel=CAR): return p.locator(sel + ' .car-count').inner_text()
     ctx, p = new_page(1280, 900)

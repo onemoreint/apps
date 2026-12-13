@@ -685,6 +685,7 @@ footer .wrap{align-items:center;text-align:center}
 @keyframes plate-in{from{transform:rotate(-24deg) scale(.9);opacity:.6}}
 @keyframes plate-float{50%{transform:translateY(-8px)}}
 .vt-info{padding:0 20px;text-align:center;min-height:118px}
+.vt-fav{display:inline-block;margin:0 0 2px;padding:4px 12px;border-radius:999px;background:var(--gold);color:var(--ink);font-size:13px;font-weight:700}
 .vt-info .kicker{margin:0;color:var(--gold);font-size:13px;font-weight:700;letter-spacing:.08em;text-transform:uppercase}
 .vt-info h4{margin:2px 0 4px;font:italic 900 32px/1.05 var(--display)}
 .vt-info .desc{margin:0 auto;max-width:34ch;color:rgba(247,238,221,.82);font-size:15px;line-height:1.35}
@@ -1725,6 +1726,7 @@ $('#send').addEventListener('click',function(e){
   refreshSend();
   last=cart.map(function(l){return Object.assign({},l)});
   save();
+  favAdd(cart);
   $('#sent').hidden=false;
   T.place(orderId(),cart,total());
 });
@@ -2031,14 +2033,26 @@ $('#lbAdd').addEventListener('click',function(){
   var m=PHOTOS[lbI];$('#lb').close();openItem(m,$('[data-add="'+m.id+'"]'));
 });
 
+/* Lo de siempre: este teléfono recuerda qué platos pide el cliente (solo en este dispositivo) */
+var FK='de-fav';
+function favGet(){try{var f=JSON.parse(localStorage.getItem(FK)||'null');if(f&&typeof f==='object')return f}catch(e){}
+  var o={};(last||[]).forEach(function(l){if(byId(l.id))o[l.id]=1});return o}
+function favAdd(lines){
+  var f=favGet(),seen={};
+  lines.forEach(function(l){if(byId(l.id)&&!seen[l.id]){seen[l.id]=1;f[l.id]=(f[l.id]||0)+1}});
+  try{localStorage.setItem(FK,JSON.stringify(f))}catch(e){}
+}
+
 /* Vitrina de platos */
 var V=window.V_=(function(){
   var ALL=MENU.filter(function(m){return m.img}),CATS=[{k:'',n:'Todo'},{k:'arepas',n:'Arepas'},{k:'combos',n:'Combos'},{k:'papas',n:'Papas'}];
-  var cat='',list=ALL,on=-1,tr=$('#vtTrack');
+  var cat='',list=ALL,on=-1,tr=$('#vtTrack'),fav={},favSig='';
   $('#vtCats').innerHTML=CATS.map(function(c){return '<button type="button" role="tab" data-vc="'+c.k+'" aria-selected="'+(c.k===cat)+'">'+c.n+'</button>'}).join('');
   function prices(m){return m.opts.map(function(o){return (o.k?'<small>'+esc(o.k)+'</small> ':'')+money(o.p)}).join(' · ')}
   function build(){
+    fav=favGet();favSig=JSON.stringify(fav);
     list=ALL.filter(function(m){return !cat||m.sec===cat});
+    list=list.map(function(m,i){return {m:m,i:i}}).sort(function(a,b){return (fav[b.m.id]||0)-(fav[a.m.id]||0)||a.i-b.i}).map(function(x){return x.m});
     tr.innerHTML=list.map(function(m,i){return '<div class="vt-s" data-vi="'+i+'"><button type="button" class="vt-plate" tabindex="-1" aria-label="Ir a '+esc(m.name)+'"><span class="vt-sh" aria-hidden="true"></span><span class="vt-img"><img src="img/'+m.img+'.jpg" alt="'+esc(m.name)+'"'+(i>1?' loading="lazy"':'')+'></span></button></div>'}).join('');
     $('#vtDots').innerHTML=list.map(function(){return '<i></i>'}).join('');
     on=-1;tr.scrollLeft=0;set(0);
@@ -2048,7 +2062,8 @@ var V=window.V_=(function(){
     $$('.vt-s',tr).forEach(function(s,k){s.classList.toggle('on',k===i);$('button',s).setAttribute('aria-label',(k===i?'Ver foto de ':'Ir a ')+list[k].name)});
     $$('#vtDots i').forEach(function(d,k){d.classList.toggle('on',k===i)});
     var inf=$('#vtInfo');
-    inf.innerHTML=(m.kicker?'<p class="kicker">'+esc(m.kicker)+'</p>':'')+'<h4>'+esc(m.name)+'</h4><p class="desc">'+esc(m.desc)+'</p><p class="ps">'+prices(m)+'</p>';
+    var fv=fav[m.id]||0;
+    inf.innerHTML=(fv?'<p class="vt-fav">★ '+(fv>1?'Lo de siempre · lo has pedido '+fv+' veces':'Ya lo pediste antes')+'</p>':m.kicker?'<p class="kicker">'+esc(m.kicker)+'</p>':'')+'<h4>'+esc(m.name)+'</h4><p class="desc">'+esc(m.desc)+'</p><p class="ps">'+prices(m)+'</p>';
     inf.classList.remove('swap');void inf.offsetWidth;if(!calm)inf.classList.add('swap');
     $('#vtAdd').innerHTML='<button type="button" class="add" data-add="'+m.id+'" aria-label="Agregar '+esc(m.name)+'">Agregar<span class="count" data-count="'+m.id+'" hidden></span></button>';
     var q=qtyOf(m.id),c=$('[data-count]',$('#vtAdd'));c.hidden=!q;c.textContent=q;
@@ -2073,7 +2088,7 @@ var V=window.V_=(function(){
   $('#vit').addEventListener('close',function(){open=false});
   build();
   return {
-    open:function(){openSheet($('#vit'));open=true;paintCart();requestAnimationFrame(function(){go(on,false);tr.focus({preventScroll:true})})},
+    open:function(){if(JSON.stringify(favGet())!==favSig)build();openSheet($('#vit'));open=true;paintCart();requestAnimationFrame(function(){go(on,false);tr.focus({preventScroll:true})})},
     sync:function(){if(open)paintCart()}
   };
 })();

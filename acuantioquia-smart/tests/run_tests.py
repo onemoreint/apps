@@ -29,7 +29,7 @@ with sync_playwright() as pw:
     def new_page(w, h=900, ctx_opts=None):
         ctx = browser.new_context(viewport={'width': w, 'height': h}, **(ctx_opts or {}))
         page = ctx.new_page()
-        page.on('request', lambda r: external.append(r.url) if not r.url.startswith(('file:', 'data:', 'about:')) else None)
+        page.on('request', lambda r: external.append(r.url) if not r.url.startswith(('file:', 'data:', 'about:', 'blob:')) else None)
         page.on('pageerror', lambda e: errors.append(str(e)))
         page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
         page.goto(URL); page.wait_for_timeout(200)
@@ -39,12 +39,12 @@ with sync_playwright() as pw:
     for w in (360, 768, 1440):
         ctx, p = new_page(w, 800)
         overflow = {}
-        for v in ('portal', 'aqua', 'panel', 'propuesta'):
+        for v in ('portal', 'aqua', 'panel', 'galeria', 'propuesta'):
             p.click(f'.tab[data-go="{v}"]'); p.wait_for_timeout(150)
             if v == 'panel':
                 p.locator('.case-item').first.click(); p.wait_for_timeout(150)
             ov = p.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')
-            wide = p.evaluate('''[...document.querySelectorAll('.view.active *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0 && r.right>innerWidth+1 && getComputedStyle(e).position!=='fixed' && !e.closest('.log,.convo,.quick,.case-list,svg')}).slice(0,3).map(e=>e.tagName+'.'+e.className)''')
+            wide = p.evaluate('''[...document.querySelectorAll('.view.active *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0 && r.right>innerWidth+1 && getComputedStyle(e).position!=='fixed' && !e.closest('.log,.convo,.quick,.case-list,svg,.car-track,.car-thumbs,.car-filters')}).slice(0,3).map(e=>e.tagName+'.'+e.className)''')
             overflow[v] = (ov, wide)
             p.screenshot(path=str(SHOTS / f'{w}-{v}.png'), full_page=(v != 'aqua'))
         check(f'[1] {w}px sin desplazamiento horizontal en las 4 vistas', all(o[0] <= 0 and not o[1] for o in overflow.values()), json.dumps(overflow, ensure_ascii=False))
@@ -64,7 +64,7 @@ with sync_playwright() as pw:
         ctx, p = new_page(w, 800)
         p.add_style_tag(content='*{font-family:"DejaVu Sans",Verdana,sans-serif!important}')
         res = {}
-        for v in ('portal', 'aqua', 'panel', 'propuesta'):
+        for v in ('portal', 'aqua', 'panel', 'galeria', 'propuesta'):
             p.click(f'.tab[data-go="{v}"]'); p.wait_for_timeout(120)
             res[v] = p.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')
         check(f'[1] {w}px con fuente ancha sin desplazamiento horizontal', all(x <= 0 for x in res.values()), json.dumps(res))
@@ -252,7 +252,7 @@ with sync_playwright() as pw:
     p.click('.tab[data-go="aqua"]'); say(p, 'hay una fuga'); chip(p, 'Centro Demo'); chip(p, 'Esquina del parque'); chip(p, 'Confirmar')
     p.reload(); p.wait_for_timeout(150)
     keys = p.evaluate('Object.keys(localStorage)')
-    check('[5] Estado persistido con clave propia y versión', ncases(p) == 9 and keys == ['acuantioquia-smart-demo'] and p.evaluate("JSON.parse(localStorage.getItem('acuantioquia-smart-demo')).v") == 4)
+    check('[5] Estado persistido con clave propia y versión', ncases(p) == 9 and keys == ['acuantioquia-smart-demo'] and p.evaluate("JSON.parse(localStorage.getItem('acuantioquia-smart-demo')).v") == 5)
     ctx.close()
 
     # ---------- 6. Propuesta imprimible A4 y ausencia de conexiones externas ----------
@@ -307,6 +307,136 @@ with sync_playwright() as pw:
     check('[8] Titular accesible completo; accesos clicables durante la entrada; red de seguridad de aparición', lab == '¿Qué necesitas hacer hoy?' and p.evaluate('document.body.dataset.view') == 'aqua' and rv_ok)
     ctx.close()
 
+    # ---------- 9. Carrusel «Obras y proyectos» y galería interna (criterio 7) ----------
+    import io
+    from PIL import Image as PILImage
+    def png_bytes(color):
+        buf = io.BytesIO(); PILImage.new('RGB', (64, 48), color).save(buf, 'PNG'); return buf.getvalue()
+    CAR = '#car-main'
+    def count(p, sel=CAR): return p.locator(sel + ' .car-count').inner_text()
+    ctx, p = new_page(1280, 900)
+    p.locator('#obras').scroll_into_view_if_needed(); p.wait_for_timeout(200)
+    ok9 = count(p) == '1 de 9' and p.locator(CAR + ' .car-thumb').count() == 9
+    p.click(CAR + ' .car-arrow.next'); p.wait_for_timeout(500)
+    live = p.locator(CAR + ' > p.sr-only').inner_text()
+    check('[7] Nueve imágenes: contador, miniaturas, flecha y anuncio del cambio manual', ok9 and count(p) == '2 de 9' and live.startswith('Foto 2 de 9'), live)
+    p.focus(CAR + ' .car-stage'); p.keyboard.press('ArrowRight'); p.wait_for_timeout(400); k1 = count(p)
+    p.keyboard.press('End'); p.wait_for_timeout(400); k2 = count(p)
+    p.locator(CAR + ' .car-thumb').nth(4).click(); p.wait_for_timeout(400)
+    check('[7] Teclado (flechas, Fin) y miniaturas seleccionables', k1 == '3 de 9' and k2 == '9 de 9' and count(p) == '5 de 9', f'{k1}, {k2}, {count(p)}')
+    # Gesto: desplazamiento horizontal del carril (como un deslizamiento táctil) con ajuste al centro
+    p.evaluate(f"(()=>{{const t=document.querySelector('{CAR} .car-track');const s=t.children[7];t.scrollTo({{left:s.offsetLeft-(t.clientWidth-s.clientWidth)/2}})}})()"); p.wait_for_timeout(600)
+    vert = p.evaluate(f"getComputedStyle(document.querySelector('{CAR} .car-track')).touchAction")
+    check('[7] Deslizamiento con ajuste al centro actualiza el contador sin bloquear el desplazamiento vertical', count(p) == '8 de 9' and 'pan-y' in vert, f'{count(p)}, touch-action={vert}')
+    # Visor: abrir, navegar, Escape y foco de vuelta a la foto inicial
+    p.locator(CAR + ' .car-slide.active .car-frame').click(); p.wait_for_timeout(200)
+    opened = p.locator('#viewer').is_visible() and p.evaluate("getComputedStyle(document.getElementById('viewer-img')).objectFit") == 'contain'
+    p.keyboard.press('ArrowRight'); p.wait_for_timeout(100); cap = p.locator('#viewer-cap').inner_text()
+    p.keyboard.press('Escape'); p.wait_for_timeout(200)
+    focus_back = p.evaluate(f"document.activeElement === document.querySelector('{CAR} .car-slide.active .car-frame')")
+    check('[7] Visor a pantalla completa con original completo, navegación, Escape y retorno del foco', opened and '9 de 9' in cap and not p.locator('#viewer').is_visible() and focus_back, cap)
+    # Filtros, comparador antes/después, «Ver todos»
+    p.locator(CAR + ' .car-filter', has_text='Obras').click(); p.wait_for_timeout(300)
+    cmp_ok = p.locator(CAR + ' .cmp').count() == 1
+    rng = p.locator(CAR + ' .cmp-box input[type=range]')
+    rng.focus(); p.keyboard.press('ArrowRight'); p.keyboard.press('ArrowRight')
+    vt = rng.get_attribute('aria-valuetext')
+    check('[7] Filtro «Obras» recalcula y muestra el comparador accesible de antes y después', count(p) == '1 de 2' and cmp_ok and vt == '52 % después' and count(p) == '1 de 2', f'{count(p)}, {vt}')
+    p.locator(CAR + ' .car-filter', has_text='Comunidad').click(); p.wait_for_timeout(200)
+    single = p.locator(CAR + ' .car-arrow.next').is_hidden() and p.locator(CAR + ' .car-play').is_hidden() and count(p) == '1 de 1'
+    check('[7] Una sola imagen oculta navegación y reproducción', single)
+    ctx.close()
+    # Reproducción: manual al inicio, avanza cada 6 s, se detiene al interactuar y al abrir el visor
+    ctx = browser.new_context(viewport={'width': 1280, 'height': 900}, reduced_motion='reduce'); p = ctx.new_page()
+    p.clock.install(); p.goto(URL); p.clock.run_for(500)
+    p.locator('#obras').scroll_into_view_if_needed()
+    p.clock.run_for(7000); manual = count(p) == '1 de 9'
+    p.click(CAR + ' .car-play'); pressed = p.get_attribute(CAR + ' .car-play', 'aria-pressed')
+    p.clock.run_for(6100); after1 = count(p); p.clock.run_for(6100); after2 = count(p)
+    p.click(CAR + ' .car-arrow.next'); p.clock.run_for(13000); stopped = count(p)
+    p.click(CAR + ' .car-play'); p.clock.run_for(300); p.click(CAR + ' .car-zoom'); p.clock.run_for(13000); in_viewer = p.locator('#viewer-cap').inner_text()
+    p.keyboard.press('Escape'); p.clock.run_for(300)
+    check('[7] Reproducir avanza cada 6 s; se detiene al interactuar y al abrir el visor; reanuda solo a petición', manual and pressed == 'true' and after1 == '2 de 9' and after2 == '3 de 9' and stopped == '4 de 9' and count(p) == '4 de 9' and p.get_attribute(CAR + ' .car-play', 'aria-pressed') == 'false',
+          f'{manual},{pressed},{after1},{after2},{stopped},{count(p)}')
+    p.evaluate("document.dispatchEvent(new Event('visibilitychange'))")
+    ctx.close()
+
+    # Galería interna: carga con validación, borradores ocultos, portada, reordenar, papelera y recuperar
+    ctx, p = new_page(390, 844)
+    p.evaluate("new Promise(r=>{const q=indexedDB.open('otra-app',1);q.onupgradeneeded=()=>q.result.createObjectStore('x');q.onsuccess=()=>{q.result.close();r()}})")
+    p.click('.tab[data-go="galeria"]'); p.wait_for_timeout(150)
+    p.set_input_files('#g-file', [
+        {'name': 'tuberia-nueva.png', 'mimeType': 'image/png', 'buffer': png_bytes((0, 109, 112))},
+        {'name': 'animacion.gif', 'mimeType': 'image/gif', 'buffer': b'GIF89a'},
+        {'name': 'enorme.jpg', 'mimeType': 'image/jpeg', 'buffer': b'0' * (9 * 1024 * 1024)},
+        {'name': 'danada.webp', 'mimeType': 'image/webp', 'buffer': b'no es una imagen'}])
+    p.wait_for_timeout(800)
+    msg = p.locator('#g-upload-msg').inner_text()
+    items = p.evaluate('window.__AQ.gallery.items().length')
+    check('[7] La carga valida formato y tamaño, explica cada error y conserva las válidas', items == 10 and '3 fotos no se cargaron' in msg and 'gif no se admite' in msg and 'máximo es 8 MB' in msg and 'no se pudo leer' in msg and '1 foto cargada' in msg,
+          msg.replace('\n', ' | ')[:220])
+    new_id = p.evaluate('window.__AQ.gallery.items()[9].id')
+    stored = p.evaluate(f"new Promise(r=>{{const q=indexedDB.open('{p.evaluate('window.__AQ.gallery.idbName')}');q.onsuccess=()=>{{const g=q.result.transaction('files').objectStore('files').count();g.onsuccess=()=>{{r(g.result);q.result.close()}}}}}})")
+    check('[7] El archivo de prueba se guarda en IndexedDB', stored == 1)
+    p.click('#g-publish'); p.wait_for_timeout(200)
+    check('[7] Los borradores quedan ocultos al publicar', p.evaluate('window.__AQ.gallery.published().ids.length') == 9 and new_id not in p.evaluate('window.__AQ.gallery.published().ids'))
+    # Marcar lista sin texto alternativo → error explicado; luego completarlo
+    p.locator(f'.g-item[data-id="{new_id}"] [data-act="ready"]').click(); p.wait_for_timeout(100)
+    p.click('#g-publish'); p.wait_for_timeout(200)
+    err = p.locator(f'.g-item[data-id="{new_id}"] .err').inner_text()
+    p.fill(f'#g-{new_id}-alt', 'Foto de prueba de una tubería nueva color turquesa'); p.fill(f'#g-{new_id}-desc', 'Descripción de prueba conservada')
+    check('[7] Publicar exige texto alternativo y explica el error', 'texto alternativo' in err, err)
+    # Cambiar portada: no se refleja hasta publicar
+    p.locator('.g-item[data-id="g7"] [data-act="cover"]').click(); p.wait_for_timeout(100)
+    first_before = p.evaluate("window.__AQ.gallery.published().ids[0]")
+    # Reordenar dos imágenes con botones
+    order0 = p.evaluate('window.__AQ.gallery.items().map(i=>i.id).slice(1,3)')
+    p.locator('.g-item[data-id="g3"] [data-act="up"]').click(); p.wait_for_timeout(100)
+    order1 = p.evaluate('window.__AQ.gallery.items().map(i=>i.id).slice(1,3)')
+    dirty = 'cambios sin publicar' in p.locator('#g-status').inner_text()
+    # Vista previa en móvil y escritorio
+    p.click('#g-preview'); p.wait_for_timeout(300)
+    pv = p.locator('#pv-mobile .car-count').inner_text(), p.locator('#pv-desktop .car-count').inner_text(), p.locator('#pv-desktop .car-slide.active h3, #pv-desktop .car-info h3').first.inner_text()
+    p.click('#preview-close'); p.wait_for_timeout(100)
+    portal_unchanged = first_before == 'g1'
+    p.click('#g-publish'); p.wait_for_timeout(200)
+    p.click('.tab[data-go="portal"]'); p.wait_for_timeout(200)
+    p.locator('#obras').scroll_into_view_if_needed(); p.wait_for_timeout(300)
+    title_now = p.locator(CAR + ' .car-info h3').inner_text()
+    check('[7] Cambiar la portada y reordenar se ven en la vista previa y solo llegan al portal al publicar', order0 == ['g2', 'g3'] and order1 == ['g3', 'g2'] and dirty and pv[0] == '1 de 10' and pv[2] == 'Ruta de recolección'
+          and portal_unchanged and title_now == 'Ruta de recolección' and count(p) == '1 de 10', f'{order0}->{order1}, vista previa={pv}, portal={title_now} {count(p)}')
+    # Vista de servicio actualizada sin recargar
+    p.click('#svc-cat button[data-cat="Aseo"]'); p.wait_for_timeout(200)
+    check('[7] La vista de servicio reutiliza el carrusel con su categoría', count(p, '#car-service') == '1 de 2' and p.locator('#car-service .car-info h3').inner_text() == 'Ruta de recolección')
+    # Papelera y recuperar conservando descripción; retirar la portada usa la primera visible
+    p.click('.tab[data-go="galeria"]'); p.wait_for_timeout(150)
+    p.locator(f'.g-item[data-id="{new_id}"] [data-act="trash"]').click()
+    p.locator('.g-item[data-id="g7"] [data-act="trash"]').click(); p.wait_for_timeout(100)
+    p.click('#g-publish'); p.wait_for_timeout(150)
+    cover_fallback = p.evaluate('window.__AQ.gallery.published().ids[0]')
+    p.click('#g-tabs button[data-tab="papelera"]'); p.wait_for_timeout(100)
+    p.locator(f'.g-item[data-id="{new_id}"] [data-act="recover"]').click(); p.wait_for_timeout(100)
+    p.click('#g-tabs button[data-tab="activas"]'); p.wait_for_timeout(100)
+    kept = p.input_value(f'#g-{new_id}-alt'), p.input_value(f'#g-{new_id}-desc')
+    check('[7] Retirar la portada usa la primera foto visible; recuperar conserva textos', cover_fallback == 'g1' and kept == ('Foto de prueba de una tubería nueva color turquesa', 'Descripción de prueba conservada'), f'{cover_fallback}, {kept}')
+    # Cero imágenes: todo oculto y publicado
+    p.evaluate("window.__AQ.gallery.items().forEach(i=>{ if(i.state!=='papelera') i.state='oculto' }); window.__AQ.gallery.publish()")
+    p.click('.tab[data-go="portal"]'); p.wait_for_timeout(200)
+    zero = p.locator(CAR + ' .car-empty').inner_text()
+    check('[7] Cero imágenes muestra un mensaje en lugar del carrusel', 'Aún no hay fotos publicadas' in zero and p.locator(CAR + ' .car-body').is_hidden(), zero)
+    # Inventario editable y CSV
+    p.click('.tab[data-go="galeria"]'); p.wait_for_timeout(100)
+    p.click('#inv-add'); p.fill('#inv-3-titulo', 'Foto de red nueva'); p.select_option('#inv-3-autorizacion', 'Confirmada')
+    with p.expect_download() as dl: p.click('#inv-csv')
+    csv = open(dl.value.path(), encoding='utf-8-sig').read()
+    check('[7] Inventario editable de la galería actual con descarga CSV', 'Foto de red nueva' in csv and 'Autorización' in csv and csv.count('\n') == 4, csv.splitlines()[0])
+    # Restablecer borra solo los archivos propios
+    p.click('.tab[data-go="panel"]'); p.click('#reset-demo'); p.click('#dlg-ok'); p.wait_for_timeout(500)
+    dbs = p.evaluate('indexedDB.databases().then(l=>l.map(d=>d.name))')
+    check('[7] Restablecer vuelve a las 9 ilustraciones y borra solo su propia base de archivos', p.evaluate('window.__AQ.gallery.items().length') == 9 and 'otra-app' in dbs and 'acuantioquia-smart-demo-files' not in dbs, str(dbs))
+    p.screenshot(path=str(SHOTS / 'galeria-movil.png'))
+    ctx.close()
+
     # ---------- 7. Publicación por HTTP (como GitHub Pages): PWA sin conexión ----------
     import http.server, socketserver, threading, functools
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT.parent))
@@ -317,7 +447,7 @@ with sync_playwright() as pw:
     p = ctx.new_page(); http_err = []
     p.on('pageerror', lambda e: http_err.append(str(e)))
     p.on('console', lambda m: http_err.append(m.text) if m.type == 'error' else None)
-    p.on('request', lambda r: external.append(r.url) if not r.url.startswith(('file:', 'data:', f'http://127.0.0.1:{port}/')) else None)
+    p.on('request', lambda r: external.append(r.url) if not r.url.startswith(('file:', 'data:', 'blob:', f'http://127.0.0.1:{port}/')) else None)
     p.goto(f'http://127.0.0.1:{port}/{ROOT.name}/'); p.wait_for_timeout(300)
     p.evaluate('navigator.serviceWorker.ready'); p.wait_for_timeout(500)
     sw = p.evaluate('!!navigator.serviceWorker.controller') or (p.reload() or p.evaluate('!!navigator.serviceWorker.controller'))

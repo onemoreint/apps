@@ -6,7 +6,7 @@
    1. DATOS FICTICIOS Y REGLAS CENTRALIZADAS
    ===================================================================== */
 const STORE_KEY = 'acuantioquia-smart-demo';
-const STORE_VERSION = 4;
+const STORE_VERSION = 5;
 const TZ = 'America/Bogota';
 const MIN = 60000;
 
@@ -181,6 +181,7 @@ function initialState(keepSig) {
     billing: { 'DEMO-101': { balance: 48500, receipt: null }, 'DEMO-202': { balance: 0, receipt: null } },
     chat: { log: [], step: 'menu', ctx: { stack: [] }, misses: 0, activeCaseId: null, lastSeen: now },
     panel: { actingAs: 'laura', selected: null, seenCount: SEEDS.length },
+    gallery: galleryInitial(),
     sig: keepSig || { name: 'José Lugo', role: 'Consultor en automatización y desarrollo web · La Estrella, Antioquia', phone: '', email: '' }
   };
 }
@@ -192,7 +193,7 @@ function load() {
     const raw = window.localStorage.getItem(STORE_KEY);
     if (raw) {
       const data = JSON.parse(raw);
-      if (data && data.v === STORE_VERSION && Array.isArray(data.cases)) return data;
+      if (data && data.v === STORE_VERSION && Array.isArray(data.cases) && data.gallery) return data;
     }
   } catch (e) { storageOK = false; }
   return initialState();
@@ -1135,6 +1136,8 @@ function populateSelects() {
   AGENTS.forEach((a) => acting.appendChild(opt(a.id, a.name + ' (demo)')));
 }
 
+/*__GALLERY__*/
+
 /* =====================================================================
    9. PROPUESTA, IMPRESIÓN, NAVEGACIÓN
    ===================================================================== */
@@ -1169,7 +1172,7 @@ function doPrint(kind) {
 }
 let VIEW = 'portal';
 function go(view, opts) {
-  if (!['portal', 'aqua', 'panel', 'propuesta'].includes(view)) view = 'portal';
+  if (!['portal', 'aqua', 'panel', 'galeria', 'propuesta'].includes(view)) view = 'portal';
   VIEW = view;
   document.body.dataset.view = view;
   document.querySelectorAll('.view').forEach((v) => v.classList.toggle('active', v.id === 'view-' + view));
@@ -1177,8 +1180,11 @@ function go(view, opts) {
   if (location.hash !== '#' + view) history.replaceState(null, '', '#' + view);
   if (view === 'aqua') { S.chat.lastSeen = Date.now(); }
   if (view === 'panel') { S.panel.seenCount = S.cases.length; }
+  if (view !== 'portal') stopAllCarousels();
   if (!(opts && opts.keepScroll)) window.scrollTo(0, 0);
   commit();
+  if (view === 'galeria') renderGallery();
+  if (view === 'portal') refreshGallery(true);
   if (view === 'aqua' && window.matchMedia('(min-width:901px)').matches) setTimeout(() => $('#chat-input').focus(), 30);
 }
 function openAqua(flow, origin) {
@@ -1221,6 +1227,7 @@ function render() {
   renderBadges();
   renderSig();
   $('#acting').value = S.panel.actingAs;
+  refreshGallery();
 }
 function commit() { save(); render(); }
 
@@ -1296,12 +1303,15 @@ function bind() {
   $('#acting').addEventListener('change', (e) => { S.panel.actingAs = e.target.value; commit(); });
   $('#back-list').addEventListener('click', () => { S.panel.selected = null; commit(); });
   $('#reset-demo').addEventListener('click', async () => {
-    const ok = await confirmDialog('¿Restablecer la demo?', 'Se borrarán los casos creados, los pagos simulados y la conversación. Volverán los ocho casos ficticios iniciales.');
+    const ok = await confirmDialog('¿Restablecer la demo?', 'Se borrarán los casos creados, los pagos simulados, la conversación y las fotos de prueba de la galería. Volverán los ocho casos y las nueve ilustraciones iniciales.');
     if (!ok) return;
+    await wipeFiles();
     S = initialState(S.sig);
+    gErrors = []; gTab = 'activas'; $('#g-upload-msg').textContent = '';
     Object.keys(filters).forEach((k) => { filters[k] = ''; const el = $('#f-' + k); if (el) el.value = ''; });
     greet();
     commit();
+    refreshGallery(true);
     toast('Demo restablecida');
   });
   document.querySelectorAll('input[name="mode"]').forEach((r) => r.addEventListener('change', () => {
@@ -1441,7 +1451,10 @@ bind();
 renderNotices();
 if (!S.chat.log.length) greet();
 const startView = location.hash.slice(1);
-go(['portal', 'aqua', 'panel', 'propuesta'].includes(startView) ? startView : 'portal');
+safe(initCarousels, 'carrusel');
+safe(bindGallery, 'galería');
+go(['portal', 'aqua', 'panel', 'galeria', 'propuesta'].includes(startView) ? startView : 'portal');
+loadFiles();
 /* PWA: solo en http(s); al abrir el archivo con doble clic (file://) no hace falta. */
 if ('serviceWorker' in navigator && /^https?:$/.test(location.protocol)) {
   navigator.serviceWorker.register('service-worker.js').catch(() => {});
@@ -1451,6 +1464,8 @@ if (!storageOK) toast('Almacenamiento bloqueado: la demo funciona en memoria dur
 /* API de prueba (solo lectura y acciones de demo) para la verificación automatizada. */
 window.__AQ = {
   state: () => S, metrics: () => computeMetrics(S.cases), norm, parseCode, detectIntent, analyze, copilotFor: (id) => copilotFor(findCase(id)),
-  createCase, replyCase, noteCase, resolveCase, reopenCase, takeCase, payInvoice, median
+  createCase, replyCase, noteCase, resolveCase, reopenCase, takeCase, payInvoice, median,
+  gallery: { publish: () => { const r = publishGallery(); if (r.ok) { save(); refreshGallery(); } return r; }, items: () => S.gallery.items, published: () => S.gallery.published,
+    set: (id, patch) => { Object.assign(gFind(id), patch); save(); if (VIEW === 'galeria') renderGallery(); }, cars: () => CARS.length, idbName: IDB_NAME }
 };
 })();

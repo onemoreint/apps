@@ -275,6 +275,38 @@ with sync_playwright() as pw:
     ctx.close()
     check('[6] Sin peticiones a servicios externos durante todas las pruebas', not external, str(external[:5]))
     check('[6] Sin errores de JavaScript en consola', not errors, str(errors[:5]))
+    # ---------- 8. IA simulada visible y efectos ----------
+    ctx, p = new_page(1280, 900)
+    p.fill('#ask-input', 'Se rompió un tubo y hay peligro en Mirador'); p.wait_for_timeout(80)
+    read = p.locator('#ask-read').inner_text()
+    check('[8] La barra «Pregúntale a AQUA» lee intención, sector y riesgo en vivo', 'Reportar un daño' in read and 'Mirador Demo' in read and 'Posible riesgo' in read, read.replace('\n', ' | '))
+    p.click('.ask-go'); p.wait_for_timeout(250)
+    lt = log_text(p)
+    check('[8] Enviar desde el encabezado abre AQUA con el mensaje, el aviso de seguridad y la lectura', p.evaluate('document.body.dataset.view') == 'aqua'
+          and 'Se rompió un tubo' in lt and p.locator('#log .mcard.emergency').count() == 1 and 'Detectado: Reportar un daño' in lt)
+    chip(p, 'Mirador Demo'); chip(p, 'Entrada del conjunto'); chip(p, 'Confirmar')
+    code = p.evaluate('window.__AQ.state().chat.activeCaseId')
+    p.click('.tab[data-go="panel"]'); p.fill('#f-q', code[-4:]); p.wait_for_timeout(80); p.locator('.case-item').first.click(); p.wait_for_timeout(120)
+    cop = p.locator('#d-ai').inner_text()
+    check('[8] El copiloto resume el caso y sugiere prioridad alta por riesgo', 'Copiloto del asesor' in cop and 'Tubo roto' in cop and 'Prioridad sugerida: alta' in cop and 'Simulado con reglas locales' in cop, cop.replace('\n', ' | ')[:200])
+    p.click('#use-sugg'); sugg = p.input_value('#reply-text'); p.click('#reply-send'); p.wait_for_timeout(120)
+    p.click('.tab[data-go="aqua"]'); p.wait_for_timeout(100)
+    check('[8] La respuesta sugerida se usa con un clic y llega al usuario', len(sugg) > 30 and sugg[:40] in log_text(p))
+    ctx.close()
+    # Movimiento reducido: sin efectos y el titular íntegro
+    ctx, p = new_page(1000, 800, {'reduced_motion': 'reduce'})
+    fx = p.evaluate("document.documentElement.classList.contains('fx')")
+    h1 = p.locator('.hero h1').inner_text()
+    check('[8] Con movimiento reducido no se activan efectos', not fx and h1 == '¿Qué necesitas hacer hoy?', f'fx={fx}, h1={h1}')
+    ctx.close()
+    # Con efectos: el titular se lee completo y los accesos responden de inmediato durante la animación
+    ctx, p = new_page(1000, 800)
+    lab = p.evaluate("document.querySelector('.hero h1').getAttribute('aria-label')")
+    p.click('.action[data-start="factura"]', timeout=1500); p.wait_for_timeout(100)
+    rv_ok = p.evaluate("(scrollTo(0,0), new Promise(r=>setTimeout(()=>r([...document.querySelectorAll('.rv')].every(e=>e.classList.contains('in'))),4300)))")
+    check('[8] Titular accesible completo; accesos clicables durante la entrada; red de seguridad de aparición', lab == '¿Qué necesitas hacer hoy?' and p.evaluate('document.body.dataset.view') == 'aqua' and rv_ok)
+    ctx.close()
+
     # ---------- 7. Publicación por HTTP (como GitHub Pages): PWA sin conexión ----------
     import http.server, socketserver, threading, functools
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT.parent))

@@ -352,6 +352,19 @@ function detectIntent(t) {
   for (const [name, rx] of INTENTS) if (rx.test(t)) return name;
   return null;
 }
+const INTENT_LABEL = { fuga: 'Reportar un daño', sin_agua: 'Sin servicio de agua', factura: 'Consultar factura', pago: 'Simular pago', reconexion: 'Reconexión', pqrsd: 'PQRSD', comercial: 'Proyecto urbanístico', seguimiento: 'Consultar solicitud', asesor: 'Hablar con un asesor' };
+/* Lee un texto como lo haría un clasificador: intención, riesgo, sector y confianza. Todo es local y por reglas. */
+function analyze(text) {
+  const t = norm(text);
+  if (!t) return null;
+  const intent = RX.human.test(t) ? 'asesor' : detectIntent(t);
+  const risk = RX.emergency.test(t);
+  const sector = matchSectorSafe(t);
+  const words = t.split(' ').length;
+  const confidence = !intent ? null : words <= 8 ? 'alta' : 'media';
+  return { intent, label: intent ? INTENT_LABEL[intent] : null, risk, sector, confidence };
+}
+function matchSectorSafe(t) { try { return matchSector(t); } catch (e) { return null; } }
 const MENU_QUICK = ['Consultar factura', 'Simular pago', 'Reportar un daño', 'No tengo agua', 'Necesito reconexión', 'Poner una queja', 'Consultar solicitud', 'Proyecto urbanístico', 'Hablar con un asesor'];
 
 const chat = () => S.chat;
@@ -736,7 +749,10 @@ function handleInput(raw) {
   raw = String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 200);
   if (!raw) return;
   const c = chat();
-  c.log.push({ id: uid(), from: 'user', text: raw, at: Date.now() });
+  const entry = { id: uid(), from: 'user', text: raw, at: Date.now() };
+  const an = analyze(raw);
+  if (an && (an.intent || an.risk) && !RX.cancel.test(norm(raw)) && !RX.back.test(norm(raw))) entry.insight = { label: an.label, confidence: an.confidence, risk: an.risk, sector: an.sector };
+  c.log.push(entry);
   const t = norm(raw);
   c.ctx.lastText = t;
 
@@ -772,12 +788,30 @@ function handleInput(raw) {
    6. RENDER · AQUA
    ===================================================================== */
 let renderedStep = null;
+let seenIds = null;
 function renderChat() {
   const log = $('#log');
   const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
   const prevLen = +log.dataset.len || 0;
   log.textContent = '';
-  for (const m of chat().log) log.appendChild(renderMsg(m));
+  const first = seenIds === null;
+  if (first) seenIds = new Set();
+  for (const m of chat().log) {
+    const node = renderMsg(m);
+    const fresh = !first && !seenIds.has(m.id);
+    if (fresh && node.classList) node.classList.add('in');
+    log.appendChild(node);
+    if (m.insight) {
+      const ins = h('div', { class: 'insight' + (fresh ? ' msg in' : ''), 'aria-label': 'Lectura de AQUA' },
+        m.insight.label ? h('span', null, icon('spark'), 'Detectado: ' + m.insight.label) : null,
+        m.insight.confidence ? h('span', null, 'Confianza ' + m.insight.confidence) : null,
+        m.insight.sector ? h('span', null, sectorName(m.insight.sector)) : null,
+        m.insight.risk ? h('span', { class: 'risk' }, icon('alert'), 'Posible riesgo') : null);
+      if (fresh) ins.classList.remove('msg');
+      log.appendChild(ins);
+    }
+    seenIds.add(m.id);
+  }
   log.dataset.len = chat().log.length;
   if (atBottom || chat().log.length !== prevLen) log.scrollTop = log.scrollHeight;
 
@@ -912,7 +946,7 @@ function renderNotices() {
         const open = det.hidden; det.hidden = !open; e.currentTarget.setAttribute('aria-expanded', String(open));
         e.currentTarget.lastChild.textContent = open ? 'Ocultar detalles' : 'Ver detalles';
       } }, icon('arrow', 'sm'), h('span', null, 'Ver detalles'));
-      list.appendChild(h('article', { class: 'card notice-card ' + n.state },
+      list.appendChild(h('article', { class: 'card notice-card glow ' + n.state },
         h('span', { class: 'dot' }, icon(n.state === 'finalizado' ? 'check' : n.state === 'programado' ? 'clock' : 'wrench')),
         h('div', { style: 'min-width:0' },
           h('span', { class: 'chip state-' + n.state }, NOTICE_STATE[n.state]),
@@ -935,15 +969,28 @@ function renderNotices() {
    8. RENDER · PANEL
    ===================================================================== */
 const filters = { q: '', sector: '', type: '', status: '', agent: '' };
+let prevM = null;
+function countUp(el, from, to) {
+  if (!FX || from === to) return;
+  el.classList.add('bump');
+  const t0 = performance.now(), d = 500;
+  const step = (t) => { const p = Math.min(1, (t - t0) / d); el.textContent = String(Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(step); };
+  el.textContent = String(from); requestAnimationFrame(step);
+}
 function renderMetrics() {
   const m = computeMetrics(S.cases);
   const box = $('#metrics');
   box.textContent = '';
-  const tile = (k, v, s, cls) => h('div', { class: 'card metric ' + (cls || '') }, h('div', { class: 'k' }, k), h('div', { class: 'v' }, v), h('div', { class: 's' }, s));
+  const tile = (k, v, s, cls, key) => {
+    const vEl = h('div', { class: 'v' }, v);
+    if (key && prevM && typeof m[key] === 'number' && prevM[key] !== m[key]) countUp(vEl, prevM[key], m[key]);
+    return h('div', { class: 'card metric glow ' + (cls || '') }, h('div', { class: 'k' }, k), vEl, h('div', { class: 's' }, s));
+  };
+  const _m = m; setTimeout(() => { prevM = _m; }, 0);
   box.append(
-    tile('Abiertos', String(m.open), 'Simulado · sin resolver'),
-    tile('Prioritarios pendientes', String(m.priorityPending), 'Simulado · posible riesgo', m.priorityPending ? 'hot' : ''),
-    tile('Resueltos', String(m.resolved), 'Simulado · con resumen'),
+    tile('Abiertos', String(m.open), 'Simulado · sin resolver', '', 'open'),
+    tile('Prioritarios pendientes', String(m.priorityPending), 'Simulado · posible riesgo', m.priorityPending ? 'hot' : '', 'priorityPending'),
+    tile('Resueltos', String(m.resolved), 'Simulado · con resumen', '', 'resolved'),
     tile('Mediana 1.ª respuesta humana', m.median == null ? 'Sin datos' : fmtDur(m.median), 'Simulado · n = ' + m.n + ' casos con respuesta'));
 }
 function filtered() {
@@ -998,6 +1045,7 @@ function renderDetail() {
   [['Tipo', TYPES[c.type]], ['Sector', c.sector ? sectorName(c.sector) : '—'], ['Referencia', c.reference || '—'], ['Responsable', agentName(c.agent)], ['Creado', fmtDT(c.createdAt) + ' (' + rel(c.createdAt) + ')'], ['Canal', c.channel]]
     .forEach(([k, v]) => meta.appendChild(h('div', null, h('dt', null, k), h('dd', null, v))));
 
+  renderCopilot(c);
   const bar = $('#d-actions'); bar.textContent = '';
   if (c.status !== 'resuelto') {
     if (c.agent !== me) bar.appendChild(h('button', { class: 'btn btn-primary btn-sm', type: 'button', id: 'act-take', onclick: () => { takeCase(c.id, me); toast('Caso tomado por ' + agentName(me)); commit(); } }, icon('user', 'sm'), c.agent ? 'Tomar caso' : 'Tomar caso'));
@@ -1024,6 +1072,55 @@ function renderDetail() {
 
   const tl = $('#d-timeline'); tl.textContent = '';
   c.timeline.slice().sort((a, b) => b.at - a.at).forEach((x) => tl.appendChild(h('li', { class: x.internal ? 'internal' : '' }, x.text, h('small', null, fmtDT(x.at) + (x.internal ? ' · interno' : ' · visible para el usuario')))));
+}
+function copilotFor(c) {
+  const now = Date.now();
+  const userMsgs = c.messages.filter((m) => m.from === 'user');
+  const text = norm(userMsgs.map((m) => m.text).join(' ') + ' ' + c.title);
+  const risk = RX.emergency.test(text);
+  const water = ['fuga', 'sin_agua'];
+  const similar = S.cases.filter((x) => x.id !== c.id && c.sector && x.sector === c.sector && x.status !== 'resuelto' &&
+    (x.type === c.type || (water.includes(x.type) && water.includes(c.type))));
+  const notice = c.sector ? noticeData(now).find((n) => n.sector === c.sector && n.state !== 'finalizado') : null;
+  const prio = c.type === 'fuga' || risk ? 'alta' : 'normal';
+  const where = (c.sector ? ' en ' + sectorName(c.sector) : '') + (c.reference ? ', ' + lower1(c.reference) : '');
+  const subject = c.sector && c.title.includes(sectorName(c.sector)) ? c.title + (c.reference ? ', ' + lower1(c.reference) : '') : c.title + where;
+  let summary = subject + '. El usuario escribió ' + userMsgs.length + (userMsgs.length === 1 ? ' mensaje' : ' mensajes') +
+    (c.handoff ? ' y pidió hablar con un asesor' : '') + '. ';
+  if (c.status === 'resuelto') summary += 'Caso resuelto: ' + c.resolution;
+  else summary += c.firstHumanAt ? 'Ya tiene respuesta humana.' : 'Aún sin respuesta humana; lleva ' + (now - c.createdAt < MIN ? 'menos de un minuto' : fmtDur(now - c.createdAt)) + ' en espera.';
+  const ref = c.reference ? lower1(c.reference) : 'el punto indicado';
+  const replies = {
+    fuga: 'Recibimos tu reporte: ' + lower1(c.title) + ', ' + ref + '. Un equipo de ejemplo revisará el punto y te contaremos aquí cualquier novedad.',
+    sin_agua: notice ? 'En ' + sectorName(c.sector) + ' hay un aviso activo: ' + lower1(notice.title) + '. Si el servicio no se normaliza después de ese horario, te ayudamos por aquí.'
+      : 'Estamos revisando el servicio en ' + (c.sector ? sectorName(c.sector) : 'tu sector') + '. Te avisaremos por este medio cuando tengamos novedades.',
+    reconexion: 'Recibimos tu solicitud de reconexión. Un asesor revisará el estado del contrato y te contará aquí los pasos a seguir.',
+    pqrsd: 'Recibimos tu ' + lower1(c.title) + '. Te responderemos por este medio con el resultado de la revisión.',
+    comercial: 'Gracias por tu interés. Te compartiremos los requisitos de ejemplo para la consulta de disponibilidad del proyecto.',
+    factura: 'Con gusto te ayudo. ¿Quieres que revisemos el detalle de tu última factura de ejemplo?',
+    consulta: 'Hola, ya revisé tu conversación con AQUA. ¿En qué más te puedo ayudar?'
+  };
+  return { summary, prio, risk, similar, notice, reply: c.status === 'resuelto' ? null : replies[c.type] };
+}
+function renderCopilot(c) {
+  const box = $('#d-ai');
+  box.textContent = '';
+  const k = copilotFor(c);
+  box.append(h('div', { class: 'copilot-head' }, icon('spark'), h('b', null, 'Copiloto del asesor'),
+    h('span', { class: 'tagline' }, 'Simulado con reglas locales · revisa antes de enviar')));
+  box.append(h('p', null, k.summary));
+  box.append(h('div', { class: 'facts' },
+    h('span', { class: 'fact' + (k.prio === 'alta' ? ' warn' : '') }, 'Prioridad sugerida: ' + (k.prio === 'alta' ? 'alta' : 'normal') + (k.risk ? ' (menciona riesgo)' : c.type === 'fuga' ? ' (daño en red)' : '')),
+    k.similar.length ? h('span', { class: 'fact warn' }, k.similar.length + (k.similar.length === 1 ? ' caso parecido abierto' : ' casos parecidos abiertos') + ' en el sector') : h('span', { class: 'fact' }, 'Sin casos parecidos en el sector'),
+    k.notice ? h('span', { class: 'fact' }, 'Aviso activo: ' + NOTICE_STATE[k.notice.state]) : null));
+  if (k.reply) {
+    box.append(h('div', { class: 'sugg' }, h('small', null, 'Respuesta sugerida'), k.reply));
+    box.append(h('div', null, h('button', { class: 'btn btn-ghost btn-sm', type: 'button', id: 'use-sugg', onclick: () => {
+      const pub = document.querySelector('input[name="mode"][value="public"]');
+      pub.checked = true; pub.dispatchEvent(new Event('change', { bubbles: true }));
+      $('#reply-text').value = k.reply; $('#reply-text').focus();
+    } }, icon('spark', 'sm'), 'Usar respuesta sugerida')));
+  }
 }
 function populateSelects() {
   const opt = (v, t) => h('option', { value: v }, t);
@@ -1244,6 +1341,91 @@ function bind() {
 /* =====================================================================
    11. ARRANQUE
    ===================================================================== */
+/* Efectos: solo si la persona no pidió reducir el movimiento. Nada bloquea clics ni retrasa acciones. */
+const FX = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const safe = (fn, name) => { try { fn(); } catch (e) { if (window.console) console.warn('efecto ' + name + ' omitido', e); } };
+function initAsk() {
+  const form = $('#ask'), inp = $('#ask-input'), read = $('#ask-read'), tryBox = $('#ask-try');
+  const paint = () => {
+    read.textContent = '';
+    const a = analyze(inp.value);
+    if (!a) { read.appendChild(h('span', null, 'AQUA entiende frases como «se rompió un tubo» o «¿cuánto debo?».')); return; }
+    if (a.label) read.appendChild(h('span', { class: 'ai-chip ok' }, icon('spark'), a.label));
+    else read.appendChild(h('span', { class: 'ai-chip' }, 'Sigue escribiendo…'));
+    if (a.confidence) read.appendChild(h('span', { class: 'ai-chip' }, 'Confianza ' + a.confidence));
+    if (a.sector) read.appendChild(h('span', { class: 'ai-chip' }, icon('pin'), sectorName(a.sector)));
+    if (a.risk) read.appendChild(h('span', { class: 'ai-chip risk' }, icon('alert'), 'Posible riesgo: verás primero el aviso de seguridad'));
+  };
+  inp.addEventListener('input', paint);
+  paint();
+  ['Hay una fuga frente a mi casa', '¿Cuánto debo?', 'No tengo agua en Mirador'].forEach((p) =>
+    tryBox.appendChild(h('button', { type: 'button', onclick: () => { inp.value = p; paint(); inp.focus(); } }, p)));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = inp.value.trim();
+    if (!v) { inp.focus(); return; }
+    inp.value = ''; paint();
+    if (!chat().log.length) greet();
+    go('aqua');
+    handleInput(v);
+  });
+}
+function initFx() {
+  if (!FX) return;
+  document.documentElement.classList.add('fx');
+  // Secuencia de entrada del titular, palabra por palabra (el texto completo sigue en el HTML).
+  const h1 = document.querySelector('.hero h1');
+  if (h1 && !h1.querySelector('.w')) {
+    const words = h1.textContent.split(' ');
+    h1.textContent = '';
+    h1.setAttribute('aria-label', words.join(' '));
+    words.forEach((w, i) => { h1.appendChild(h('span', { class: 'w', style: '--i:' + i, 'aria-hidden': 'true' }, w)); if (i < words.length - 1) h1.appendChild(document.createTextNode(' ')); });
+  }
+  document.querySelectorAll('.hero .action').forEach((a, i) => a.style.setProperty('--i', i));
+  // Aparición al desplazar con umbral bajo y red de seguridad.
+  const rv = document.querySelectorAll('.rv');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.05 });
+    rv.forEach((el) => io.observe(el));
+  }
+  setTimeout(() => rv.forEach((el) => el.classList.add('in')), 4000);
+  // Montañas en capas y luz que siguen al puntero; desplazamiento y barra de progreso.
+  const hero = document.querySelector('.hero');
+  let raf = 0;
+  hero.addEventListener('pointermove', (e) => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const r = hero.getBoundingClientRect();
+      hero.style.setProperty('--mx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+      hero.style.setProperty('--gx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+      hero.style.setProperty('--gy', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+    });
+  });
+  const bar = $('#progress');
+  const onScroll = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.setProperty('--p', max > 0 ? Math.min(1, scrollY / max).toFixed(3) : 0);
+    hero.style.setProperty('--sy', Math.min(1, scrollY / 600).toFixed(3));
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  // Brillo que sigue al puntero en tarjetas.
+  document.addEventListener('pointermove', (e) => {
+    const g = e.target.closest && e.target.closest('.glow');
+    if (!g) return;
+    const r = g.getBoundingClientRect();
+    g.style.setProperty('--px', (e.clientX - r.left) + 'px'); g.style.setProperty('--py', (e.clientY - r.top) + 'px');
+  }, { passive: true });
+  document.querySelectorAll('.action,.service,.channel,.notice-card').forEach((el) => el.classList.add('glow'));
+  // Onda al pulsar: responde a la acción sin retrasarla.
+  document.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest && e.target.closest('.btn,.qr,.tab,.ask-go,.fab,.chat-tools button,.send,.action');
+    if (!b) return;
+    const r = b.getBoundingClientRect(), size = Math.max(r.width, r.height) * 2;
+    const sp = h('span', { class: 'ripple', style: 'width:' + size + 'px;height:' + size + 'px;left:' + (e.clientX - r.left - size / 2) + 'px;top:' + (e.clientY - r.top - size / 2) + 'px' });
+    b.appendChild(sp); setTimeout(() => sp.remove(), 600);
+  }, { passive: true });
+}
 /* El botón flotante solo aparece cuando los cuatro accesos ya no están a la vista, para no tapar botones. */
 function watchFab() {
   const fab = document.querySelector('.fab'), acts = document.querySelector('.actions');
@@ -1252,6 +1434,8 @@ function watchFab() {
 }
 S = load();
 watchFab();
+safe(initAsk, 'barra IA');
+safe(initFx, 'efectos');
 populateSelects();
 bind();
 renderNotices();
@@ -1266,7 +1450,7 @@ if (!storageOK) toast('Almacenamiento bloqueado: la demo funciona en memoria dur
 
 /* API de prueba (solo lectura y acciones de demo) para la verificación automatizada. */
 window.__AQ = {
-  state: () => S, metrics: () => computeMetrics(S.cases), norm, parseCode, detectIntent,
+  state: () => S, metrics: () => computeMetrics(S.cases), norm, parseCode, detectIntent, analyze, copilotFor: (id) => copilotFor(findCase(id)),
   createCase, replyCase, noteCase, resolveCase, reopenCase, takeCase, payInvoice, median
 };
 })();

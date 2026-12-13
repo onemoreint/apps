@@ -41,6 +41,7 @@
     <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8"/><path d="M5 10v11h14V10"/></symbol>
     <symbol id="i-sewer" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5 9h14M5 15h14M9 3.5v17M15 3.5v17"/></symbol>
     <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L22 14l-8 8-6-6 8-8-1.3-1.7Z"/><path d="M2 22l6-6"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 3v4M17 5h4M5 17v4M3 19h4"/></symbol>
     <symbol id="logo" viewBox="0 0 64 64"><path d="M32 3C21 18 10 29.5 10 41.5a22 22 0 0 0 44 0C54 29.5 43 18 32 3Z" fill="#006D70"/><path d="M14.5 44 24 33l6 6 7-10 12.6 14.4A19 19 0 0 1 14.5 44Z" fill="#073653"/><path d="M20 52c5-2 8-6 13-6s8 3 12 2" stroke="#9fe3e1" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="40" cy="22" r="3.2" fill="#d8f3f2"/></symbol>
   </defs>
 </svg>
@@ -56,6 +57,7 @@
   </nav>
   <span class="author">por José Lugo</span>
 </header>
+<div class="progress no-print" aria-hidden="true"><i id="progress"></i></div>
 <div class="strip no-print" role="note">Propuesta independiente de José Lugo · Demo con datos ficticios</div>
 
 <main id="main">
@@ -81,16 +83,29 @@
       <defs>
         <linearGradient id="g-river" x1="0" x2="1"><stop offset="0" stop-color="#6fd6d3"/><stop offset="1" stop-color="#c8f1ef"/></linearGradient>
       </defs>
-      <path d="M0 250 120 170 230 225 360 120 470 200 580 140 700 215 820 110 950 190 1060 130 1190 210 1300 150 1440 200V420H0Z" fill="#0d5e7c" opacity=".55"/>
-      <path d="M0 300 140 225 260 280 400 190 540 270 660 215 800 290 930 200 1070 275 1200 225 1330 285 1440 250V420H0Z" fill="#0b6a72" opacity=".75"/>
-      <path d="M0 345 160 290 300 335 450 280 610 340 760 300 900 350 1050 300 1210 345 1350 310 1440 330V420H0Z" fill="#0a5966"/>
+      <g class="layer l1"><path d="M0 250 120 170 230 225 360 120 470 200 580 140 700 215 820 110 950 190 1060 130 1190 210 1300 150 1440 200V420H0Z" fill="#0d5e7c" opacity=".55"/></g>
+      <g class="layer l2"><path d="M0 300 140 225 260 280 400 190 540 270 660 215 800 290 930 200 1070 275 1200 225 1330 285 1440 250V420H0Z" fill="#0b6a72" opacity=".75"/></g>
+      <g class="layer l3"><path d="M0 345 160 290 300 335 450 280 610 340 760 300 900 350 1050 300 1210 345 1350 310 1440 330V420H0Z" fill="#0a5966"/>
       <path d="M380 420C520 380 600 372 720 365c140-8 230-18 330-40 60-13 120-18 170-16-70 8-140 30-210 52-110 34-210 44-330 52-110 7-190 18-270 7Z" fill="url(#g-river)" opacity=".9"/>
-      <g fill="#063f4c" opacity=".7"><path d="M120 330l10-28 10 28z"/><path d="M150 334l12-34 12 34z"/><path d="M1180 338l10-28 10 28z"/><path d="M1210 340l12-34 12 34z"/><path d="M1245 342l9-24 9 24z"/></g>
+      <path class="flow" d="M400 414C540 382 610 377 725 371c140-8 232-19 330-41 60-13 115-17 160-15" fill="none" stroke="#e9fffd" stroke-width="3" stroke-linecap="round"/>
+      <path class="flow f2" d="M470 418C600 392 660 386 760 380c120-8 210-18 300-38" fill="none" stroke="#b9f0ec" stroke-width="2" stroke-linecap="round"/>
+      <g fill="#063f4c" opacity=".7"><path d="M120 330l10-28 10 28z"/><path d="M150 334l12-34 12 34z"/><path d="M1180 338l10-28 10 28z"/><path d="M1210 340l12-34 12 34z"/><path d="M1245 342l9-24 9 24z"/></g></g>
     </svg>
+    <div class="hero-glow" aria-hidden="true"></div>
     <div class="wrap">
       <p class="eyebrow" style="color:#9fe3e1">Acueducto · Alcantarillado · Aseo</p>
       <h1>¿Qué necesitas hacer hoy?</h1>
       <p class="lead">Resuelve tus trámites desde el celular. Cada solicitud recibe un código y la atiende una persona del equipo.</p>
+      <form class="ask" id="ask" autocomplete="off" role="search" aria-label="Pregúntale a AQUA">
+        <div class="ask-box">
+          <svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg>
+          <label for="ask-input" class="sr-only">Escribe qué necesitas</label>
+          <input id="ask-input" type="text" maxlength="200" placeholder="Escribe qué necesitas, por ejemplo: hay una fuga frente a mi casa" enterkeyhint="send">
+          <button type="submit" class="ask-go"><span>Preguntar a AQUA</span><svg class="ico sm" aria-hidden="true"><use href="#i-send"/></svg></button>
+        </div>
+        <div class="ask-read" id="ask-read" aria-live="polite"></div>
+        <div class="ask-try" id="ask-try"></div>
+      </form>
       <div class="actions">
         <button class="action" data-start="factura"><span class="ic"><svg class="ico lg"><use href="#i-bill"/></svg></span><b>Consultar factura</b><span>Saldo, periodo y vencimiento de un contrato de ejemplo.</span></button>
         <button class="action" data-start="pago"><span class="ic"><svg class="ico lg"><use href="#i-card"/></svg></span><b>Simular pago</b><span>Pago simulado sin datos bancarios.</span></button>
@@ -109,7 +124,7 @@
           <select id="notice-filter" class="input"></select>
         </div>
       </div>
-      <div class="notices" id="notice-list" aria-live="polite"></div>
+      <div class="notices rv" id="notice-list" aria-live="polite"></div>
       <p class="small muted" style="margin-top:10px">Sectores y avisos ficticios para la demostración.</p>
     </div>
   </section>
@@ -123,7 +138,7 @@
           <button role="tab" id="tab-pro" aria-selected="false" aria-controls="pane-pro">Proyectos urbanísticos</button>
         </div>
       </div>
-      <div id="pane-res" role="tabpanel" aria-labelledby="tab-res" class="services">
+      <div id="pane-res" role="tabpanel" aria-labelledby="tab-res" class="services rv">
         <article class="card service"><span class="ic"><svg class="ico lg"><use href="#i-drop"/></svg></span><h3>Acueducto</h3><ul><li>Consulta de factura y pagos</li><li>Reporte de fugas o falta de agua</li><li>Solicitud de reconexión</li></ul><button class="btn btn-ghost" data-start="sin_agua">No tengo agua<svg class="ico sm"><use href="#i-arrow"/></svg></button></article>
         <article class="card service"><span class="ic"><svg class="ico lg"><use href="#i-sewer"/></svg></span><h3>Alcantarillado</h3><ul><li>Reporte de rebosamientos</li><li>Daños en tapas o sumideros</li><li>Seguimiento de solicitudes</li></ul><button class="btn btn-ghost" data-start="fuga">Reportar un daño<svg class="ico sm"><use href="#i-arrow"/></svg></button></article>
         <article class="card service"><span class="ic"><svg class="ico lg"><use href="#i-recycle"/></svg></span><h3>Aseo</h3><ul><li>Consultas de recolección</li><li>Peticiones, quejas y reclamos</li><li>Sugerencias sobre el servicio</li></ul><button class="btn btn-ghost" data-start="pqrsd">Radicar PQRSD de prueba<svg class="ico sm"><use href="#i-arrow"/></svg></button></article>
@@ -139,7 +154,7 @@
   <section class="section" id="atencion" aria-labelledby="aten-t">
     <div class="wrap">
       <div class="section-head"><div><p class="eyebrow">Atención al usuario</p><h2 id="aten-t">Canales y formulario de contacto</h2></div></div>
-      <div class="contact-grid">
+      <div class="contact-grid rv">
         <form class="card contact-form" id="contact-form" novalidate>
           <div class="notice"><svg class="ico sm"><use href="#i-alert"/></svg><span>Formulario de demostración. Usa solo las opciones ficticias; no escribas datos reales.</span></div>
           <div class="field"><label for="cf-motivo">Motivo</label>
@@ -234,7 +249,7 @@
     </div>
     <div class="notice info"><svg class="ico sm"><use href="#i-alert"/></svg><span>El cambio entre vistas es solo para la presentación y no tiene control de acceso real. Un sistema en producción requiere inicio de sesión y permisos por rol.</span></div>
     <div class="metrics" id="metrics"></div>
-    <p class="sim-tag">Métricas simuladas, calculadas en vivo desde los casos ficticios de la demo.</p>
+    <p class="sim-tag"><span class="live">En vivo</span> Métricas simuladas, calculadas desde los casos ficticios de la demo.</p>
     <div class="inbox" id="inbox">
       <div class="list-pane">
         <div class="card filters" role="search">
@@ -254,6 +269,7 @@
             <button class="btn btn-ghost btn-sm back-list" id="back-list"><svg class="ico sm"><use href="#i-back"/></svg>Volver a la bandeja</button>
             <div class="detail-head" id="d-head"></div>
             <dl class="meta-grid" id="d-meta" style="margin-top:12px"></dl>
+            <section class="copilot" id="d-ai" aria-label="Copiloto del asesor"></section>
             <div class="action-bar" id="d-actions" style="margin-top:14px"></div>
             <div id="d-resolve" class="resolve-box" hidden style="margin-top:12px">
               <label for="resolve-text" class="label">Resumen de la solución (obligatorio)</label>

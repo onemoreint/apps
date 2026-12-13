@@ -17,6 +17,12 @@ Antioqueña de Aguas y Aseo S.A.S. E.S.P., no tiene aval ni convenio con la empr
 - **Panel de asesor:** prioridad, filtros, tomar, reasignar, responder, notas internas, resolver con resumen y reabrir.
   Indicadores simulados calculados desde los casos, incluida la mediana hasta la primera respuesta humana.
 - **Propuesta:** dos hojas A4 imprimibles con «Guardar como PDF».
+- **IA simulada y visible:** la barra «Pregúntale a AQUA» del portal muestra en vivo la intención, el sector y el riesgo
+  que detecta; el chat marca qué entendió en cada mensaje; el **copiloto del asesor** resume el caso, sugiere prioridad,
+  avisa de casos parecidos en el sector y propone una respuesta. Todo funciona con reglas locales y está rotulado como simulado.
+- **Efectos:** río animado y montañas en capas que siguen al puntero, entrada del titular, aparición al desplazar,
+  brillo en tarjetas, ondas al pulsar, contadores animados y barra de progreso. Ningún efecto retrasa una acción
+  y todos se desactivan si el sistema pide movimiento reducido.
 
 Garantías de la demo: no envía mensajes, correos ni pagos; no recopila datos personales; la política de seguridad
 del archivo bloquea conexiones a terceros; el estado se guarda solo en el navegador (`localStorage`, clave

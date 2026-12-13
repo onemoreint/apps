@@ -42,7 +42,7 @@ a{color:var(--teal)}
 
 /* ---------- Barra de presentación ---------- */
 .demo-bar{position:sticky;top:0;z-index:50;background:var(--deep-3);color:#cfe3ee;display:flex;align-items:center;gap:12px;padding:4px 12px;min-height:var(--bar-h)}
-.demo-bar .tag{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:#8fc2d6;white-space:nowrap}
+.demo-bar .tag{font-size:12.5px;font-weight:600;color:#8fc2d6;white-space:nowrap}
 .tabs{display:flex;gap:4px;margin-left:auto;margin-right:auto}
 .tab{position:relative;min-height:44px;padding:0 14px;border:0;border-radius:10px;background:transparent;color:#cfe3ee;font-size:14px;font-weight:600;display:inline-flex;align-items:center;gap:8px}
 .tab:hover{background:rgba(255,255,255,.08)}
@@ -91,7 +91,7 @@ textarea.input{min-height:88px;resize:vertical}
 .input:focus{border-color:var(--teal);outline:3px solid rgba(0,109,112,.2);outline-offset:0}
 .muted{color:var(--muted)}
 .small{font-size:13px}
-.eyebrow{font-size:12.5px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--teal)}
+.eyebrow{font-size:14px;font-weight:700;letter-spacing:0;color:var(--teal);margin-bottom:4px}
 .notice{display:flex;gap:10px;align-items:flex-start;padding:10px 14px;border-radius:12px;background:var(--orange-bg);color:var(--orange-ink);border:1px solid #f1d6a0;font-size:14px}
 .notice.info{background:var(--info-bg);color:var(--deep);border-color:#c9deeb}
 .toast-root{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:100;display:flex;flex-direction:column;gap:8px;align-items:center;pointer-events:none;width:min(92vw,440px)}
@@ -244,7 +244,7 @@ body[data-view="aqua"] #view-aqua{height:100%}
 .metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:12px 0 6px}
 @media (max-width:860px){.metrics{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .metric{padding:14px 16px}
-.metric .k{font-size:12.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.04em}
+.metric .k{font-size:13.5px;font-weight:700;color:var(--muted)}
 .metric .v{font-size:28px;font-weight:800;color:var(--deep);line-height:1.15;margin-top:4px;font-variant-numeric:tabular-nums}
 .metric .s{font-size:12.5px;color:var(--muted)}
 .metric.hot .v{color:#9a5300}
@@ -320,7 +320,7 @@ dialog .dlg .btns{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .cover{display:grid;grid-template-columns:auto 1fr;gap:14px;align-items:center;padding:16px 18px;border-radius:12px;background:linear-gradient(120deg,#073653,#0a5a6c);color:#fff;margin-bottom:6px}
 .cover .mark{width:56px;height:56px}
 .cover h1{font-size:22pt;margin:0;letter-spacing:-.02em}
-.cover .k{font-size:9pt;text-transform:uppercase;letter-spacing:.12em;color:#9fd5e0;font-weight:800}
+.cover .k{font-size:10pt;color:#9fd5e0;font-weight:700}
 .cover .by{font-size:10pt;color:#d6ebf2;margin-top:2px}
 .disclaim{font-size:8.5pt;color:#5a6f7c;border-left:3px solid var(--orange);padding:4px 8px;background:#fffaf0;margin:8px 0}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
@@ -346,7 +346,109 @@ dialog .dlg .btns{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
 .inv table{width:100%;border-collapse:collapse;margin:10px 0}
 .inv td{padding:6px 4px;border-bottom:1px solid #dde}
 
+
+/* =================== EFECTOS E IA VISIBLE =================== */
+.progress{position:sticky;top:var(--bar-h);z-index:49;height:3px;background:transparent;margin-bottom:-3px}
+.progress i{display:block;height:100%;width:100%;transform-origin:0 50%;transform:scaleX(var(--p,0));background:linear-gradient(90deg,#2fc6c0,#9fe3e1)}
+@media (max-width:860px){.progress{top:auto}}
+
+/* Hero vivo */
+.hero{isolation:isolate}
+.hero .layer{transition:transform .5s cubic-bezier(.2,.7,.2,1);will-change:transform}
+.hero .l1{transform:translate3d(calc(var(--mx,0)*-10px),calc(var(--sy,0)*-18px),0)}
+.hero .l2{transform:translate3d(calc(var(--mx,0)*-18px),calc(var(--sy,0)*-10px),0)}
+.hero .l3{transform:translate3d(calc(var(--mx,0)*-28px),0,0)}
+.hero .flow{stroke-dasharray:30 52;animation:flow 6s linear infinite;opacity:.85}
+.hero .flow.f2{stroke-dasharray:14 40;animation-duration:9s;opacity:.6}
+@keyframes flow{to{stroke-dashoffset:-820}}
+.hero-glow{position:absolute;inset:0;z-index:0;pointer-events:none;background:radial-gradient(520px circle at var(--gx,70%) var(--gy,20%),rgba(80,215,210,.22),transparent 60%);transition:background .2s}
+.hero .wrap{z-index:1}
+.hero h1 .w{display:inline-block;animation:word .7s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(var(--i)*60ms)}
+@keyframes word{from{opacity:0;transform:translateY(.45em);filter:blur(6px)}to{opacity:1;transform:none;filter:none}}
+.hero .action{animation:rise .6s cubic-bezier(.2,.8,.2,1) both;animation-delay:calc(260ms + var(--i,0)*70ms)}
+@keyframes rise{from{opacity:0;transform:translateY(18px)}to{opacity:1;transform:none}}
+
+/* Barra IA del hero */
+.ask{margin:0 0 22px;max-width:760px}
+.ask-box{position:relative;display:flex;align-items:center;gap:10px;padding:6px 6px 6px 16px;border-radius:18px;background:rgba(255,255,255,.97);box-shadow:0 18px 40px -18px rgba(0,0,0,.6)}
+.ask-box::before{content:"";position:absolute;inset:-2px;border-radius:20px;padding:2px;background:conic-gradient(from var(--a,0deg),#2fc6c0,#9fe3e1,#f5a524,#2fc6c0);-webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask-composite:exclude;animation:spin 6s linear infinite;pointer-events:none}
+@property --a{syntax:"<angle>";inherits:false;initial-value:0deg}
+@keyframes spin{to{--a:360deg}}
+.ask-box>.ico{color:var(--teal)}
+.ask-box input{flex:1;min-width:0;min-height:48px;border:0;background:transparent;font-size:16px;color:var(--ink);outline:none}
+.ask-box:focus-within{box-shadow:0 0 0 4px rgba(245,165,36,.55),0 18px 40px -18px rgba(0,0,0,.6)}
+.ask-go{min-height:48px;border:0;border-radius:13px;background:var(--teal);color:#fff;font-weight:750;padding:0 16px;display:inline-flex;align-items:center;gap:8px;white-space:nowrap}
+.ask-go:hover{background:#005a5d}
+@media (max-width:600px){.ask-go span{display:none}.ask-go{width:48px;padding:0;justify-content:center}}
+.ask-read{min-height:34px;display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:10px;font-size:13.5px;color:#cfe6ef}
+.ai-chip{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.14);color:#fff;font-weight:650;font-size:13px;animation:pop .25s ease-out both}
+.ai-chip.risk{background:var(--orange);color:var(--orange-ink)}
+.ai-chip.ok{background:#d8f3f2;color:#063c3e}
+.ai-chip .ico{width:15px;height:15px}
+@keyframes pop{from{opacity:0;transform:scale(.9)}to{opacity:1;transform:none}}
+.ask-try{display:flex;flex-wrap:wrap;gap:8px}
+.ask-try button{min-height:44px;border-radius:999px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.08);color:#e6f6fa;padding:0 14px;font-size:14px;font-weight:600}
+.ask-try button:hover{background:rgba(255,255,255,.18)}
+
+/* Aparición al desplazar (con red de seguridad en JS) */
+html.fx .rv{transition:opacity .6s ease,transform .6s cubic-bezier(.2,.8,.2,1)}
+html.fx .rv:not(.in){opacity:0;transform:translateY(22px)}
+
+/* Brillo que sigue al puntero */
+.glow{position:relative;overflow:hidden}
+.glow::after{content:"";position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:0;transition:opacity .25s;background:radial-gradient(260px circle at var(--px,50%) var(--py,50%),rgba(0,109,112,.12),transparent 65%)}
+.glow:hover::after{opacity:1}
+.action.glow::after{background:radial-gradient(240px circle at var(--px,50%) var(--py,50%),rgba(47,198,192,.22),transparent 65%)}
+.action,.service,.channel,.case-item,.metric{transition:transform .2s ease,box-shadow .2s ease,border-color .2s}
+@media (hover:hover){.action:hover,.service:hover{transform:translateY(-3px)}}
+
+/* Onda al pulsar */
+.ripple{position:absolute;border-radius:50%;transform:scale(0);background:currentColor;opacity:.25;pointer-events:none;animation:ripple .55s ease-out forwards}
+@keyframes ripple{to{transform:scale(1);opacity:0}}
+.btn,.qr,.tab,.ask-go,.fab,.chat-tools button,.send{position:relative;overflow:hidden}
+
+/* Estado en vivo */
+.notice-card.en-curso .dot{position:relative}
+.notice-card.en-curso .dot::after{content:"";position:absolute;inset:-4px;border-radius:14px;border:2px solid #7fb7d6;animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{from{opacity:.9;transform:scale(.92)}to{opacity:0;transform:scale(1.18)}}
+.live{display:inline-flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;color:var(--ok)}
+.live::before{content:"";width:8px;height:8px;border-radius:50%;background:#22a35a;box-shadow:0 0 0 0 rgba(34,163,90,.5);animation:livepulse 1.8s infinite}
+@keyframes livepulse{70%{box-shadow:0 0 0 8px rgba(34,163,90,0)}100%{box-shadow:0 0 0 0 rgba(34,163,90,0)}}
+.metric .v.bump{animation:bump .5s ease}
+@keyframes bump{40%{color:var(--teal);transform:scale(1.08)}}
+.metric .v{display:inline-block;transform-origin:left center}
+
+/* Chat: entrada de mensajes y lectura de IA */
+.msg.in,.mcard.in{animation:msgin .28s cubic-bezier(.2,.8,.2,1) both}
+.msg.user.in{animation-name:msgin-r}
+@keyframes msgin{from{opacity:0;transform:translate(-8px,8px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes msgin-r{from{opacity:0;transform:translate(8px,8px) scale(.98)}to{opacity:1;transform:none}}
+.insight{align-self:flex-end;display:inline-flex;flex-wrap:wrap;justify-content:flex-end;gap:4px;margin-top:-4px;font-size:11.5px;color:var(--muted);max-width:86%}
+.insight span{display:inline-flex;align-items:center;gap:4px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 8px;font-weight:650}
+.insight span.risk{background:var(--orange-bg);border-color:#efc77a;color:var(--orange-ink)}
+.insight .ico{width:13px;height:13px;color:var(--teal)}
+.chat-head .ava{position:relative}
+.chat-head .ava::after{content:"";position:absolute;right:0;bottom:0;width:11px;height:11px;border-radius:50%;background:#2fd17a;border:2px solid var(--deep)}
+
+/* Copiloto del asesor */
+.copilot{margin-top:14px;border-radius:14px;padding:14px 16px;background:linear-gradient(135deg,#eaf6f6,#eef3fb);border:1px solid #cfe5e6;display:grid;gap:10px}
+.copilot-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.copilot-head b{color:var(--deep);font-size:15px}
+.copilot-head .tagline{font-size:12px;color:var(--muted);margin-left:auto}
+.copilot-head .ico{color:var(--teal)}
+.copilot p{margin:0;font-size:14.5px}
+.copilot .facts{display:flex;flex-wrap:wrap;gap:6px}
+.copilot .fact{font-size:12.5px;font-weight:700;border-radius:999px;padding:3px 10px;background:#fff;border:1px solid var(--line);color:var(--deep)}
+.copilot .fact.warn{background:var(--orange-bg);border-color:#efc77a;color:var(--orange-ink)}
+.copilot .sugg{background:#fff;border:1px dashed #9fc9ca;border-radius:10px;padding:10px 12px;font-size:14.5px}
+.copilot .sugg small{display:block;color:var(--muted);font-weight:700;margin-bottom:2px}
+.copilot .scan{height:3px;border-radius:3px;background:linear-gradient(90deg,transparent,#2fc6c0,transparent);background-size:200% 100%;animation:scan 1.6s linear infinite}
+@keyframes scan{from{background-position:100% 0}to{background-position:-100% 0}}
+
 @media (prefers-reduced-motion:reduce){
+  .hero .layer{transform:none!important}
+  html.fx .rv:not(.in){opacity:1;transform:none}
+
   *,*::before,*::after{animation-duration:.001ms!important;animation-iteration-count:1!important;transition-duration:.001ms!important;scroll-behavior:auto!important}
 }
 
@@ -397,6 +499,7 @@ dialog .dlg .btns{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
     <symbol id="i-home" viewBox="0 0 24 24"><path d="M3 11 12 3l9 8"/><path d="M5 10v11h14V10"/></symbol>
     <symbol id="i-sewer" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M5 9h14M5 15h14M9 3.5v17M15 3.5v17"/></symbol>
     <symbol id="i-wrench" viewBox="0 0 24 24"><path d="M14.7 6.3a4 4 0 0 0 5 5L22 14l-8 8-6-6 8-8-1.3-1.7Z"/><path d="M2 22l6-6"/></symbol>
+    <symbol id="i-spark" viewBox="0 0 24 24"><path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 3v4M17 5h4M5 17v4M3 19h4"/></symbol>
     <symbol id="logo" viewBox="0 0 64 64"><path d="M32 3C21 18 10 29.5 10 41.5a22 22 0 0 0 44 0C54 29.5 43 18 32 3Z" fill="#006D70"/><path d="M14.5 44 24 33l6 6 7-10 12.6 14.4A19 19 0 0 1 14.5 44Z" fill="#073653"/><path d="M20 52c5-2 8-6 13-6s8 3 12 2" stroke="#9fe3e1" stroke-width="3" fill="none" stroke-linecap="round"/><circle cx="40" cy="22" r="3.2" fill="#d8f3f2"/></symbol>
   </defs>
 </svg>
@@ -412,6 +515,7 @@ dialog .dlg .btns{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
   </nav>
   <span class="author">por José Lugo</span>
 </header>
+<div class="progress no-print" aria-hidden="true"><i id="progress"></i></div>
 <div class="strip no-print" role="note">Propuesta independiente de José Lugo · Demo con datos ficticios</div>
 
 <main id="main">
@@ -437,16 +541,29 @@ dialog .dlg .btns{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
       <defs>
         <linearGradient id="g-river" x1="0" x2="1"><stop offset="0" stop-color="#6fd6d3"/><stop offset="1" stop-color="#c8f1ef"/></linearGradient>
       </defs>
-      <path d="M0 250 120 170 230 225 360 120 470 200 580 140 700 215 820 110 950 190 1060 130 1190 210 1300 150 1440 200V420H0Z" fill="#0d5e7c" opacity=".55"/>
-      <path d="M0 300 140 225 260 280 400 190 540 270 660 215 800 290 930 200 1070 275 1200 225 1330 285 1440 250V420H0Z" fill="#0b6a72" opacity=".75"/>
-      <path d="M0 345 160 290 300 335 450 280 610 340 760 300 900 350 1050 300 1210 345 1350 310 1440 330V420H0Z" fill="#0a5966"/>
+      <g class="layer l1"><path d="M0 250 120 170 230 225 360 120 470 200 580 140 700 215 820 110 950 190 1060 130 1190 210 1300 150 1440 200V420H0Z" fill="#0d5e7c" opacity=".55"/></g>
+      <g class="layer l2"><path d="M0 300 140 225 260 280 400 190 540 270 660 215 800 290 930 200 1070 275 1200 225 1330 285 1440 250V420H0Z" fill="#0b6a72" opacity=".75"/></g>
+      <g class="layer l3"><path d="M0 345 160 290 300 335 450 280 610 340 760 300 900 350 1050 300 1210 345 1350 310 1440 330V420H0Z" fill="#0a5966"/>
       <path d="M380 420C520 380 600 372 720 365c140-8 230-18 330-40 60-13 120-18 170-16-70 8-140 30-210 52-110 34-210 44-330 52-110 7-190 18-270 7Z" fill="url(#g-river)" opacity=".9"/>
-      <g fill="#063f4c" opacity=".7"><path d="M120 330l10-28 10 28z"/><path d="M150 334l12-34 12 34z"/><path d="M1180 338l10-28 10 28z"/><path d="M1210 340l12-34 12 34z"/><path d="M1245 342l9-24 9 24z"/></g>
+      <path class="flow" d="M400 414C540 382 610 377 725 371c140-8 232-19 330-41 60-13 115-17 160-15" fill="none" stroke="#e9fffd" stroke-width="3" stroke-linecap="round"/>
+      <path class="flow f2" d="M470 418C600 392 660 386 760 380c120-8 210-18 300-38" fill="none" stroke="#b9f0ec" stroke-width="2" stroke-linecap="round"/>
+      <g fill="#063f4c" opacity=".7"><path d="M120 330l10-28 10 28z"/><path d="M150 334l12-34 12 34z"/><path d="M1180 338l10-28 10 28z"/><path d="M1210 340l12-34 12 34z"/><path d="M1245 342l9-24 9 24z"/></g></g>
     </svg>
+    <div class="hero-glow" aria-hidden="true"></div>
     <div class="wrap">
       <p class="eyebrow" style="color:#9fe3e1">Acueducto · Alcantarillado · Aseo</p>
       <h1>¿Qué necesitas hacer hoy?</h1>
       <p class="lead">Resuelve tus trámites desde el celular. Cada solicitud recibe un código y la atiende una persona del equipo.</p>
+      <form class="ask" id="ask" autocomplete="off" role="search" aria-label="Pregúntale a AQUA">
+        <div class="ask-box">
+          <svg class="ico" aria-hidden="true"><use href="#i-spark"/></svg>
+          <label for="ask-input" class="sr-only">Escribe qué necesitas</label>
+          <input id="ask-input" type="text" maxlength="200" placeholder="Escribe qué necesitas, por ejemplo: hay una fuga frente a mi casa" enterkeyhint="send">
+          <button type="submit" class="ask-go"><span>Preguntar a AQUA</span><svg class="ico sm" aria-hidden="true"><use href="#i-send"/></svg></button>
+        </div>
+        <div class="ask-read" id="ask-read" aria-live="polite"></div>
+        <div class="ask-try" id="ask-try"></div>
+      </form>
       <div class="actions">
         <button class="action" data-start="factura"><span class="ic"><svg class="ico lg"><use href="#i-bill"/></svg></span><b>Consultar factura</b><span>Saldo, periodo y vencimiento de un contrato de ejemplo.</span></button>
         <button class="action" data-start="pago"><span class="ic"><svg class="ico lg"><use href="#i-card"/></svg></span><b>Simular pago</b><span>Pago simulado sin datos bancarios.</span></button>
@@ -465,7 +582,7 @@ dialog .dlg .btns{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
           <select id="notice-filter" class="input"></select>
         </div>
       </div>
-      <div class="notices" id="notice-list" aria-live="polite"></div>
+      <div class="notices rv" id="notice-list" aria-live="polite"></div>
       <p class="small muted" style="margin-top:10px">Sectores y avisos ficticios para la demostración.</p>
     </div>
   </section>
@@ -479,7 +596,7 @@ dialog .dlg .btns{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
           <button role="tab" id="tab-pro" aria-selected="false" aria-controls="pane-pro">Proyectos urbanísticos</button>
         </div>
       </div>
-      <div id="pane-res" role="tabpanel" aria-labelledby="tab-res" class="services">
+      <div id="pane-res" role="tabpanel" aria-labelledby="tab-res" class="services rv">
         <article class="card service"><span class="ic"><svg class="ico lg"><use href="#i-drop"/></svg></span><h3>Acueducto</h3><ul><li>Consulta de factura y pagos</li><li>Reporte de fugas o falta de agua</li><li>Solicitud de reconexión</li></ul><button class="btn btn-ghost" data-start="sin_agua">No tengo agua<svg class="ico sm"><use href="#i-arrow"/></svg></button></article>
         <article class="card service"><span class="ic"><svg class="ico lg"><use href="#i-sewer"/></svg></span><h3>Alcantarillado</h3><ul><li>Reporte de rebosamientos</li><li>Daños en tapas o sumideros</li><li>Seguimiento de solicitudes</li></ul><button class="btn btn-ghost" data-start="fuga">Reportar un daño<svg class="ico sm"><use href="#i-arrow"/></svg></button></article>
         <article class="card service"><span class="ic"><svg class="ico lg"><use href="#i-recycle"/></svg></span><h3>Aseo</h3><ul><li>Consultas de recolección</li><li>Peticiones, quejas y reclamos</li><li>Sugerencias sobre el servicio</li></ul><button class="btn btn-ghost" data-start="pqrsd">Radicar PQRSD de prueba<svg class="ico sm"><use href="#i-arrow"/></svg></button></article>
@@ -495,7 +612,7 @@ dialog .dlg .btns{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
   <section class="section" id="atencion" aria-labelledby="aten-t">
     <div class="wrap">
       <div class="section-head"><div><p class="eyebrow">Atención al usuario</p><h2 id="aten-t">Canales y formulario de contacto</h2></div></div>
-      <div class="contact-grid">
+      <div class="contact-grid rv">
         <form class="card contact-form" id="contact-form" novalidate>
           <div class="notice"><svg class="ico sm"><use href="#i-alert"/></svg><span>Formulario de demostración. Usa solo las opciones ficticias; no escribas datos reales.</span></div>
           <div class="field"><label for="cf-motivo">Motivo</label>
@@ -590,7 +707,7 @@ dialog .dlg .btns{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
     </div>
     <div class="notice info"><svg class="ico sm"><use href="#i-alert"/></svg><span>El cambio entre vistas es solo para la presentación y no tiene control de acceso real. Un sistema en producción requiere inicio de sesión y permisos por rol.</span></div>
     <div class="metrics" id="metrics"></div>
-    <p class="sim-tag">Métricas simuladas, calculadas en vivo desde los casos ficticios de la demo.</p>
+    <p class="sim-tag"><span class="live">En vivo</span> Métricas simuladas, calculadas desde los casos ficticios de la demo.</p>
     <div class="inbox" id="inbox">
       <div class="list-pane">
         <div class="card filters" role="search">
@@ -610,6 +727,7 @@ dialog .dlg .btns{display:flex;justify-content:flex-end;gap:8px;flex-wrap:wrap}
             <button class="btn btn-ghost btn-sm back-list" id="back-list"><svg class="ico sm"><use href="#i-back"/></svg>Volver a la bandeja</button>
             <div class="detail-head" id="d-head"></div>
             <dl class="meta-grid" id="d-meta" style="margin-top:12px"></dl>
+            <section class="copilot" id="d-ai" aria-label="Copiloto del asesor"></section>
             <div class="action-bar" id="d-actions" style="margin-top:14px"></div>
             <div id="d-resolve" class="resolve-box" hidden style="margin-top:12px">
               <label for="resolve-text" class="label">Resumen de la solución (obligatorio)</label>
@@ -1101,6 +1219,19 @@ function detectIntent(t) {
   for (const [name, rx] of INTENTS) if (rx.test(t)) return name;
   return null;
 }
+const INTENT_LABEL = { fuga: 'Reportar un daño', sin_agua: 'Sin servicio de agua', factura: 'Consultar factura', pago: 'Simular pago', reconexion: 'Reconexión', pqrsd: 'PQRSD', comercial: 'Proyecto urbanístico', seguimiento: 'Consultar solicitud', asesor: 'Hablar con un asesor' };
+/* Lee un texto como lo haría un clasificador: intención, riesgo, sector y confianza. Todo es local y por reglas. */
+function analyze(text) {
+  const t = norm(text);
+  if (!t) return null;
+  const intent = RX.human.test(t) ? 'asesor' : detectIntent(t);
+  const risk = RX.emergency.test(t);
+  const sector = matchSectorSafe(t);
+  const words = t.split(' ').length;
+  const confidence = !intent ? null : words <= 8 ? 'alta' : 'media';
+  return { intent, label: intent ? INTENT_LABEL[intent] : null, risk, sector, confidence };
+}
+function matchSectorSafe(t) { try { return matchSector(t); } catch (e) { return null; } }
 const MENU_QUICK = ['Consultar factura', 'Simular pago', 'Reportar un daño', 'No tengo agua', 'Necesito reconexión', 'Poner una queja', 'Consultar solicitud', 'Proyecto urbanístico', 'Hablar con un asesor'];
 
 const chat = () => S.chat;
@@ -1485,7 +1616,10 @@ function handleInput(raw) {
   raw = String(raw || '').replace(/\s+/g, ' ').trim().slice(0, 200);
   if (!raw) return;
   const c = chat();
-  c.log.push({ id: uid(), from: 'user', text: raw, at: Date.now() });
+  const entry = { id: uid(), from: 'user', text: raw, at: Date.now() };
+  const an = analyze(raw);
+  if (an && (an.intent || an.risk) && !RX.cancel.test(norm(raw)) && !RX.back.test(norm(raw))) entry.insight = { label: an.label, confidence: an.confidence, risk: an.risk, sector: an.sector };
+  c.log.push(entry);
   const t = norm(raw);
   c.ctx.lastText = t;
 
@@ -1521,12 +1655,30 @@ function handleInput(raw) {
    6. RENDER · AQUA
    ===================================================================== */
 let renderedStep = null;
+let seenIds = null;
 function renderChat() {
   const log = $('#log');
   const atBottom = log.scrollHeight - log.scrollTop - log.clientHeight < 80;
   const prevLen = +log.dataset.len || 0;
   log.textContent = '';
-  for (const m of chat().log) log.appendChild(renderMsg(m));
+  const first = seenIds === null;
+  if (first) seenIds = new Set();
+  for (const m of chat().log) {
+    const node = renderMsg(m);
+    const fresh = !first && !seenIds.has(m.id);
+    if (fresh && node.classList) node.classList.add('in');
+    log.appendChild(node);
+    if (m.insight) {
+      const ins = h('div', { class: 'insight' + (fresh ? ' msg in' : ''), 'aria-label': 'Lectura de AQUA' },
+        m.insight.label ? h('span', null, icon('spark'), 'Detectado: ' + m.insight.label) : null,
+        m.insight.confidence ? h('span', null, 'Confianza ' + m.insight.confidence) : null,
+        m.insight.sector ? h('span', null, sectorName(m.insight.sector)) : null,
+        m.insight.risk ? h('span', { class: 'risk' }, icon('alert'), 'Posible riesgo') : null);
+      if (fresh) ins.classList.remove('msg');
+      log.appendChild(ins);
+    }
+    seenIds.add(m.id);
+  }
   log.dataset.len = chat().log.length;
   if (atBottom || chat().log.length !== prevLen) log.scrollTop = log.scrollHeight;
 
@@ -1661,7 +1813,7 @@ function renderNotices() {
         const open = det.hidden; det.hidden = !open; e.currentTarget.setAttribute('aria-expanded', String(open));
         e.currentTarget.lastChild.textContent = open ? 'Ocultar detalles' : 'Ver detalles';
       } }, icon('arrow', 'sm'), h('span', null, 'Ver detalles'));
-      list.appendChild(h('article', { class: 'card notice-card ' + n.state },
+      list.appendChild(h('article', { class: 'card notice-card glow ' + n.state },
         h('span', { class: 'dot' }, icon(n.state === 'finalizado' ? 'check' : n.state === 'programado' ? 'clock' : 'wrench')),
         h('div', { style: 'min-width:0' },
           h('span', { class: 'chip state-' + n.state }, NOTICE_STATE[n.state]),
@@ -1684,15 +1836,28 @@ function renderNotices() {
    8. RENDER · PANEL
    ===================================================================== */
 const filters = { q: '', sector: '', type: '', status: '', agent: '' };
+let prevM = null;
+function countUp(el, from, to) {
+  if (!FX || from === to) return;
+  el.classList.add('bump');
+  const t0 = performance.now(), d = 500;
+  const step = (t) => { const p = Math.min(1, (t - t0) / d); el.textContent = String(Math.round(from + (to - from) * (1 - Math.pow(1 - p, 3)))); if (p < 1) requestAnimationFrame(step); };
+  el.textContent = String(from); requestAnimationFrame(step);
+}
 function renderMetrics() {
   const m = computeMetrics(S.cases);
   const box = $('#metrics');
   box.textContent = '';
-  const tile = (k, v, s, cls) => h('div', { class: 'card metric ' + (cls || '') }, h('div', { class: 'k' }, k), h('div', { class: 'v' }, v), h('div', { class: 's' }, s));
+  const tile = (k, v, s, cls, key) => {
+    const vEl = h('div', { class: 'v' }, v);
+    if (key && prevM && typeof m[key] === 'number' && prevM[key] !== m[key]) countUp(vEl, prevM[key], m[key]);
+    return h('div', { class: 'card metric glow ' + (cls || '') }, h('div', { class: 'k' }, k), vEl, h('div', { class: 's' }, s));
+  };
+  const _m = m; setTimeout(() => { prevM = _m; }, 0);
   box.append(
-    tile('Abiertos', String(m.open), 'Simulado · sin resolver'),
-    tile('Prioritarios pendientes', String(m.priorityPending), 'Simulado · posible riesgo', m.priorityPending ? 'hot' : ''),
-    tile('Resueltos', String(m.resolved), 'Simulado · con resumen'),
+    tile('Abiertos', String(m.open), 'Simulado · sin resolver', '', 'open'),
+    tile('Prioritarios pendientes', String(m.priorityPending), 'Simulado · posible riesgo', m.priorityPending ? 'hot' : '', 'priorityPending'),
+    tile('Resueltos', String(m.resolved), 'Simulado · con resumen', '', 'resolved'),
     tile('Mediana 1.ª respuesta humana', m.median == null ? 'Sin datos' : fmtDur(m.median), 'Simulado · n = ' + m.n + ' casos con respuesta'));
 }
 function filtered() {
@@ -1747,6 +1912,7 @@ function renderDetail() {
   [['Tipo', TYPES[c.type]], ['Sector', c.sector ? sectorName(c.sector) : '—'], ['Referencia', c.reference || '—'], ['Responsable', agentName(c.agent)], ['Creado', fmtDT(c.createdAt) + ' (' + rel(c.createdAt) + ')'], ['Canal', c.channel]]
     .forEach(([k, v]) => meta.appendChild(h('div', null, h('dt', null, k), h('dd', null, v))));
 
+  renderCopilot(c);
   const bar = $('#d-actions'); bar.textContent = '';
   if (c.status !== 'resuelto') {
     if (c.agent !== me) bar.appendChild(h('button', { class: 'btn btn-primary btn-sm', type: 'button', id: 'act-take', onclick: () => { takeCase(c.id, me); toast('Caso tomado por ' + agentName(me)); commit(); } }, icon('user', 'sm'), c.agent ? 'Tomar caso' : 'Tomar caso'));
@@ -1773,6 +1939,55 @@ function renderDetail() {
 
   const tl = $('#d-timeline'); tl.textContent = '';
   c.timeline.slice().sort((a, b) => b.at - a.at).forEach((x) => tl.appendChild(h('li', { class: x.internal ? 'internal' : '' }, x.text, h('small', null, fmtDT(x.at) + (x.internal ? ' · interno' : ' · visible para el usuario')))));
+}
+function copilotFor(c) {
+  const now = Date.now();
+  const userMsgs = c.messages.filter((m) => m.from === 'user');
+  const text = norm(userMsgs.map((m) => m.text).join(' ') + ' ' + c.title);
+  const risk = RX.emergency.test(text);
+  const water = ['fuga', 'sin_agua'];
+  const similar = S.cases.filter((x) => x.id !== c.id && c.sector && x.sector === c.sector && x.status !== 'resuelto' &&
+    (x.type === c.type || (water.includes(x.type) && water.includes(c.type))));
+  const notice = c.sector ? noticeData(now).find((n) => n.sector === c.sector && n.state !== 'finalizado') : null;
+  const prio = c.type === 'fuga' || risk ? 'alta' : 'normal';
+  const where = (c.sector ? ' en ' + sectorName(c.sector) : '') + (c.reference ? ', ' + lower1(c.reference) : '');
+  const subject = c.sector && c.title.includes(sectorName(c.sector)) ? c.title + (c.reference ? ', ' + lower1(c.reference) : '') : c.title + where;
+  let summary = subject + '. El usuario escribió ' + userMsgs.length + (userMsgs.length === 1 ? ' mensaje' : ' mensajes') +
+    (c.handoff ? ' y pidió hablar con un asesor' : '') + '. ';
+  if (c.status === 'resuelto') summary += 'Caso resuelto: ' + c.resolution;
+  else summary += c.firstHumanAt ? 'Ya tiene respuesta humana.' : 'Aún sin respuesta humana; lleva ' + (now - c.createdAt < MIN ? 'menos de un minuto' : fmtDur(now - c.createdAt)) + ' en espera.';
+  const ref = c.reference ? lower1(c.reference) : 'el punto indicado';
+  const replies = {
+    fuga: 'Recibimos tu reporte: ' + lower1(c.title) + ', ' + ref + '. Un equipo de ejemplo revisará el punto y te contaremos aquí cualquier novedad.',
+    sin_agua: notice ? 'En ' + sectorName(c.sector) + ' hay un aviso activo: ' + lower1(notice.title) + '. Si el servicio no se normaliza después de ese horario, te ayudamos por aquí.'
+      : 'Estamos revisando el servicio en ' + (c.sector ? sectorName(c.sector) : 'tu sector') + '. Te avisaremos por este medio cuando tengamos novedades.',
+    reconexion: 'Recibimos tu solicitud de reconexión. Un asesor revisará el estado del contrato y te contará aquí los pasos a seguir.',
+    pqrsd: 'Recibimos tu ' + lower1(c.title) + '. Te responderemos por este medio con el resultado de la revisión.',
+    comercial: 'Gracias por tu interés. Te compartiremos los requisitos de ejemplo para la consulta de disponibilidad del proyecto.',
+    factura: 'Con gusto te ayudo. ¿Quieres que revisemos el detalle de tu última factura de ejemplo?',
+    consulta: 'Hola, ya revisé tu conversación con AQUA. ¿En qué más te puedo ayudar?'
+  };
+  return { summary, prio, risk, similar, notice, reply: c.status === 'resuelto' ? null : replies[c.type] };
+}
+function renderCopilot(c) {
+  const box = $('#d-ai');
+  box.textContent = '';
+  const k = copilotFor(c);
+  box.append(h('div', { class: 'copilot-head' }, icon('spark'), h('b', null, 'Copiloto del asesor'),
+    h('span', { class: 'tagline' }, 'Simulado con reglas locales · revisa antes de enviar')));
+  box.append(h('p', null, k.summary));
+  box.append(h('div', { class: 'facts' },
+    h('span', { class: 'fact' + (k.prio === 'alta' ? ' warn' : '') }, 'Prioridad sugerida: ' + (k.prio === 'alta' ? 'alta' : 'normal') + (k.risk ? ' (menciona riesgo)' : c.type === 'fuga' ? ' (daño en red)' : '')),
+    k.similar.length ? h('span', { class: 'fact warn' }, k.similar.length + (k.similar.length === 1 ? ' caso parecido abierto' : ' casos parecidos abiertos') + ' en el sector') : h('span', { class: 'fact' }, 'Sin casos parecidos en el sector'),
+    k.notice ? h('span', { class: 'fact' }, 'Aviso activo: ' + NOTICE_STATE[k.notice.state]) : null));
+  if (k.reply) {
+    box.append(h('div', { class: 'sugg' }, h('small', null, 'Respuesta sugerida'), k.reply));
+    box.append(h('div', null, h('button', { class: 'btn btn-ghost btn-sm', type: 'button', id: 'use-sugg', onclick: () => {
+      const pub = document.querySelector('input[name="mode"][value="public"]');
+      pub.checked = true; pub.dispatchEvent(new Event('change', { bubbles: true }));
+      $('#reply-text').value = k.reply; $('#reply-text').focus();
+    } }, icon('spark', 'sm'), 'Usar respuesta sugerida')));
+  }
 }
 function populateSelects() {
   const opt = (v, t) => h('option', { value: v }, t);
@@ -1993,6 +2208,91 @@ function bind() {
 /* =====================================================================
    11. ARRANQUE
    ===================================================================== */
+/* Efectos: solo si la persona no pidió reducir el movimiento. Nada bloquea clics ni retrasa acciones. */
+const FX = !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const safe = (fn, name) => { try { fn(); } catch (e) { if (window.console) console.warn('efecto ' + name + ' omitido', e); } };
+function initAsk() {
+  const form = $('#ask'), inp = $('#ask-input'), read = $('#ask-read'), tryBox = $('#ask-try');
+  const paint = () => {
+    read.textContent = '';
+    const a = analyze(inp.value);
+    if (!a) { read.appendChild(h('span', null, 'AQUA entiende frases como «se rompió un tubo» o «¿cuánto debo?».')); return; }
+    if (a.label) read.appendChild(h('span', { class: 'ai-chip ok' }, icon('spark'), a.label));
+    else read.appendChild(h('span', { class: 'ai-chip' }, 'Sigue escribiendo…'));
+    if (a.confidence) read.appendChild(h('span', { class: 'ai-chip' }, 'Confianza ' + a.confidence));
+    if (a.sector) read.appendChild(h('span', { class: 'ai-chip' }, icon('pin'), sectorName(a.sector)));
+    if (a.risk) read.appendChild(h('span', { class: 'ai-chip risk' }, icon('alert'), 'Posible riesgo: verás primero el aviso de seguridad'));
+  };
+  inp.addEventListener('input', paint);
+  paint();
+  ['Hay una fuga frente a mi casa', '¿Cuánto debo?', 'No tengo agua en Mirador'].forEach((p) =>
+    tryBox.appendChild(h('button', { type: 'button', onclick: () => { inp.value = p; paint(); inp.focus(); } }, p)));
+  form.addEventListener('submit', (e) => {
+    e.preventDefault();
+    const v = inp.value.trim();
+    if (!v) { inp.focus(); return; }
+    inp.value = ''; paint();
+    if (!chat().log.length) greet();
+    go('aqua');
+    handleInput(v);
+  });
+}
+function initFx() {
+  if (!FX) return;
+  document.documentElement.classList.add('fx');
+  // Secuencia de entrada del titular, palabra por palabra (el texto completo sigue en el HTML).
+  const h1 = document.querySelector('.hero h1');
+  if (h1 && !h1.querySelector('.w')) {
+    const words = h1.textContent.split(' ');
+    h1.textContent = '';
+    h1.setAttribute('aria-label', words.join(' '));
+    words.forEach((w, i) => { h1.appendChild(h('span', { class: 'w', style: '--i:' + i, 'aria-hidden': 'true' }, w)); if (i < words.length - 1) h1.appendChild(document.createTextNode(' ')); });
+  }
+  document.querySelectorAll('.hero .action').forEach((a, i) => a.style.setProperty('--i', i));
+  // Aparición al desplazar con umbral bajo y red de seguridad.
+  const rv = document.querySelectorAll('.rv');
+  if ('IntersectionObserver' in window) {
+    const io = new IntersectionObserver((en) => en.forEach((e) => { if (e.isIntersecting) { e.target.classList.add('in'); io.unobserve(e.target); } }), { threshold: 0.05 });
+    rv.forEach((el) => io.observe(el));
+  }
+  setTimeout(() => rv.forEach((el) => el.classList.add('in')), 4000);
+  // Montañas en capas y luz que siguen al puntero; desplazamiento y barra de progreso.
+  const hero = document.querySelector('.hero');
+  let raf = 0;
+  hero.addEventListener('pointermove', (e) => {
+    if (raf) return;
+    raf = requestAnimationFrame(() => {
+      raf = 0;
+      const r = hero.getBoundingClientRect();
+      hero.style.setProperty('--mx', ((e.clientX - r.left) / r.width - 0.5).toFixed(3));
+      hero.style.setProperty('--gx', ((e.clientX - r.left) / r.width * 100).toFixed(1) + '%');
+      hero.style.setProperty('--gy', ((e.clientY - r.top) / r.height * 100).toFixed(1) + '%');
+    });
+  });
+  const bar = $('#progress');
+  const onScroll = () => {
+    const max = document.documentElement.scrollHeight - innerHeight;
+    bar.style.setProperty('--p', max > 0 ? Math.min(1, scrollY / max).toFixed(3) : 0);
+    hero.style.setProperty('--sy', Math.min(1, scrollY / 600).toFixed(3));
+  };
+  addEventListener('scroll', onScroll, { passive: true }); onScroll();
+  // Brillo que sigue al puntero en tarjetas.
+  document.addEventListener('pointermove', (e) => {
+    const g = e.target.closest && e.target.closest('.glow');
+    if (!g) return;
+    const r = g.getBoundingClientRect();
+    g.style.setProperty('--px', (e.clientX - r.left) + 'px'); g.style.setProperty('--py', (e.clientY - r.top) + 'px');
+  }, { passive: true });
+  document.querySelectorAll('.action,.service,.channel,.notice-card').forEach((el) => el.classList.add('glow'));
+  // Onda al pulsar: responde a la acción sin retrasarla.
+  document.addEventListener('pointerdown', (e) => {
+    const b = e.target.closest && e.target.closest('.btn,.qr,.tab,.ask-go,.fab,.chat-tools button,.send,.action');
+    if (!b) return;
+    const r = b.getBoundingClientRect(), size = Math.max(r.width, r.height) * 2;
+    const sp = h('span', { class: 'ripple', style: 'width:' + size + 'px;height:' + size + 'px;left:' + (e.clientX - r.left - size / 2) + 'px;top:' + (e.clientY - r.top - size / 2) + 'px' });
+    b.appendChild(sp); setTimeout(() => sp.remove(), 600);
+  }, { passive: true });
+}
 /* El botón flotante solo aparece cuando los cuatro accesos ya no están a la vista, para no tapar botones. */
 function watchFab() {
   const fab = document.querySelector('.fab'), acts = document.querySelector('.actions');
@@ -2001,6 +2301,8 @@ function watchFab() {
 }
 S = load();
 watchFab();
+safe(initAsk, 'barra IA');
+safe(initFx, 'efectos');
 populateSelects();
 bind();
 renderNotices();
@@ -2015,7 +2317,7 @@ if (!storageOK) toast('Almacenamiento bloqueado: la demo funciona en memoria dur
 
 /* API de prueba (solo lectura y acciones de demo) para la verificación automatizada. */
 window.__AQ = {
-  state: () => S, metrics: () => computeMetrics(S.cases), norm, parseCode, detectIntent,
+  state: () => S, metrics: () => computeMetrics(S.cases), norm, parseCode, detectIntent, analyze, copilotFor: (id) => copilotFor(findCase(id)),
   createCase, replyCase, noteCase, resolveCase, reopenCase, takeCase, payInvoice, median
 };
 })();

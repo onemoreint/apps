@@ -30,10 +30,10 @@ export function ComboSheet({ base, combo, rate, showBs, onAccept, onClose }: Pro
       title="MC Lorenz te sugiere un combo"
       footer={
         <div className="flex flex-col gap-2">
-          <button type="button" onClick={onAccept} className="h-13 w-full rounded-full bg-brand font-display text-lg font-bold text-brand-ink">
+          <button type="button" onClick={onAccept} className="h-13 w-full rounded-lg bg-brand text-lg font-semibold text-brand-ink">
             🔥 Agregar combo · {formatUsd(combo.price_usd)}
           </button>
-          <button type="button" onClick={onClose} className="h-11 w-full rounded-full font-display font-bold text-ink-2">
+          <button type="button" onClick={onClose} className="h-11 w-full rounded-full font-semibold text-ink-2">
             No, gracias
           </button>
         </div>
@@ -45,10 +45,10 @@ export function ComboSheet({ base, combo, rate, showBs, onAccept, onClose }: Pro
           ¿Convertimos tu <strong className="text-ink">{base.name}</strong> en combo?
         </p>
       </div>
-      <div className="mt-3 flex gap-4 rounded-2xl bg-shelf p-3">
+      <div className="mt-3 flex gap-4 rounded-[14px] bg-shelf p-3">
         <ProductImage src={combo.image_url} alt="" className="size-20 shrink-0 rounded-xl" />
         <div className="min-w-0 flex-1">
-          <p className="font-display text-lg leading-tight font-bold">{combo.name}</p>
+          <p className="text-lg leading-tight font-semibold">{combo.name}</p>
           {combo.combo_items.length > 0 ? (
             <ul className="mt-1 space-y-0.5 text-sm text-ink-2">
               {combo.combo_items.map((c, i) => (

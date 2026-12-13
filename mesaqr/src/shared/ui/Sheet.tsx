@@ -46,15 +46,15 @@ export function Sheet({ open, onClose, title, hideTitle, children, footer }: She
     >
       {open && (
         <div className="relative flex max-h-[92dvh] flex-col">
-          <div className={hideTitle ? 'absolute top-3 right-3 z-10' : 'flex items-center justify-between gap-3 px-5 pt-4 pb-2'}>
-            <h2 className={hideTitle ? 'sr-only' : 'font-display text-xl font-bold'}>{title}</h2>
+          <div className={hideTitle ? 'absolute top-3 right-3 z-10' : 'flex items-center justify-between gap-3 border-b border-line-soft px-5 py-3'}>
+            <h2 className={hideTitle ? 'sr-only' : 'text-lg font-semibold'}>{title}</h2>
             <button
               type="button"
               onClick={onClose}
-              className={`ml-auto grid size-10 place-items-center rounded-full text-ink ${hideTitle ? 'bg-paper/90 shadow-md' : 'bg-shelf'}`}
+              className={`ml-auto grid size-8 place-items-center rounded-full text-ink hover:bg-shelf ${hideTitle ? 'bg-paper shadow-[0_2px_4px_rgb(0_0_0/18%)]' : ''}`}
               aria-label="Cerrar"
             >
-              <X size={20} />
+              <X size={16} strokeWidth={2.5} />
             </button>
           </div>
           <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-5 pb-4">{children}</div>

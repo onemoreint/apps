@@ -79,12 +79,12 @@ export function CheckoutSheet({ table, business, sending, error, onSend, onBack 
             type="button"
             onClick={submit}
             disabled={sending || lines.length === 0}
-            className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-send font-display text-lg font-bold text-white disabled:opacity-60"
+            className="flex h-14 w-full items-center justify-center gap-2 rounded-lg bg-send text-lg font-semibold text-white disabled:opacity-60"
           >
             {sending ? <Loader2 className="animate-spin" size={22} aria-hidden /> : <WhatsAppGlyph />}
             {sending ? 'Preparando tu pedido…' : 'Enviar pedido por WhatsApp'}
           </button>
-          <button type="button" onClick={onBack} disabled={sending} className="h-11 w-full rounded-full font-display font-bold text-ink-2">
+          <button type="button" onClick={onBack} disabled={sending} className="h-11 w-full rounded-full font-semibold text-ink-2">
             Volver a editar
           </button>
         </div>
@@ -98,11 +98,11 @@ export function CheckoutSheet({ table, business, sending, error, onSend, onBack 
         }}
         className="space-y-5 pb-2"
       >
-        {table && c.type === 'dine_in' && <p className="rounded-xl bg-shelf px-4 py-3 font-bold">Mesa {table}</p>}
+        {table && c.type === 'dine_in' && <p className="rounded-xl bg-shelf px-4 py-3 font-semibold">Mesa {table}</p>}
         {errors.notes && <p role="alert" className="text-danger">{errors.notes}</p>}
         {types.length > 1 && (
           <fieldset>
-            <legend className="mb-2 font-display font-bold">¿Cómo lo quieres?</legend>
+            <legend className="mb-2 font-semibold">¿Cómo lo quieres?</legend>
             <div className="flex flex-wrap gap-2">
               {types.map((t: OrderType) => (
                 <button key={t} type="button" aria-pressed={c.type === t} onClick={() => set('type', t)} className={chip(c.type === t)}>
@@ -114,7 +114,7 @@ export function CheckoutSheet({ table, business, sending, error, onSend, onBack 
         )}
 
         <div>
-          <label htmlFor="c-name" className="mb-1.5 block font-display font-bold">
+          <label htmlFor="c-name" className="mb-1.5 block font-semibold">
             Tu nombre
           </label>
           <input
@@ -130,7 +130,7 @@ export function CheckoutSheet({ table, business, sending, error, onSend, onBack 
         </div>
 
         <div>
-          <label htmlFor="c-phone" className="mb-1.5 block font-display font-bold">
+          <label htmlFor="c-phone" className="mb-1.5 block font-semibold">
             Teléfono <span className="font-sans text-sm font-normal text-ink-3">(opcional)</span>
           </label>
           <input
@@ -149,7 +149,7 @@ export function CheckoutSheet({ table, business, sending, error, onSend, onBack 
 
         {c.type === 'delivery' && (
           <div>
-            <label htmlFor="c-address" className="mb-1.5 block font-display font-bold">
+            <label htmlFor="c-address" className="mb-1.5 block font-semibold">
               Dirección de entrega
             </label>
             <textarea
@@ -169,7 +169,7 @@ export function CheckoutSheet({ table, business, sending, error, onSend, onBack 
 
         {business.payment_methods.length > 0 && (
           <fieldset>
-            <legend className="mb-2 font-display font-bold">¿Cómo vas a pagar?</legend>
+            <legend className="mb-2 font-semibold">¿Cómo vas a pagar?</legend>
             <div className="flex flex-wrap gap-2">
               {business.payment_methods.map((m) => (
                 <button key={m} type="button" aria-pressed={c.payment === m} onClick={() => set('payment', m)} className={chip(c.payment === m)}>
@@ -181,18 +181,18 @@ export function CheckoutSheet({ table, business, sending, error, onSend, onBack 
           </fieldset>
         )}
 
-        <div className="rounded-2xl bg-shelf p-4">
-          <h3 className="mb-2 font-display font-bold">Tu pedido</h3>
+        <div className="rounded-[14px] bg-shelf p-4">
+          <h3 className="mb-2 font-semibold">Tu pedido</h3>
           <ul className="space-y-2">
             {lines.map((l) => (
               <li key={l.key} className="flex gap-3">
-                <span className="font-display font-extrabold tabular-nums">{l.quantity}×</span>
+                <span className="font-semibold tabular-nums">{l.quantity}×</span>
                 <div>
                   <p className="font-medium">{l.name}</p>
                   {l.options.length > 0 && <p className="text-sm text-ink-2">{l.options.map((o) => o.name).join(', ')}</p>}
                   {l.note && <p className="text-sm text-ink-2 italic">✏️ {l.note}</p>}
                 </div>
-                <span className="ml-auto font-display font-bold tabular-nums">{formatUsd(fromCents(lineTotalCents(l)))}</span>
+                <span className="ml-auto font-semibold tabular-nums">{formatUsd(fromCents(lineTotalCents(l)))}</span>
               </li>
             ))}
           </ul>

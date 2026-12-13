@@ -23,9 +23,9 @@ export function CartSummary({ totals, rate, showBs }: Props) {
         </div>
       )}
       <div className="flex items-baseline justify-between border-t border-line pt-2">
-        <dt className="font-display text-lg font-bold">Total</dt>
+        <dt className="text-lg font-semibold">Total</dt>
         <dd className="text-right">
-          <span className="block font-display text-2xl font-extrabold tabular-nums">{formatUsd(total)}</span>
+          <span className="block text-2xl font-semibold tabular-nums">{formatUsd(total)}</span>
           {bs && <span className="block text-sm text-ink-3 tabular-nums">{bs}</span>}
         </dd>
       </div>

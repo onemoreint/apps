@@ -9,7 +9,7 @@ import type { Badge, Craving } from '@/shared/types/menu';
 
 export const EXPERIENCE = {
   welcome: '¿Qué se te antoja hoy?',
-  favoritesTitle: '🔥 Favoritos de la casa',
+  favoritesTitle: 'Favoritos de la casa',
   categoriesTitle: '¿Qué quieres comer?',
   searchPlaceholder: '¿Qué estás buscando?',
   /** Productos en "Favoritos de la casa" (los marca el restaurante como destacados). */

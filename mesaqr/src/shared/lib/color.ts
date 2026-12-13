@@ -12,9 +12,9 @@ export function readableOn(hex: string): '#FFFFFF' | '#1A1714' {
 }
 
 export function applyBrand(hex: string | null | undefined): void {
-  const color = hex && /^#[0-9a-f]{6}$/i.test(hex) ? hex : '#D62828';
+  const color = hex && /^#[0-9a-f]{6}$/i.test(hex) ? hex : '#FF385C';
   const root = document.documentElement;
   root.style.setProperty('--brand', color);
   root.style.setProperty('--brand-ink', readableOn(color));
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', color);
+  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', '#ffffff');
 }

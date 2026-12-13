@@ -102,7 +102,7 @@ export function ProductSheet({ idx, product, editing, initialNote, onCombo, onCl
             type="button"
             onClick={confirm}
             disabled={!!missing}
-            className="flex h-12 flex-1 items-center justify-between gap-2 rounded-full bg-brand px-5 font-display font-bold text-brand-ink disabled:opacity-45"
+            className="flex h-12 flex-1 items-center justify-between gap-2 rounded-lg bg-brand px-5 font-semibold text-brand-ink disabled:opacity-45"
           >
             <span>{missing ? `Elige ${missing.name.toLowerCase()}` : editing ? 'Guardar cambios' : 'Agregar'}</span>
             <span key={unitCents * qty} className="bump tabular-nums" aria-live="polite">
@@ -115,7 +115,7 @@ export function ProductSheet({ idx, product, editing, initialNote, onCombo, onCl
       <ProductImage src={product.image_url} alt={product.name} eager className="-mx-5 mb-4 aspect-[16/10] w-[calc(100%+2.5rem)] max-w-none" />
       {modelUrl && (
         <div className="mb-4">
-          <button type="button" className="min-h-11 rounded-full border border-line px-4 font-bold" aria-expanded={showModel} onClick={() => setShowModel(!showModel)}>
+          <button type="button" className="min-h-11 rounded-full border border-line px-4 font-semibold" aria-expanded={showModel} onClick={() => setShowModel(!showModel)}>
             {showModel ? 'Cerrar vista 3D' : 'Ver en 3D'}
           </button>
           {showModel && (
@@ -133,7 +133,7 @@ export function ProductSheet({ idx, product, editing, initialNote, onCombo, onCl
         </div>
       )}
       <div className="flex items-start justify-between gap-4">
-        <h2 className="font-display text-2xl leading-tight font-extrabold" aria-hidden>
+        <h2 className="text-2xl leading-tight font-semibold" aria-hidden>
           {product.name}
         </h2>
         <Price usd={product.price_usd} rate={business.exchange_rate} showBs={business.show_bs} className="items-end pt-1" />
@@ -147,21 +147,21 @@ export function ProductSheet({ idx, product, editing, initialNote, onCombo, onCl
       {product.description && <p className="mt-2 text-ink-2">{product.description}</p>}
 
       {combo && (
-        <div className="mt-4 rounded-2xl bg-shelf p-4">
-          <h3 className="font-display font-bold">{combo.name}</h3>
+        <div className="mt-4 rounded-[14px] bg-shelf p-4">
+          <h3 className="font-semibold">{combo.name}</h3>
           <p className="mt-1 text-sm text-ink-2">
             {combo.combo_items.length ? combo.combo_items.map((item) => `${item.quantity > 1 ? item.quantity + ' × ' : ''}${item.label}`).join(' · ') : combo.description}
           </p>
           <p className="mt-2 text-sm">Precio base del plato {formatUsd(product.price_usd)} · Precio base del combo {formatUsd(combo.price_usd)}.
             {comboDifference > 0 && <strong className="block">Agrega el combo por {formatDelta(fromCents(comboDifference))} sobre el precio base.</strong>}
           </p>
-          <button type="button" className="mt-2 min-h-11 rounded-full border border-line px-4 font-bold" onClick={() => onCombo?.(combo)}>Elegir combo</button>
+          <button type="button" className="mt-2 min-h-11 rounded-full border border-line px-4 font-semibold" onClick={() => onCombo?.(combo)}>Elegir combo</button>
         </div>
       )}
 
       {product.type === 'combo' && product.combo_items.length > 0 && (
-        <div className="mt-4 rounded-2xl bg-shelf p-4">
-          <h3 className="font-display font-bold">Incluye</h3>
+        <div className="mt-4 rounded-[14px] bg-shelf p-4">
+          <h3 className="font-semibold">Incluye</h3>
           <ul className="mt-2 space-y-1.5">
             {product.combo_items.map((c, i) => (
               <li key={i} className="flex items-center gap-2 text-ink-2">
@@ -180,7 +180,7 @@ export function ProductSheet({ idx, product, editing, initialNote, onCombo, onCl
         return (
           <fieldset key={g.id} className="mt-6">
             <legend className="flex w-full items-baseline justify-between gap-3">
-              <span className="font-display text-lg font-bold">{g.name}</span>
+              <span className="text-lg font-semibold">{g.name}</span>
               <span className={`text-sm ${g.min_select > 0 && picked.length < g.min_select ? 'font-semibold text-brand' : 'text-ink-3'}`}>
                 {groupRule(g)}
               </span>
@@ -220,7 +220,7 @@ export function ProductSheet({ idx, product, editing, initialNote, onCombo, onCl
       })}
 
       <div className="mt-6">
-        <label htmlFor="item-note" className="font-display text-lg font-bold">
+        <label htmlFor="item-note" className="text-lg font-semibold">
           Observaciones <span className="text-sm font-normal text-ink-3">(opcional)</span>
         </label>
         <textarea
@@ -230,7 +230,7 @@ export function ProductSheet({ idx, product, editing, initialNote, onCombo, onCl
           maxLength={EXPERIENCE.itemNoteMax}
           rows={2}
           placeholder="Ej.: sin cebolla, poca salsa…"
-          className="mt-2 w-full resize-none rounded-2xl border border-line bg-shelf px-4 py-3 text-base outline-none focus:border-ink"
+          className="mt-2 w-full resize-none rounded-2xl border border-line bg-paper px-4 py-3 text-base outline-none focus:border-ink focus:ring-1 focus:ring-ink"
         />
         {note.length > EXPERIENCE.itemNoteMax - 30 && (
           <p className="text-right text-xs text-ink-3 tabular-nums">

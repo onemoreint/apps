@@ -33,7 +33,7 @@ export function ProductRow({ product, rate, showBs, inCart, eager, onOpen, onQui
       : null;
 
   return (
-    <article className="flex gap-4 py-4" aria-label={soldOut ? `${product.name}, agotado` : undefined}>
+    <article className="air-card flex gap-4 py-5" aria-label={soldOut ? `${product.name}, agotado` : undefined}>
       <button
         type="button"
         onClick={() => onOpen(product)}
@@ -42,18 +42,18 @@ export function ProductRow({ product, rate, showBs, inCart, eager, onOpen, onQui
         aria-label={soldOut ? undefined : `Ver ${product.name}, ${formatUsd(product.price_usd)}`}
       >
         {badge && !soldOut && <BadgeChip badge={badge} className="mb-1.5" />}
-        <h3 className="font-display text-[1.0625rem] leading-snug font-bold">
+        <h3 className="text-base leading-snug font-semibold">
           {product.name}
           {inCart > 0 && (
-            <span className="ml-2 inline-grid min-w-6 place-items-center rounded-full bg-brand px-1.5 align-[2px] text-xs font-bold text-brand-ink">
+            <span className="ml-2 inline-grid min-w-6 place-items-center rounded-full bg-ink px-1.5 align-[2px] text-xs font-semibold text-white">
               {inCart}
               <span className="sr-only"> en tu pedido</span>
             </span>
           )}
         </h3>
-        {(includes || product.description) && <p className="mt-1 line-clamp-2 text-sm text-ink-2">{includes ?? product.description}</p>}
+        {(includes || product.description) && <p className="mt-1 line-clamp-2 text-[15px] leading-snug text-ink-2">{includes ?? product.description}</p>}
         <div className="mt-2 flex flex-wrap items-baseline gap-x-2">
-          <span className={`font-display text-lg font-bold tabular-nums ${soldOut ? 'text-ink-3' : ''}`}>{formatUsd(product.price_usd)}</span>
+          <span className={`text-base font-semibold tabular-nums ${soldOut ? 'text-ink-3' : ''}`}>{formatUsd(product.price_usd)}</span>
           {saving !== null && product.compare_at_price_usd !== null && (
             <s className="text-sm text-ink-3 tabular-nums">
               <span className="sr-only">Antes </span>
@@ -66,16 +66,16 @@ export function ProductRow({ product, rate, showBs, inCart, eager, onOpen, onQui
 
       <div className="relative shrink-0 self-start">
         {/* La foto también abre el detalle; el botón de texto ya lo anuncia a lectores de pantalla */}
-        <button type="button" tabIndex={-1} aria-hidden onClick={() => !soldOut && onOpen(product)} className="block">
+        <button type="button" tabIndex={-1} aria-hidden onClick={() => !soldOut && onOpen(product)} className="air-card-photo block size-28">
           <ProductImage
             src={product.image_url}
             alt=""
             eager={eager}
-            className={`size-28 rounded-2xl ${soldOut ? 'opacity-50 grayscale' : ''}`}
+            className={`size-28 ${soldOut ? 'opacity-50 grayscale' : ''}`}
           />
         </button>
         {soldOut ? (
-          <span className="absolute inset-x-2 bottom-2 rounded-md bg-ink py-0.5 text-center text-xs font-bold text-white">Agotado</span>
+          <span className="absolute inset-x-2 bottom-2 rounded-full bg-paper py-1 text-center text-xs font-semibold text-ink shadow">Agotado</span>
         ) : (
           <button
             key={popKey}
@@ -85,9 +85,9 @@ export function ProductRow({ product, rate, showBs, inCart, eager, onOpen, onQui
               onQuickAdd(product);
             }}
             aria-label={`Agregar ${product.name}`}
-            className={`absolute -bottom-3 left-1/2 flex h-9 -translate-x-1/2 items-center gap-1 rounded-full border-[3px] border-paper bg-brand pr-3.5 pl-2.5 font-display text-sm font-bold whitespace-nowrap text-brand-ink shadow-sm ${popKey ? 'pop' : ''}`}
+            className={`absolute -bottom-3 left-1/2 flex h-9 -translate-x-1/2 items-center gap-1 rounded-full border border-line bg-paper pr-3.5 pl-2.5 text-sm font-semibold whitespace-nowrap text-ink shadow-[0_2px_6px_rgb(0_0_0/12%)] active:scale-95 ${popKey ? 'pop' : ''}`}
           >
-            <Plus size={16} strokeWidth={3} aria-hidden /> Agregar
+            <Plus size={15} strokeWidth={2.75} aria-hidden /> Agregar
           </button>
         )}
       </div>

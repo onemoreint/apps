@@ -14,7 +14,7 @@ export function NoticeScreen({ icon, title, children, action }: Props) {
       <span className="text-5xl" aria-hidden>
         {icon}
       </span>
-      <h1 className="mt-4 font-display text-3xl leading-tight font-extrabold">{title}</h1>
+      <h1 className="mt-4 text-3xl leading-tight font-semibold">{title}</h1>
       {children && <div className="mt-3 text-lg text-ink-2">{children}</div>}
       {action && <div className="mt-8">{action}</div>}
     </main>

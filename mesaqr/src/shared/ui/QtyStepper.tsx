@@ -24,7 +24,7 @@ export function QtyStepper({ value, onChange, onRemove, label, size = 'md' }: Pr
       >
         {canRemove ? <Trash2 size={18} /> : <Minus size={18} />}
       </button>
-      <span className="min-w-8 text-center font-display text-lg font-bold tabular-nums" aria-live="polite">
+      <span className="min-w-8 text-center text-lg font-semibold tabular-nums" aria-live="polite">
         {value}
       </span>
       <button

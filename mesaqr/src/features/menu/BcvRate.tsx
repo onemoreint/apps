@@ -43,9 +43,9 @@ export function useBcvRate() {
 
 export function BcvRate({ rate, menuRate }: { rate: BcvQuote | null | undefined; menuRate: number | null }) {
   return (
-    <aside aria-label="Tipo de cambio del dólar" className="mx-4 mt-3 rounded-xl bg-shelf px-3 py-2 text-sm">
+    <aside aria-label="Tipo de cambio del dólar" className="mx-4 mt-3 rounded-lg border border-line-soft px-3 py-2 text-[13px] sm:mx-6">
       <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <a href="https://bcv.today/dolar-bcv/" target="_blank" rel="noopener" className="font-bold underline underline-offset-2">
+        <a href="https://bcv.today/dolar-bcv/" target="_blank" rel="noopener" className="font-semibold underline underline-offset-2">
           Dólar BCV
         </a>
         <span role="status" className="tabular-nums">

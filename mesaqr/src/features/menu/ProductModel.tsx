@@ -15,7 +15,7 @@ export default function ProductModel({ src, name }: { src: string; name: string 
   if (failed) return <p role="status">La vista 3D no está disponible. Puedes consultar la foto del plato.</p>;
 
   return (
-    <div className="mt-3 rounded-2xl bg-shelf">
+    <div className="mt-3 rounded-[14px] bg-shelf">
       {createElement('model-viewer', {
         ref: viewer,
         src,

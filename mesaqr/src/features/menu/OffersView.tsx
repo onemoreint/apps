@@ -14,11 +14,11 @@ interface Props {
 export function OffersView({ idx, products, qtyInCart, onOpen, onQuickAdd }: Props) {
   const { business } = idx.menu;
   return (
-    <section className="px-4 pt-6" aria-labelledby="offers-title">
-      <h1 id="offers-title" className="font-display text-[1.875rem] leading-tight font-extrabold tracking-tight">
+    <section className="px-4 pt-6 sm:px-6" aria-labelledby="offers-title">
+      <h1 id="offers-title" className="text-[28px] leading-tight font-bold tracking-[-0.02em]">
         🔥 Ofertas
       </h1>
-      <div className="divide-y divide-line">
+      <div className="divide-y divide-line-soft">
         {products.map((p) => (
           <ProductRow
             key={p.id}

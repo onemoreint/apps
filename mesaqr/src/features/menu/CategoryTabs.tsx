@@ -24,7 +24,7 @@ export function CategoryTabs({ categories, active, onSelect }: Props) {
   }, [active]);
 
   return (
-    <nav ref={navRef} aria-label="Categorías" className="no-scrollbar flex gap-2 overflow-x-auto px-4 py-3">
+    <nav ref={navRef} aria-label="Categorías" className="no-scrollbar flex gap-7 overflow-x-auto px-4 pt-2 sm:px-6">
       {categories.map((c) => {
         const on = c.id === active;
         return (
@@ -34,15 +34,11 @@ export function CategoryTabs({ categories, active, onSelect }: Props) {
             data-cat={c.id}
             onClick={() => onSelect(c.id)}
             aria-current={on ? 'true' : undefined}
-            className={`h-11 shrink-0 rounded-full px-4 font-display font-semibold whitespace-nowrap transition-colors ${
-              on ? 'bg-ink text-white' : 'bg-shelf text-ink'
-            }`}
+            className="air-tab shrink-0"
           >
-            {c.emoji && (
-              <span className="mr-1.5" aria-hidden>
-                {c.emoji}
-              </span>
-            )}
+            <span className="air-tab-icon" aria-hidden>
+              {c.emoji || '🍽️'}
+            </span>
             {c.name}
           </button>
         );

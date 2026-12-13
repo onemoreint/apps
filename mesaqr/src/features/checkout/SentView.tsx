@@ -19,12 +19,12 @@ export function SentView({ order, onContinue }: Props) {
     <div className="fixed inset-0 z-40 overflow-y-auto bg-paper" role="dialog" aria-modal="true" aria-labelledby="sent-title">
       <div className="mx-auto flex min-h-full max-w-md flex-col px-6 pt-16 pb-8">
         <CheckCircle2 size={56} className="rise text-send" aria-hidden />
-        <h1 id="sent-title" className="rise mt-4 font-display text-3xl leading-tight font-extrabold">
+        <h1 id="sent-title" className="rise mt-4 text-3xl leading-tight font-semibold">
           {DEMO_MODE ? 'Mensaje preparado para WhatsApp' : 'Pedido registrado. Envíalo por WhatsApp'}
         </h1>
         <p className="mt-3 text-lg text-ink-2">
-          Pedido <strong className="font-display text-ink">#{order.code}</strong> por{' '}
-          <strong className="font-display text-ink">{formatUsd(order.totalUsd)}</strong>
+          Pedido <strong className="text-ink">#{order.code}</strong> por{' '}
+          <strong className="text-ink">{formatUsd(order.totalUsd)}</strong>
           {order.totalBs !== null && <span className="text-ink-3"> (≈ {formatBs(order.totalBs)})</span>}.
         </p>
         {order.totalBs !== null && order.exchangeRate != null && (
@@ -36,11 +36,11 @@ export function SentView({ order, onContinue }: Props) {
           </p>
         )}
         {order.priceChanged && (
-          <p role="alert" className="mt-4 rounded-2xl bg-mustard/40 px-4 py-3 text-sm font-medium">
+          <p role="alert" className="mt-4 rounded-[14px] bg-shelf px-4 py-3 text-sm font-medium">
             Algunos precios cambiaron mientras elegías. El total de arriba es el actualizado.
           </p>
         )}
-        <p className="mt-6 rounded-2xl bg-shelf px-4 py-3">
+        <p className="mt-6 rounded-[14px] bg-shelf px-4 py-3">
           {order.table && <strong className="block">Mesa {order.table}</strong>}
           Pulsa <strong>Enviar</strong> en WhatsApp para que el restaurante lo reciba y te confirme.
         </p>
@@ -48,11 +48,11 @@ export function SentView({ order, onContinue }: Props) {
         <div className="mt-auto space-y-3 pt-10">
           <a
             href={order.link}
-            className="flex h-14 w-full items-center justify-center gap-2 rounded-full bg-send font-display text-lg font-bold text-white"
+            className="flex h-14 w-full items-center justify-center gap-2 rounded-lg bg-send text-lg font-semibold text-white"
           >
             <WhatsAppGlyph /> Abrir WhatsApp
           </a>
-          <button type="button" onClick={onContinue} className="h-12 w-full rounded-full bg-shelf font-display font-bold">
+          <button type="button" onClick={onContinue} className="h-12 w-full rounded-full bg-shelf font-semibold">
             Agregar otro pedido
           </button>
         </div>

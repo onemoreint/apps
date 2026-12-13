@@ -13,7 +13,7 @@ export function Price({ usd, rate, showBs, className = '', strong }: Props) {
   const bs = bsLabel(usd, rate, showBs);
   return (
     <span className={`inline-flex flex-col leading-tight ${className}`}>
-      <span className={`font-display tabular-nums ${strong ? 'text-xl font-extrabold' : 'text-lg font-bold'}`}>{formatUsd(usd)}</span>
+      <span className={`tabular-nums ${strong ? 'text-xl font-semibold' : 'text-lg font-semibold'}`}>{formatUsd(usd)}</span>
       {bs && <span className="text-xs whitespace-nowrap text-ink-3 tabular-nums">{bs}</span>}
     </span>
   );

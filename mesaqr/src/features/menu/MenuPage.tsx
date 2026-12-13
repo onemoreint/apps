@@ -305,7 +305,7 @@ export default function MenuPage() {
               setStatus('loading');
               void load();
             }}
-            className="h-12 rounded-full bg-ink px-6 font-display font-bold text-white"
+            className="h-12 rounded-full bg-ink px-6 font-semibold text-white"
           >
             Intentar de nuevo
           </button>
@@ -341,11 +341,11 @@ export default function MenuPage() {
 
         {current === 'menu' && (
           <>
-            <div className="px-4 pt-6 pb-1">
-              <h1 className="font-display text-[1.875rem] leading-tight font-extrabold tracking-tight">Menú</h1>
+            <div className="px-4 pt-6 pb-1 sm:px-6">
+              <h1 className="text-[28px] leading-tight font-bold tracking-[-0.02em]">Menú</h1>
               <p className="text-ink-2">{business.name}</p>
             </div>
-            <div className="sticky top-0 z-20 mt-2 border-b border-line bg-paper/95 backdrop-blur">
+            <div className="sticky top-0 z-20 mt-2 border-b border-line-soft bg-paper shadow-[0_1px_2px_rgb(0_0_0/4%)]">
               <CategoryTabs categories={categories.filter((category) => idx.byCategory.get(category.id)?.length)} active={activeCat} onSelect={(id) => scrollToCategory(id, true)} />
             </div>
             <main>
@@ -360,13 +360,13 @@ export default function MenuPage() {
                       if (el) sectionsRef.current.set(c.id, el);
                       else sectionsRef.current.delete(c.id);
                     }}
-                    className="scroll-mt-[4.5rem] px-4 pt-6"
+                    className="scroll-mt-[5.5rem] px-4 pt-8 sm:px-6"
                     aria-labelledby={`cat-${c.id}`}
                   >
-                    <h2 id={`cat-${c.id}`} className="font-display text-2xl font-extrabold tracking-tight">
+                    <h2 id={`cat-${c.id}`} className="text-[22px] font-semibold tracking-[-0.02em]">
                       {c.name}
                     </h2>
-                    <div className="divide-y divide-line">
+                    <div className="divide-y divide-line-soft">
                       {products.map((p, pi) => (
                         <ProductRow
                           key={p.id}
@@ -389,8 +389,8 @@ export default function MenuPage() {
 
         {current === 'ofertas' && <OffersView idx={idx} products={offerList} qtyInCart={qtyInCart} onOpen={open} onQuickAdd={(p) => quickAdd(p)} />}
 
-        <footer className="mt-10 space-y-2 px-4 text-sm text-ink-2">
-          <a href={waLink(business.whatsapp, `Hola ${business.name}, tengo una consulta.`)} className="flex items-center gap-2 font-semibold text-send">
+        <footer className="mt-12 space-y-2 border-t border-line-soft bg-shelf px-4 pt-8 pb-6 text-sm text-ink-2 sm:px-6">
+          <a href={waLink(business.whatsapp, `Hola ${business.name}, tengo una consulta.`)} className="flex items-center gap-2 font-semibold text-ink underline-offset-2 hover:underline">
             <MessageCircle size={16} aria-hidden /> WhatsApp {displayPhone(business.whatsapp)}
           </a>
           {business.address && (

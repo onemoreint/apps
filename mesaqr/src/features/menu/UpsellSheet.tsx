@@ -16,7 +16,7 @@ export function UpsellSheet({ products, onPick, onClose }: Props) {
       onClose={onClose}
       title="🍟 Completa tu pedido"
       footer={
-        <button type="button" onClick={onClose} className="h-12 w-full rounded-full bg-shelf font-display font-bold">
+        <button type="button" onClick={onClose} className="h-12 w-full rounded-full bg-shelf font-semibold">
           No, gracias
         </button>
       }

@@ -6,7 +6,7 @@
    1. DATOS FICTICIOS Y REGLAS CENTRALIZADAS
    ===================================================================== */
 const STORE_KEY = 'acuantioquia-smart-demo';
-const STORE_VERSION = 5;
+const STORE_VERSION = 6;
 const TZ = 'America/Bogota';
 const MIN = 60000;
 

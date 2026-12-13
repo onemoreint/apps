@@ -537,6 +537,7 @@ html.fx .rv:not(.in){opacity:0;transform:translateY(22px)}
 @media (max-width:760px){.g-item{grid-template-columns:1fr}.g-fields,.g-crop{grid-template-columns:1fr}}
 .inv-list{list-style:none;margin:10px 0;padding:0;display:grid;gap:10px}
 .inv-row{padding:12px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;align-items:end}
+.inv-origin{grid-column:1/-1}
 @media (max-width:760px){.inv-row{grid-template-columns:1fr}}
 
 @media (prefers-reduced-motion:reduce){
@@ -913,7 +914,7 @@ html.fx .rv:not(.in){opacity:0;transform:translateY(22px)}
 
     <section class="inv" aria-labelledby="inv-t">
       <h2 id="inv-t" class="h3" style="font-size:20px;margin-top:28px">Inventario para migrar la galería actual</h2>
-      <p class="small muted">Antes de publicar cualquier foto de la galería actual, confirma el original y el permiso de uso. Guarda los originales separados de las versiones optimizadas, por ejemplo en carpetas <b>originales</b> y <b>web</b>.</p>
+      <p class="small muted">Precargado con las 9 imágenes de la galería actual de acueducto. Para la reunión puedes descargarlas y cargarlas arriba con «Seleccionar fotos»: quedan solo en este navegador. Antes de publicar cualquier foto de la galería actual, confirma el original y el permiso de uso. Guarda los originales separados de las versiones optimizadas, por ejemplo en carpetas <b>originales</b> y <b>web</b>.</p>
       <ul class="inv-list" id="inv-list"></ul>
       <div class="action-bar"><button class="btn btn-ghost btn-sm" id="inv-add" type="button">Agregar fila</button><button class="btn btn-ghost btn-sm" id="inv-csv" type="button">Descargar inventario (CSV)</button></div>
     </section>
@@ -1055,7 +1056,7 @@ html.fx .rv:not(.in){opacity:0;transform:translateY(22px)}
    1. DATOS FICTICIOS Y REGLAS CENTRALIZADAS
    ===================================================================== */
 const STORE_KEY = 'acuantioquia-smart-demo';
-const STORE_VERSION = 5;
+const STORE_VERSION = 6;
 const TZ = 'America/Bogota';
 const MIN = 60000;
 
@@ -2216,10 +2217,18 @@ const G_SEEDS = [
   { id: 'g9', art: 'comunidad', cat: 'Comunidad', title: 'Siembra junto a la quebrada', sector: 'rioclaro', date: '2026-11-25',
     desc: 'Jornada comunitaria de siembra en la ribera de una quebrada ilustrada.', alt: 'Ilustración de personas sembrando árboles a la orilla de una quebrada' }
 ];
+/* Inventario inicial: las 9 imágenes de la galería actual de acuantioquia.com/acueducto (solo referencias, no se descargan).
+   En el sitio aparecen con texto alternativo vacío. Se publican solo con original y permiso confirmados. */
 const G_INVENTORY = [
-  { origen: 'acuantioquia.com/acueducto · foto 1', servicio: 'Acueducto', titulo: '', alt: '', autorizacion: 'Pendiente', revision: 'Por revisar' },
-  { origen: 'acuantioquia.com/acueducto · foto 2', servicio: 'Acueducto', titulo: '', alt: '', autorizacion: 'Pendiente', revision: 'Por revisar' },
-  { origen: 'acuantioquia.com/acueducto · foto 3', servicio: 'Acueducto', titulo: '', alt: '', autorizacion: 'Pendiente', revision: 'Por revisar' }
+  { origen: 'https://acuantioquia.com/wp-content/uploads/2026/01/Diseno-sin-titulo-2026-01-19T083323.905.png', servicio: 'Acueducto', titulo: 'Galería de acueducto · imagen 1', alt: '', autorizacion: 'Pendiente', revision: 'Por revisar' },
+  { origen: 'https://acuantioquia.com/wp-content/uploads/2026/01/Diseno-sin-titulo-2026-01-19T083417.594.png', servicio: 'Acueducto', titulo: 'Galería de acueducto · imagen 2', alt: '', autorizacion: 'Pendiente', revision: 'Por revisar' },
+  { origen: 'https://acuantioquia.com/wp-content/uploads/2026/01/Diseno-sin-titulo-2026-01-19T083543.602.png', servicio: 'Acueducto', titulo: 'Galería de acueducto · imagen 3', alt: '', autorizacion: 'Pendiente', revision: 'Por revisar' },
+  { origen: 'https://acuantioquia.com/wp-content/uploads/2026/01/PORTAFOLIO-ANTIOQUENA-DE-AGUAS-Y-ASEO.pdf-6-1024x577.png', servicio: 'Acueducto', titulo: 'Galería de acueducto · imagen 4', alt: '', autorizacion: 'Pendiente', revision: 'Por revisar' },
+  { origen: 'https://acuantioquia.com/wp-content/uploads/2026/01/PORTAFOLIO-ANTIOQUENA-DE-AGUAS-Y-ASEO.pdf-7-1024x577.png', servicio: 'Acueducto', titulo: 'Galería de acueducto · imagen 5', alt: '', autorizacion: 'Pendiente', revision: 'Por revisar' },
+  { origen: 'https://acuantioquia.com/wp-content/uploads/2026/01/PORTAFOLIO-ANTIOQUENA-DE-AGUAS-Y-ASEO.pdf-8-1024x577.png', servicio: 'Acueducto', titulo: 'Galería de acueducto · imagen 6', alt: '', autorizacion: 'Pendiente', revision: 'Por revisar' },
+  { origen: 'https://acuantioquia.com/wp-content/uploads/2026/01/PORTAFOLIO-ANTIOQUENA-DE-AGUAS-Y-ASEO.pdf-9-1024x577.png', servicio: 'Acueducto', titulo: 'Galería de acueducto · imagen 7', alt: '', autorizacion: 'Pendiente', revision: 'Por revisar' },
+  { origen: 'https://acuantioquia.com/wp-content/uploads/2026/01/PORTAFOLIO-ANTIOQUENA-DE-AGUAS-Y-ASEO.pdf-3-1024x577.png', servicio: 'Acueducto', titulo: 'Galería de acueducto · imagen 8', alt: '', autorizacion: 'Pendiente', revision: 'Por revisar' },
+  { origen: 'https://acuantioquia.com/wp-content/uploads/2026/01/PORTAFOLIO-ANTIOQUENA-DE-AGUAS-Y-ASEO.pdf-2-1024x577.png', servicio: 'Acueducto', titulo: 'Galería de acueducto · imagen 9', alt: '', autorizacion: 'Pendiente', revision: 'Por revisar' }
 ];
 
 /* ---------- Ilustraciones SVG propias ---------- */
@@ -2670,7 +2679,7 @@ function renderInventory() {
   box.textContent = '';
   S.gallery.inventory.forEach((r, i) => {
     const fid = (k) => 'inv-' + i + '-' + k;
-    const inp = (k, label, max) => { const el = h('input', { class: 'input', id: fid(k), maxlength: String(max), value: r[k] || '' }); el.addEventListener('input', () => { r[k] = el.value; save(); }); return h('div', { class: 'field' }, h('label', { for: fid(k) }, label), el); };
+    const inp = (k, label, max) => { const el = h('input', { class: 'input', id: fid(k), maxlength: String(max), value: r[k] || '' }); el.addEventListener('input', () => { r[k] = el.value; save(); }); return h('div', { class: 'field' + (k === 'origen' ? ' inv-origin' : '') }, h('label', { for: fid(k) }, label), el); };
     const sel = (k, label, opts) => { const el = h('select', { class: 'input', id: fid(k) }, opts.map((o) => h('option', null, o))); el.value = r[k]; el.addEventListener('change', () => { r[k] = el.value; save(); }); return h('div', { class: 'field' }, h('label', { for: fid(k) }, label), el); };
     box.appendChild(h('li', { class: 'card inv-row' },
       inp('origen', 'Origen', 120), sel('servicio', 'Servicio', GCATS), inp('titulo', 'Título', 80), inp('alt', 'Texto alternativo', 200),

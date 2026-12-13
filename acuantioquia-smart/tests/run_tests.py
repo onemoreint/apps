@@ -252,7 +252,7 @@ with sync_playwright() as pw:
     p.click('.tab[data-go="aqua"]'); say(p, 'hay una fuga'); chip(p, 'Centro Demo'); chip(p, 'Esquina del parque'); chip(p, 'Confirmar')
     p.reload(); p.wait_for_timeout(150)
     keys = p.evaluate('Object.keys(localStorage)')
-    check('[5] Estado persistido con clave propia y versión', ncases(p) == 9 and keys == ['acuantioquia-smart-demo'] and p.evaluate("JSON.parse(localStorage.getItem('acuantioquia-smart-demo')).v") == 5)
+    check('[5] Estado persistido con clave propia y versión', ncases(p) == 9 and keys == ['acuantioquia-smart-demo'] and p.evaluate("JSON.parse(localStorage.getItem('acuantioquia-smart-demo')).v") == 6)
     ctx.close()
 
     # ---------- 6. Propuesta imprimible A4 y ausencia de conexiones externas ----------
@@ -428,10 +428,10 @@ with sync_playwright() as pw:
     check('[7] Cero imágenes muestra un mensaje en lugar del carrusel', 'Aún no hay fotos publicadas' in zero and p.locator(CAR + ' .car-body').is_hidden(), zero)
     # Inventario editable y CSV
     p.click('.tab[data-go="galeria"]'); p.wait_for_timeout(100)
-    p.click('#inv-add'); p.fill('#inv-3-titulo', 'Foto de red nueva'); p.select_option('#inv-3-autorizacion', 'Confirmada')
+    p.click('#inv-add'); p.fill('#inv-9-titulo', 'Foto de red nueva'); p.select_option('#inv-9-autorizacion', 'Confirmada')
     with p.expect_download() as dl: p.click('#inv-csv')
     csv = open(dl.value.path(), encoding='utf-8-sig').read()
-    check('[7] Inventario editable de la galería actual con descarga CSV', 'Foto de red nueva' in csv and 'Autorización' in csv and csv.count('\n') == 4, csv.splitlines()[0])
+    check('[7] Inventario editable de la galería actual con descarga CSV', 'Foto de red nueva' in csv and 'Autorización' in csv and csv.count('\n') == 10 and 'PORTAFOLIO-ANTIOQUENA-DE-AGUAS-Y-ASEO.pdf-6' in csv, csv.splitlines()[0])
     # Restablecer borra solo los archivos propios
     p.click('.tab[data-go="panel"]'); p.click('#reset-demo'); p.click('#dlg-ok'); p.wait_for_timeout(500)
     dbs = p.evaluate('indexedDB.databases().then(l=>l.map(d=>d.name))')

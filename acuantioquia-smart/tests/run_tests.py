@@ -1,0 +1,306 @@
+#!/usr/bin/env python3
+"""Pruebas end-to-end de la demo Acuantioquia Smart con Playwright (Chromium headless).
+Uso: python3 tests/run_tests.py   (desde la carpeta del proyecto, tras python3 build.py)"""
+import json, pathlib, re, sys, time
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parent.parent
+URL = (ROOT / 'index.html').as_uri()
+SHOTS = ROOT / 'tests/.out'; SHOTS.mkdir(parents=True, exist_ok=True)
+results = []
+
+def check(name, cond, detail=''):
+    results.append((name, bool(cond), detail))
+    print(('PASS ' if cond else 'FAIL ') + name + (f' — {detail}' if detail else ''))
+
+def metrics(p): return p.evaluate('window.__AQ.metrics()')
+def ncases(p): return p.evaluate('window.__AQ.state().cases.length')
+def say(p, text):
+    p.fill('#chat-input', text); p.press('#chat-input', 'Enter'); p.wait_for_timeout(60)
+def chip(p, label):
+    p.locator('#quick .qr', has_text=label).first.click(); p.wait_for_timeout(500)
+def last_aqua(p): return p.locator('#log .msg.aqua').last.inner_text()
+def log_text(p): return p.locator('#log').inner_text()
+
+with sync_playwright() as pw:
+    browser = pw.chromium.launch()
+    external, errors = [], []
+
+    def new_page(w, h=900, ctx_opts=None):
+        ctx = browser.new_context(viewport={'width': w, 'height': h}, **(ctx_opts or {}))
+        page = ctx.new_page()
+        page.on('request', lambda r: external.append(r.url) if not r.url.startswith(('file:', 'data:', 'about:')) else None)
+        page.on('pageerror', lambda e: errors.append(str(e)))
+        page.on('console', lambda m: errors.append(m.text) if m.type == 'error' else None)
+        page.goto(URL); page.wait_for_timeout(200)
+        return ctx, page
+
+    # ---------- 1. Responsive: sin desplazamiento horizontal y botones operativos ----------
+    for w in (360, 768, 1440):
+        ctx, p = new_page(w, 800)
+        overflow = {}
+        for v in ('portal', 'aqua', 'panel', 'propuesta'):
+            p.click(f'.tab[data-go="{v}"]'); p.wait_for_timeout(150)
+            if v == 'panel':
+                p.locator('.case-item').first.click(); p.wait_for_timeout(150)
+            ov = p.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')
+            wide = p.evaluate('''[...document.querySelectorAll('.view.active *')].filter(e=>{const r=e.getBoundingClientRect();return r.width>0 && r.right>innerWidth+1 && getComputedStyle(e).position!=='fixed' && !e.closest('.log,.convo,.quick,.case-list,svg')}).slice(0,3).map(e=>e.tagName+'.'+e.className)''')
+            overflow[v] = (ov, wide)
+            p.screenshot(path=str(SHOTS / f'{w}-{v}.png'), full_page=(v != 'aqua'))
+        check(f'[1] {w}px sin desplazamiento horizontal en las 4 vistas', all(o[0] <= 0 and not o[1] for o in overflow.values()), json.dumps(overflow, ensure_ascii=False))
+        # Altura mínima de 44 px en botones visibles del portal y del chat
+        p.click('.tab[data-go="portal"]')
+        small = p.evaluate('''[...document.querySelectorAll('.view.active button, .demo-bar button')].filter(b=>b.offsetParent && b.getBoundingClientRect().height<44).map(b=>b.textContent.trim().slice(0,30))''')
+        p.click('.tab[data-go="aqua"]')
+        small += p.evaluate('''[...document.querySelectorAll('#chat button')].filter(b=>b.offsetParent && b.getBoundingClientRect().height<44).map(b=>b.textContent.trim().slice(0,30))''')
+        check(f'[1] {w}px botones de al menos 44 px', not small, str(small))
+        # El compositor del chat queda dentro de la pantalla
+        box = p.locator('#chat-input').bounding_box()
+        check(f'[1] {w}px compositor del chat visible en pantalla', box and box['y'] + box['height'] <= 800, str(box))
+        ctx.close()
+
+    # Todos los botones visibles del portal abren su flujo sin errores
+    ctx, p = new_page(390, 844)
+    n_err = len(errors)
+    starts = p.locator('#view-portal [data-start]').count()
+    for i in range(starts):
+        p.click('.tab[data-go="portal"]'); p.wait_for_timeout(80)
+        b = p.locator('#view-portal [data-start]').nth(i)
+        if not b.is_visible():
+            p.click('#tab-pro'); p.wait_for_timeout(50)
+        if b.is_visible():
+            b.click(); p.wait_for_timeout(120)
+            assert p.evaluate('document.body.dataset.view') == 'aqua'
+    p.click('.tab[data-go="portal"]')
+    for sel in ['#notice-filter']:
+        for val in ['rioclaro', 'parque', '']:
+            p.select_option(sel, val); p.wait_for_timeout(50)
+    p.select_option('#notice-filter', 'parque')
+    quiet = 'Sin novedades en Parque Demo' in p.locator('#notice-list').inner_text()
+    p.select_option('#notice-filter', 'rioclaro')
+    p.locator('#notice-list button').first.click()
+    det = p.locator('#notice-list .details').first.is_visible()
+    fab_hidden_top = p.evaluate("(scrollTo(0,0), new Promise(r=>setTimeout(()=>r(document.querySelector('.fab').classList.contains('away')),300)))")
+    p.locator('#atencion').scroll_into_view_if_needed(); p.wait_for_timeout(300)
+    p.click('.fab'); p.wait_for_timeout(100)
+    check('[1] Botones del portal, filtro de avisos, detalles y botón AQUA funcionan',
+          len(errors) == n_err and starts >= 9 and quiet and det and fab_hidden_top and p.evaluate('document.body.dataset.view') == 'aqua',
+          f'{starts} accesos probados, sector sin novedades={quiet}, detalle={det}, flotante oculto sobre los accesos={fab_hidden_top}')
+    # Formulario de contacto con opciones ficticias
+    p.click('.tab[data-go="portal"]')
+    before = ncases(p)
+    p.click('#contact-form button[type=submit]')
+    err_vis = p.locator('#cf-err').is_visible()
+    p.select_option('#cf-motivo', 'pqrsd'); p.select_option('#cf-sector', 'centro'); p.select_option('#cf-msg', index=2)
+    p.click('#contact-form button[type=submit]'); p.wait_for_timeout(100)
+    check('[1] Formulario de contacto valida y crea caso de prueba', err_vis and ncases(p) == before + 1, p.locator('#cf-result').inner_text()[:80])
+    ctx.close()
+
+    # ---------- 2. Recorrido principal: fuga, caso prioritario, doble clic sin duplicar ----------
+    ctx, p = new_page(1440, 900)
+    p.click('.tab[data-go="aqua"]')
+    m0, c0 = metrics(p), ncases(p)
+    say(p, 'Hay una fuga frente a mi casa')
+    t = last_aqua(p)
+    check('[2] AQUA responde con aviso de simulación y pide sector', 'no avisa a la empresa' in t and 'canales oficiales de emergencia' in t and 'sector de ejemplo' in t, t[:120])
+    chip(p, 'Mirador Demo')
+    check('[2] Pregunta el punto de la fuga', '¿En qué punto se observa la fuga?' in last_aqua(p))
+    chip(p, 'Entrada del conjunto')
+    t = last_aqua(p)
+    check('[2] Resumen de confirmación', 'Fuga en Mirador Demo, entrada del conjunto. ¿Confirmas la creación del caso de prueba?' in t, t[:120])
+    p.locator('#quick .qr', has_text='Confirmar').first.dblclick(); p.wait_for_timeout(300)
+    say(p, 'confirmar')  # tercer intento por texto
+    m1, c1 = metrics(p), ncases(p)
+    code = p.evaluate('window.__AQ.state().chat.activeCaseId')
+    check('[2] Doble clic + texto «confirmar» crean un solo caso', c1 == c0 + 1, f'{c0} → {c1}, código {code}')
+    check('[2] Suma un caso abierto y uno prioritario', m1['open'] == m0['open'] + 1 and m1['priorityPending'] == m0['priorityPending'] + 1, f"abiertos {m0['open']}→{m1['open']}, prioritarios {m0['priorityPending']}→{m1['priorityPending']}")
+    check('[2] Mensaje de caso creado con código único', f'Caso de prueba {code} creado. Puedes consultar su estado o hablar con un asesor.' in log_text(p))
+    # Transferir a asesor reutiliza el caso
+    chip(p, 'Hablar con un asesor')
+    c2 = ncases(p)
+    chip_ok = 'no tendrás que repetir tu historia' in log_text(p)
+    check('[2] Transferencia a asesor reutiliza el mismo caso', c2 == c1 and chip_ok and p.evaluate(f"window.__AQ.state().cases.find(c=>c.id==='{code}').handoff"))
+    check('[2] Estado de espera visible', 'En espera de un asesor' in p.locator('#chat-status').inner_text())
+    p.screenshot(path=str(SHOTS / 'flow-1-chat-caso.png'))
+
+    # ---------- 3. Panel: tomar, nota interna, responder; usuario ve solo lo público ----------
+    p.click('.tab[data-go="panel"]'); p.wait_for_timeout(100)
+    p.fill('#f-q', code.split('-')[-1]); p.wait_for_timeout(100)
+    items = p.locator('.case-item').count()
+    p.locator('.case-item').first.click(); p.wait_for_timeout(100)
+    convo = p.locator('#d-convo').inner_text()
+    check('[3] Búsqueda por código y el asesor ve la conversación completa', items == 1 and 'Hay una fuga frente a mi casa' in convo and 'Entrada del conjunto' in convo)
+    p.click('#act-take'); p.wait_for_timeout(100)
+    check('[3] Tomar el caso lo pasa a Asignado', p.evaluate(f"window.__AQ.state().cases.find(c=>c.id==='{code}').status") == 'asignado')
+    p.check('input[name=mode][value=note]', force=True); p.fill('#reply-text', 'NOTA-SECRETA revisar válvula 3'); p.click('#reply-send'); p.wait_for_timeout(100)
+    p.check('input[name=mode][value=public]', force=True); p.fill('#reply-text', 'Hola, ya revisamos tu reporte y una cuadrilla de ejemplo va a verificar.'); p.click('#reply-send'); p.wait_for_timeout(100)
+    st = p.evaluate(f"window.__AQ.state().cases.find(c=>c.id==='{code}').status")
+    badge = p.locator('#aqua-badge').inner_text() if p.locator('#aqua-badge').is_visible() else '0'
+    p.screenshot(path=str(SHOTS / 'flow-2-panel.png'), full_page=True)
+    p.click('.tab[data-go="aqua"]'); p.wait_for_timeout(100)
+    lt = log_text(p)
+    check('[3] El usuario ve la respuesta pública y el cambio de estado', 'cuadrilla de ejemplo va a verificar' in lt and 'En gestión' in lt and st == 'en_gestion', f'insignia de no leídos={badge}')
+    check('[3] La nota interna no aparece en la vista del usuario', 'NOTA-SECRETA' not in lt and 'NOTA-SECRETA' not in p.locator('#view-aqua').inner_text())
+    say(p, '¿Cómo va mi caso?')
+    lt = log_text(p)
+    track = p.locator('#log .mcard').last.inner_text()
+    check('[3] Consultar el mismo código muestra historial público', code in track and 'En gestión' in track and 'NOTA-SECRETA' not in track, track[:140].replace('\n', ' | '))
+    p.screenshot(path=str(SHOTS / 'flow-3-chat-respuesta.png'))
+
+    # ---------- 4. Resolver, reabrir, indicadores y restablecer ----------
+    p.click('.tab[data-go="panel"]'); p.wait_for_timeout(100)
+    m_before = metrics(p)
+    p.click('#act-resolve'); p.click('#resolve-ok'); p.wait_for_timeout(80)
+    req = p.locator('#resolve-err').is_visible() and p.evaluate(f"window.__AQ.state().cases.find(c=>c.id==='{code}').status") != 'resuelto'
+    check('[4] Resolver exige resumen de solución', req)
+    p.fill('#resolve-text', 'Se reparó la tubería de ejemplo en la entrada del conjunto.'); p.click('#resolve-ok'); p.wait_for_timeout(100)
+    m_res = metrics(p)
+    check('[4] Resolver actualiza indicadores', m_res['resolved'] == m_before['resolved'] + 1 and m_res['open'] == m_before['open'] - 1 and m_res['priorityPending'] == m_before['priorityPending'] - 1,
+          f'{m_before} → {m_res}')
+    shown = p.locator('#metrics').inner_text()
+    check('[4] Métricas etiquetadas como simuladas con tamaño de muestra', shown.count('Simulado') == 4 and f"n = {m_res['n']}" in shown, shown.replace('\n', ' | ')[:200])
+    p.click('#act-reopen'); p.wait_for_timeout(100)
+    m_re = metrics(p)
+    check('[4] Reabrir actualiza indicadores', m_re['resolved'] == m_before['resolved'] and m_re['open'] == m_before['open'])
+    # Mediana: verificar cálculo y exclusiones
+    med = p.evaluate('''(()=>{const A=window.__AQ;const cs=A.state().cases;const w=cs.filter(c=>c.firstHumanAt).map(c=>c.firstHumanAt-c.createdAt);return {n:w.length,m:A.median(w),noReply:cs.filter(c=>!c.firstHumanAt).length}})()''')
+    check('[4] Mediana excluye casos sin respuesta humana', med['n'] == m_re['n'] and med['noReply'] > 0, json.dumps(med))
+    p.click('.tab[data-go="aqua"]'); p.wait_for_timeout(50)
+    check('[4] El usuario ve resolución y reapertura en el chat', 'fue resuelto' in log_text(p) and 'Resumen de la solución' in log_text(p))
+    p.click('.tab[data-go="panel"]')
+    p.click('#reset-demo'); p.wait_for_timeout(100)
+    dlg = p.locator('#confirm-dlg').is_visible()
+    p.click('#dlg-ok'); p.wait_for_timeout(150)
+    st0 = p.evaluate('window.__AQ.state()')
+    check('[4] Restablecer pide confirmación y vuelve al estado inicial', dlg and len(st0['cases']) == 8 and st0['billing']['DEMO-101']['balance'] == 48500 and len(st0['chat']['log']) == 1,
+          f"casos={len(st0['cases'])}, mensajes={len(st0['chat']['log'])}")
+    m_init = metrics(p)
+    check('[4] Métricas iniciales coherentes', m_init == {'open': 6, 'priorityPending': 2, 'resolved': 2, 'median': 18 * 60000, 'n': 5}, json.dumps(m_init))
+    ctx.close()
+
+    # ---------- 5. Pago simulado y código inexistente ----------
+    ctx, p = new_page(390, 844)
+    p.click('.tab[data-go="aqua"]')
+    say(p, 'CUANTO DEBO')
+    chip(p, 'DEMO-101')
+    inv = p.locator('#log .mcard').last.inner_text()
+    check('[5] «¿Cuánto debo?» sin tildes muestra factura de $48.500 COP', '$48.500 COP' in inv and 'Noviembre de 2026' in inv and '20 de diciembre de 2026' in inv, inv.replace('\n', ' | ')[:160])
+    say(p, 'Quiero pagar')
+    chip(p, 'Confirmar pago simulado')
+    bal = p.evaluate("window.__AQ.state().billing['DEMO-101'].balance")
+    rc = p.locator('#log .mcard.ok').last.inner_text()
+    check('[5] Pago simulado deja saldo cero y genera comprobante', bal == 0 and 'COMP-DEMO-' in rc, rc.replace('\n', ' | ')[:120])
+    say(p, 'quiero pagar otra vez')
+    again = p.evaluate("window.__AQ.payInvoice('DEMO-101')")
+    nrec = p.evaluate("window.__AQ.state().rseq")
+    check('[5] Se impide el doble pago', again.get('already') and nrec == 501 and 'ya no tiene saldo pendiente' in log_text(p))
+    say(p, '¿Cómo va mi caso?')
+    say(p, 'AQ-DEMO-9999')
+    t1 = last_aqua(p)
+    say(p, 'aq demo 0903')
+    tr = p.locator('#log .mcard').last.inner_text()
+    check('[5] Código inexistente permite corregir la búsqueda', 'No encontré el código AQ-DEMO-9999' in t1 and 'AQ-DEMO-0903' in tr and 'Resuelto' in tr)
+    # Reglas generales del asistente
+    say(p, 'asdf qwer'); say(p, 'zzz')
+    two = 'no logro entenderte' in last_aqua(p) and p.locator('#quick .qr', has_text='Hablar con un asesor').count() == 1
+    check('[5] Dos mensajes no entendidos ofrecen atención humana', two)
+    say(p, 'Se rompió un tubo y hay peligro')
+    emer = p.locator('#log .mcard.emergency').count() == 1
+    say(p, 'Centro'); say(p, 'volver')
+    back_ok = 'Volvamos un paso' in log_text(p) or '¿Qué necesitas hacer?' in last_aqua(p)
+    say(p, 'cancelar')
+    canc = 'cancelé este trámite' in log_text(p) and p.evaluate('window.__AQ.state().chat.step') == 'menu'
+    check('[5] Aviso de peligro primero, volver y cancelar funcionan', emer and back_ok and canc)
+    say(p, 'Necesito reconexión'); chip(p, 'DEMO-101')
+    rec = last_aqua(p)
+    chip(p, 'Confirmar')
+    check('[5] Reconexión sin prometer plazos', 'no confirma la reconexión ni da plazos' in rec.lower() or 'no confirma la reconexión' in rec, rec[:120])
+    say(p, 'Quiero poner una queja'); chip(p, 'Queja'); chip(p, 'Facturación'); chip(p, 'Confirmar')
+    check('[5] PQRSD emite código de prueba sin validez oficial', 'Carece de validez oficial' in log_text(p))
+    say(p, 'No tengo agua'); chip(p, 'Parque Demo')
+    nw = last_aqua(p)
+    check('[5] «No tengo agua» sin aviso ofrece reporte sin atribuir causa', 'No hay avisos activos para Parque Demo' in nw and 'No puedo determinar la causa' in nw)
+    say(p, 'Necesito servicio para una urbanización'); chip(p, 'Acueducto'); chip(p, 'Urbanización residencial'); chip(p, 'Confirmar')
+    check('[5] Caso comercial para urbanización', 'Caso comercial de prueba' in log_text(p))
+    say(p, '<img src=x onerror=alert(1)>')
+    check('[5] El HTML ingresado se muestra como texto', p.locator('#log img').count() == 0 and '<img src=x' in log_text(p))
+    p.screenshot(path=str(SHOTS / 'flow-4-mobile-chat.png'))
+    ctx.close()
+
+    # Almacenamiento bloqueado: la sesión sigue funcionando en memoria
+    ctx = browser.new_context(viewport={'width': 1000, 'height': 800})
+    ctx.add_init_script("Object.defineProperty(window,'localStorage',{get(){throw new Error('bloqueado')}})")
+    p = ctx.new_page(); p.on('pageerror', lambda e: errors.append(str(e)))
+    p.goto(URL); p.wait_for_timeout(150)
+    p.click('.tab[data-go="aqua"]'); say(p, 'hay una fuga'); chip(p, 'Centro Demo'); chip(p, 'Esquina del parque'); chip(p, 'Confirmar')
+    check('[5] Con almacenamiento bloqueado funciona en memoria', ncases(p) == 9 and 'Almacenamiento bloqueado' in p.locator('#toasts').inner_text())
+    ctx.close()
+
+    # Persistencia con clave y versión propias
+    ctx, p = new_page(1000, 800)
+    p.click('.tab[data-go="aqua"]'); say(p, 'hay una fuga'); chip(p, 'Centro Demo'); chip(p, 'Esquina del parque'); chip(p, 'Confirmar')
+    p.reload(); p.wait_for_timeout(150)
+    keys = p.evaluate('Object.keys(localStorage)')
+    check('[5] Estado persistido con clave propia y versión', ncases(p) == 9 and keys == ['acuantioquia-smart-demo'] and p.evaluate("JSON.parse(localStorage.getItem('acuantioquia-smart-demo')).v") == 4)
+    ctx.close()
+
+    # ---------- 6. Propuesta imprimible A4 y ausencia de conexiones externas ----------
+    ctx, p = new_page(1280, 900)
+    p.click('.tab[data-go="propuesta"]')
+    p.fill('#sig-phone', ''); p.fill('#sig-email', '')
+    p.evaluate("document.body.dataset.print='proposal'")
+    p.emulate_media(media='print')
+    over = p.evaluate('''[...document.querySelectorAll('.sheet')].map(s=>[s.scrollHeight,s.clientHeight])''')
+    vis_controls = p.evaluate('''[...document.querySelectorAll('.prop-tools,.demo-bar,.strip,.fab')].filter(e=>getComputedStyle(e).display!=='none').length''')
+    contact_hidden = p.evaluate("document.getElementById('sig-contact').hidden")
+    pdf = SHOTS / 'propuesta.pdf'
+    p.pdf(path=str(pdf), prefer_css_page_size=True, print_background=True)
+    check('[6] Propuesta: cada hoja cabe en A4 sin cortes', all(a <= b + 1 for a, b in over), str(over))
+    check('[6] Controles ocultos al imprimir y contacto vacío oculto', vis_controls == 0 and contact_hidden)
+    p.emulate_media(media='screen'); p.evaluate("delete document.body.dataset.print")
+    p.fill('#sig-phone', '300 000 0000'); p.fill('#sig-email', 'correo@ejemplo.com')
+    check('[6] Firma editable muestra campos cuando se llenan', 'Teléfono: 300 000 0000' in p.locator('#sig-contact').inner_text())
+    p.fill('#sig-phone', ''); p.fill('#sig-email', '')
+    ctx.close()
+    check('[6] Sin peticiones a servicios externos durante todas las pruebas', not external, str(external[:5]))
+    check('[6] Sin errores de JavaScript en consola', not errors, str(errors[:5]))
+    # ---------- 7. Publicación por HTTP (como GitHub Pages): PWA sin conexión ----------
+    import http.server, socketserver, threading, functools
+    handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT.parent))
+    handler.log_message = lambda *a, **k: None
+    srv = socketserver.TCPServer(('127.0.0.1', 0), handler); port = srv.server_address[1]
+    threading.Thread(target=srv.serve_forever, daemon=True).start()
+    ctx = browser.new_context(viewport={'width': 390, 'height': 844})
+    p = ctx.new_page(); http_err = []
+    p.on('pageerror', lambda e: http_err.append(str(e)))
+    p.on('console', lambda m: http_err.append(m.text) if m.type == 'error' else None)
+    p.on('request', lambda r: external.append(r.url) if not r.url.startswith(('file:', 'data:', f'http://127.0.0.1:{port}/')) else None)
+    p.goto(f'http://127.0.0.1:{port}/{ROOT.name}/'); p.wait_for_timeout(300)
+    p.evaluate('navigator.serviceWorker.ready'); p.wait_for_timeout(500)
+    sw = p.evaluate('!!navigator.serviceWorker.controller') or (p.reload() or p.evaluate('!!navigator.serviceWorker.controller'))
+    man = p.evaluate("fetch('manifest.webmanifest').then(r=>r.json()).then(j=>j.name)")
+    ctx.set_offline(True)
+    p.reload(); p.wait_for_timeout(300)
+    p.click('.tab[data-go="aqua"]'); say(p, 'Hay una fuga frente a mi casa')
+    offline_ok = 'no avisa a la empresa' in last_aqua(p)
+    ctx.close(); srv.shutdown()
+    check('[7] Servida por HTTP: manifiesto y service worker activos', sw and man == 'Acuantioquia Smart · Demo', f'sw={sw}, manifest={man}')
+    check('[7] Sin conexión, la app recarga y AQUA responde', offline_ok and not http_err, str(http_err[:3]))
+    check('[6] Sin peticiones a servicios externos (incluida la prueba HTTP)', not external, str(external[:5]))
+    browser.close()
+
+# Páginas del PDF
+try:
+    import subprocess
+    out = subprocess.run(['pdfinfo', str(pdf)], capture_output=True, text=True).stdout
+    pages = int(re.search(r'Pages:\s+(\d+)', out).group(1))
+    size = re.search(r'Page size:\s+(.*)', out).group(1)
+    txt = subprocess.run(['pdftotext', str(pdf), '-'], capture_output=True, text=True).stdout
+    check('[6] PDF de 2 hojas A4 sin texto de controles', pages == 2 and 'A4' in size and 'Guardar como PDF' not in txt and 'Teléfono:' not in txt, f'{pages} páginas, {size}')
+except Exception as e:
+    check('[6] PDF verificado con pdfinfo', False, str(e))
+
+passed = sum(1 for r in results if r[1])
+print(f'\n{passed}/{len(results)} verificaciones aprobadas')
+(SHOTS / 'resultados.json').write_text(json.dumps([{'prueba': n, 'ok': o, 'detalle': d} for n, o, d in results], ensure_ascii=False, indent=1), encoding='utf-8')
+sys.exit(0 if passed == len(results) else 1)

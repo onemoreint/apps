@@ -1,0 +1,50 @@
+name: Acuantioquia Smart · pruebas
+
+# Solo verifica. La demo se publica tal cual desde acuantioquia-smart/ con GitHub Pages.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'acuantioquia-smart/**'
+      - '.github/workflows/acuantioquia-smart-ci.yml'
+  pull_request:
+    paths:
+      - 'acuantioquia-smart/**'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  pruebas:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: acuantioquia-smart
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Sintaxis
+        run: node --check src/app.js && node --check service-worker.js
+
+      - name: index.html coincide con src/
+        run: |
+          python3 build.py
+          git diff --exit-code -- index.html
+
+      - name: Instalar Playwright y poppler
+        run: |
+          pip install playwright
+          python -m playwright install --with-deps chromium
+          sudo apt-get install -y poppler-utils
+
+      - name: Pruebas de extremo a extremo
+        run: python3 tests/run_tests.py

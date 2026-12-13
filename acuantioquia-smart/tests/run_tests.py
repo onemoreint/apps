@@ -59,6 +59,17 @@ with sync_playwright() as pw:
         check(f'[1] {w}px compositor del chat visible en pantalla', box and box['y'] + box['height'] <= 800, str(box))
         ctx.close()
 
+    # Robustez: fuente de respaldo más ancha (como en servidores Linux) a 320 y 360 px
+    for w in (320, 360):
+        ctx, p = new_page(w, 800)
+        p.add_style_tag(content='*{font-family:"DejaVu Sans",Verdana,sans-serif!important}')
+        res = {}
+        for v in ('portal', 'aqua', 'panel', 'propuesta'):
+            p.click(f'.tab[data-go="{v}"]'); p.wait_for_timeout(120)
+            res[v] = p.evaluate('document.documentElement.scrollWidth - document.documentElement.clientWidth')
+        check(f'[1] {w}px con fuente ancha sin desplazamiento horizontal', all(x <= 0 for x in res.values()), json.dumps(res))
+        ctx.close()
+
     # Todos los botones visibles del portal abren su flujo sin errores
     ctx, p = new_page(390, 844)
     n_err = len(errors)

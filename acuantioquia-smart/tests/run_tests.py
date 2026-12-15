@@ -450,7 +450,10 @@ with sync_playwright() as pw:
     views = []
     for i in range(1, steps):
         p.click('#tour-run')
-        p.wait_for_function('!window.__AQ.tour.busy()', timeout=20000); p.wait_for_timeout(120)
+        for _ in range(200):  # wait_for_function usaría eval, que la CSP de la demo bloquea
+            if not p.evaluate('window.__AQ.tour.busy()'): break
+            p.wait_for_timeout(100)
+        p.wait_for_timeout(120)
         views.append(p.evaluate('document.body.dataset.view'))
         box = p.locator('#tour').bounding_box()
         if not box or box['x'] < 0 or box['y'] < 0 or box['x'] + box['width'] > 1440 or box['y'] + box['height'] > 900:

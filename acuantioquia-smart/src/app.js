@@ -1185,7 +1185,8 @@ function go(view, opts) {
   commit();
   if (view === 'galeria') renderGallery();
   if (view === 'portal') refreshGallery(true);
-  if (view === 'aqua' && window.matchMedia('(min-width:901px)').matches) setTimeout(() => $('#chat-input').focus(), 30);
+  if (view === 'aqua' && window.matchMedia('(min-width:901px)').matches && !tourOn) setTimeout(() => $('#chat-input').focus(), 30);
+  tourSide();
 }
 function openAqua(flow, origin) {
   if (!chat().log.length) greet();
@@ -1442,12 +1443,15 @@ function watchFab() {
   if (!fab || !acts || !('IntersectionObserver' in window)) return;
   new IntersectionObserver((en) => { fab.classList.toggle('away', en[0].isIntersecting); }, { threshold: 0 }).observe(acts);
 }
+/*__TOUR__*/
+
 S = load();
 watchFab();
 safe(initAsk, 'barra IA');
 safe(initFx, 'efectos');
 populateSelects();
 bind();
+safe(initTour, 'recorrido');
 renderNotices();
 if (!S.chat.log.length) greet();
 const startView = location.hash.slice(1);
@@ -1465,6 +1469,7 @@ if (!storageOK) toast('Almacenamiento bloqueado: la demo funciona en memoria dur
 window.__AQ = {
   state: () => S, metrics: () => computeMetrics(S.cases), norm, parseCode, detectIntent, analyze, copilotFor: (id) => copilotFor(findCase(id)),
   createCase, replyCase, noteCase, resolveCase, reopenCase, takeCase, payInvoice, median,
+  tour: { steps: () => TOUR.map((s) => s.title), index: () => tourIdx, open: () => tourOn, busy: () => tourBusy },
   gallery: { publish: () => { const r = publishGallery(); if (r.ok) { save(); refreshGallery(); } return r; }, items: () => S.gallery.items, published: () => S.gallery.published,
     set: (id, patch) => { Object.assign(gFind(id), patch); save(); if (VIEW === 'galeria') renderGallery(); }, cars: () => CARS.length, idbName: IDB_NAME }
 };

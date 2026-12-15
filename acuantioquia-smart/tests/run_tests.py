@@ -439,6 +439,37 @@ with sync_playwright() as pw:
     p.screenshot(path=str(SHOTS / 'galeria-movil.png'))
     ctx.close()
 
+    # ---------- 10. Recorrido guiado para la presentación ----------
+    n_err = len(errors)
+    ctx, p = new_page(1440, 900, {'reduced_motion': 'reduce'})
+    n0 = ncases(p)
+    p.click('#tour-open'); p.wait_for_timeout(100)
+    opened = p.is_visible('#tour') and p.locator('#tour-title').inner_text() == 'Antes de empezar'
+    p.click('#tour-next'); p.wait_for_timeout(80)
+    steps = p.evaluate('window.__AQ.tour.steps().length')
+    views = []
+    for i in range(1, steps):
+        p.click('#tour-run')
+        p.wait_for_function('!window.__AQ.tour.busy()', timeout=20000); p.wait_for_timeout(120)
+        views.append(p.evaluate('document.body.dataset.view'))
+        box = p.locator('#tour').bounding_box()
+        if not box or box['x'] < 0 or box['y'] < 0 or box['x'] + box['width'] > 1440 or box['y'] + box['height'] > 900:
+            views.append('fuera:' + str(box))
+    st = p.evaluate('window.__AQ.state()')
+    c = next((x for x in st['cases'] if x['id'] == st['chat']['activeCaseId']), None)
+    agent_in_chat = any(m['from'] == 'agent' for m in st['chat']['log'])
+    check('[10] Recorrido guiado abre y recorre los 9 pasos', opened and steps == 9 and views == ['portal', 'aqua', 'aqua', 'panel', 'panel', 'aqua', 'panel', 'propuesta'], str(views))
+    check('[10] El recorrido crea una sola fuga prioritaria, la transfiere y el usuario ve la respuesta',
+          c is not None and c['type'] == 'fuga' and c['priority'] == 'alta' and c['handoff'] and c['status'] == 'en_gestion' and agent_in_chat and len(st['cases']) - n0 == 1,
+          json.dumps({k: c[k] for k in ('id', 'type', 'priority', 'handoff', 'status')} if c else None))
+    p.keyboard.press('Escape'); p.wait_for_timeout(80)
+    check('[10] Escape cierra el recorrido y vuelve el botón flotante', p.is_hidden('#tour') and not p.evaluate("document.body.classList.contains('touring')"))
+    ctx.close()
+    ctx, p = new_page(360, 800)
+    check('[10] En celular el botón del recorrido no ocupa la barra', p.is_hidden('#tour-open'))
+    ctx.close()
+    check('[10] Sin errores de JavaScript durante el recorrido', len(errors) == n_err, str(errors[n_err:n_err + 5]))
+
     # ---------- 7. Publicación por HTTP (como GitHub Pages): PWA sin conexión ----------
     import http.server, socketserver, threading, functools
     handler = functools.partial(http.server.SimpleHTTPRequestHandler, directory=str(ROOT.parent))

@@ -540,6 +540,31 @@ html.fx .rv:not(.in){opacity:0;transform:translateY(22px)}
 .inv-origin{grid-column:1/-1}
 @media (max-width:760px){.inv-row{grid-template-columns:1fr}}
 
+/* Recorrido guiado (presentación) */
+.tour-open{min-height:44px;display:inline-flex;align-items:center;gap:8px;padding:0 14px;border-radius:999px;border:1px solid #2c6b8a;background:transparent;color:#cfe3ee;font-weight:650;font-size:13.5px;white-space:nowrap;cursor:pointer}
+.tour-open:hover,.tour-open[aria-expanded="true"]{background:var(--orange);border-color:var(--orange);color:var(--orange-ink)}
+@media (max-width:860px){.tour-open{display:none}}
+.tour{position:fixed;bottom:18px;right:18px;z-index:70;width:min(370px,calc(100vw - 24px));max-height:calc(100vh - 110px);overflow:auto;background:#fff;color:var(--ink);border:1px solid var(--line);border-top:4px solid var(--orange);border-radius:16px;box-shadow:var(--shadow-lg);padding:14px 16px 16px}
+.tour[data-side="left"]{right:auto;left:18px}
+.tour[hidden]{display:none}
+.tour-head{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.tour-count{font-size:12.5px;font-weight:700;letter-spacing:.02em;color:var(--teal);text-transform:uppercase}
+.tour-x{min-width:44px;min-height:44px;margin:-8px -10px -8px 0;border:0;background:transparent;color:var(--muted);border-radius:10px;display:grid;place-items:center;cursor:pointer}
+.tour-x:hover{background:var(--line-2);color:var(--ink)}
+.tour-bar{height:4px;border-radius:4px;background:var(--line-2);margin:6px 0 10px;overflow:hidden}
+.tour-bar i{display:block;height:100%;background:var(--teal);transition:width .3s}
+.tour h2{font-size:17px;line-height:1.3;margin:0 0 6px}
+.tour p{margin:0 0 8px;font-size:14.5px;line-height:1.45;color:var(--muted)}
+.tour .tour-say{background:var(--orange-bg);color:var(--orange-ink);border-radius:10px;padding:8px 10px}
+.tour-actions{margin:10px 0 8px}
+.tour-actions .btn{width:100%}
+.tour-nav{display:flex;gap:8px}
+.tour-nav .btn{flex:1}
+.tour .btn[disabled]{opacity:.55;cursor:default}
+body.touring .fab{display:none}
+.tour-spot{outline:3px solid var(--orange);outline-offset:4px;border-radius:14px;transition:outline-color .4s}
+@media (max-width:600px){.tour{right:12px;left:12px;bottom:12px;width:auto}.tour[data-side="left"]{left:12px}}
+
 @media (prefers-reduced-motion:reduce){
   .car-slide{transition:none}
 
@@ -617,7 +642,7 @@ html.fx .rv:not(.in){opacity:0;transform:translateY(22px)}
 
 <a class="sr-only" href="#main">Saltar al contenido</a>
 <header class="demo-bar no-print" role="banner">
-  <span class="tag">Modo presentación</span>
+  <button class="tour-open" id="tour-open" type="button" aria-expanded="false" aria-controls="tour"><svg class="ico sm"><use href="#i-play"/></svg>Recorrido guiado</button>
   <nav class="tabs" aria-label="Vistas de la demostración">
     <button class="tab" data-go="portal"><svg class="ico"><use href="#i-home"/></svg><span>Portal</span></button>
     <button class="tab" data-go="aqua"><svg class="ico"><use href="#i-chat"/></svg><span>AQUA</span><span class="badge" id="aqua-badge" hidden>0</span></button>
@@ -1021,6 +1046,7 @@ html.fx .rv:not(.in){opacity:0;transform:translateY(22px)}
 </main>
 
 <div class="toast-root" id="toasts" aria-live="polite"></div>
+<aside class="tour no-print" id="tour" aria-label="Recorrido guiado para la presentación" aria-live="polite" hidden></aside>
 <dialog id="confirm-dlg" aria-labelledby="dlg-title">
   <form method="dialog" class="dlg">
     <h2 id="dlg-title"></h2>
@@ -2771,7 +2797,8 @@ function go(view, opts) {
   commit();
   if (view === 'galeria') renderGallery();
   if (view === 'portal') refreshGallery(true);
-  if (view === 'aqua' && window.matchMedia('(min-width:901px)').matches) setTimeout(() => $('#chat-input').focus(), 30);
+  if (view === 'aqua' && window.matchMedia('(min-width:901px)').matches && !tourOn) setTimeout(() => $('#chat-input').focus(), 30);
+  tourSide();
 }
 function openAqua(flow, origin) {
   if (!chat().log.length) greet();
@@ -3028,12 +3055,171 @@ function watchFab() {
   if (!fab || !acts || !('IntersectionObserver' in window)) return;
   new IntersectionObserver((en) => { fab.classList.toggle('away', en[0].isIntersecting); }, { threshold: 0 }).observe(acts);
 }
+/* =====================================================================
+   12. RECORRIDO GUIADO (para presentar en una videollamada)
+   Un panel flotante que lleva al presentador por la historia principal:
+   reporte de fuga → código → asesor sin repetir → priorización → respuesta.
+   Cada paso tiene un botón «Mostrar» que hace la acción en la demo.
+   No envía nada ni guarda datos fuera del navegador.
+   ===================================================================== */
+const TOUR_TEXT = 'Hay una fuga frente a mi casa';
+const sleep = (ms) => new Promise((r) => setTimeout(r, FX ? ms : 0));
+let tourOn = false, tourIdx = 0, tourBusy = false;
+
+/* Caso de la historia: el caso activo del chat, si existe y no está resuelto. */
+function tourCase() {
+  const c = activeCase();
+  return c && c.status !== 'resuelto' ? c : null;
+}
+async function typeInto(el, text) {
+  el.value = '';
+  el.dispatchEvent(new Event('input', { bubbles: true }));
+  for (const ch of text) {
+    el.value += ch;
+    el.dispatchEvent(new Event('input', { bubbles: true }));
+    await sleep(45);
+  }
+}
+async function tourReport() {
+  const inp = $('#ask-input');
+  const text = (inp && inp.value.trim()) || TOUR_TEXT;
+  if (inp) { inp.value = ''; inp.dispatchEvent(new Event('input', { bubbles: true })); }
+  if (!chat().log.length) greet();
+  resetToMenu(true);
+  go('aqua');
+  await sleep(400);
+  for (const msg of [text, 'Las Palmas Demo', 'Entrada del conjunto', 'Confirmar']) {
+    handleInput(msg);
+    await sleep(900);
+  }
+  return tourCase();
+}
+async function needCase() {
+  return tourCase() || tourReport();
+}
+function spot(sel) {
+  const el = $(sel);
+  if (!el) return;
+  el.scrollIntoView({ block: 'center', behavior: FX ? 'smooth' : 'auto' });
+  el.classList.remove('tour-spot'); void el.offsetWidth; el.classList.add('tour-spot');
+  setTimeout(() => el.classList.remove('tour-spot'), 2600);
+}
+
+const TOUR = [
+  { view: 'panel', title: 'Antes de empezar',
+    show: 'Restablece la demo para empezar con los ocho casos de ejemplo y una conversación limpia.',
+    say: 'Comparte esta pestaña en la videollamada. Todo lo que verán usa datos ficticios.',
+    btn: 'Restablecer demo', run: async () => { go('panel'); await sleep(200); $('#reset-demo').click(); } },
+  { view: 'portal', title: 'El usuario lo dice con sus palabras',
+    show: 'En el portal, la persona escribe como habla y AQUA reconoce que es un daño.',
+    say: 'No hay menús que aprender: basta con escribir «hay una fuga frente a mi casa».',
+    btn: 'Escribir el reporte', run: async () => { go('portal'); await sleep(300); spot('#ask'); await typeInto($('#ask-input'), TOUR_TEXT); } },
+  { view: 'aqua', title: 'Reporte guiado y código de seguimiento',
+    show: 'AQUA pide el sector y el punto exacto, confirma y entrega un código.',
+    say: 'En menos de un minuto el usuario tiene su código, sin llamar ni esperar en WhatsApp.',
+    btn: 'Hacer el reporte', run: async () => { await tourReport(); } },
+  { view: 'aqua', title: 'Pasa a un asesor sin repetir nada',
+    show: 'El usuario pide un asesor y el caso pasa con toda la conversación.',
+    say: 'El asesor recibe qué pasó, dónde y desde cuándo. El usuario no repite su historia.',
+    btn: 'Pedir un asesor', run: async () => { await needCase(); go('aqua'); await sleep(300); handleInput('Hablar con un asesor'); } },
+  { view: 'panel', title: 'El equipo prioriza con el copiloto',
+    show: 'En la bandeja, el caso aparece prioritario. El copiloto lo resume y avisa de casos parecidos en el sector.',
+    say: 'El equipo ve primero lo urgente y no tiene que leer toda la conversación.',
+    btn: 'Abrir el caso', run: async () => { const c = await needCase(); go('panel'); await sleep(200); if (c) selectCase(c.id); await sleep(300); spot('#d-ai'); } },
+  { view: 'panel', title: 'El asesor responde desde la bandeja',
+    show: 'El asesor revisa la respuesta sugerida y la envía. Las notas internas nunca llegan al usuario.',
+    say: 'La sugerencia ayuda, pero una persona revisa y decide qué se envía.',
+    btn: 'Responder al usuario', run: async () => {
+      const c = await needCase(); if (!c) return;
+      go('panel'); await sleep(200);
+      if (S.panel.selected !== c.id) selectCase(c.id);
+      await sleep(200);
+      const sugg = $('#use-sugg');
+      if (sugg) { spot('#d-ai'); sugg.click(); await sleep(1200); spot('#reply-send'); await sleep(500); $('#reply-send').click(); }
+      else if (replyCase(c.id, S.panel.actingAs, 'Recibimos tu reporte y un equipo de ejemplo revisará el punto.')) commit();
+    } },
+  { view: 'aqua', title: 'El usuario ve la respuesta en el mismo chat',
+    show: 'La respuesta llega a la misma conversación, con el código, el estado y quién lo atiende.',
+    say: 'Mismo hilo, mismo código: el usuario sabe en qué va su caso sin volver a preguntar.',
+    btn: 'Ver el chat del usuario', run: async () => { go('aqua'); await sleep(300); const log = $('#log'); log.scrollTop = log.scrollHeight; spot('.aqua-side'); } },
+  { view: 'panel', title: 'Indicadores para medir el piloto',
+    show: 'Los indicadores se calculan desde los casos, incluida la espera hasta la primera respuesta humana.',
+    say: 'Así mediríamos un piloto con datos reales, sin prometer porcentajes antes de medir.',
+    btn: 'Ver indicadores', run: async () => { go('panel'); await sleep(300); spot('.metrics'); } },
+  { view: 'propuesta', title: 'Propuesta y siguiente paso',
+    show: 'Piloto sugerido de 30 días, sujeto a acuerdo, y requisitos para pasar a producción.',
+    say: 'Me gustaría conocer su operación actual y definir juntos si un piloto tiene sentido.',
+    btn: 'Abrir la propuesta', run: async () => { go('propuesta'); } }
+];
+
+/* El panel se ubica del lado que menos tapa en cada vista. */
+function tourSide() {
+  const box = $('#tour');
+  if (box) box.dataset.side = VIEW === 'panel' ? 'left' : 'right';
+}
+function renderTour() {
+  const box = $('#tour');
+  tourSide();
+  document.body.classList.toggle('touring', tourOn);
+  $('#tour-open').setAttribute('aria-expanded', String(tourOn));
+  box.hidden = !tourOn;
+  if (!tourOn) return;
+  const s = TOUR[tourIdx];
+  box.textContent = '';
+  box.append(
+    h('div', { class: 'tour-head' },
+      h('span', { class: 'tour-count' }, 'Paso ' + (tourIdx + 1) + ' de ' + TOUR.length),
+      h('button', { class: 'tour-x', type: 'button', id: 'tour-close', 'aria-label': 'Cerrar recorrido', onclick: () => toggleTour(false) }, icon('x', 'sm'))),
+    h('div', { class: 'tour-bar', 'aria-hidden': 'true' }, h('i', { style: 'width:' + Math.round((tourIdx + 1) / TOUR.length * 100) + '%' })),
+    h('h2', { id: 'tour-title' }, s.title),
+    h('p', null, s.show),
+    h('p', { class: 'tour-say' }, h('b', null, 'Qué decir: '), s.say),
+    h('div', { class: 'tour-actions' },
+      h('button', { class: 'btn btn-primary btn-sm', type: 'button', id: 'tour-run', disabled: tourBusy ? '' : null, onclick: runStep },
+        icon(tourBusy ? 'clock' : 'play', 'sm'), tourBusy ? 'Mostrando…' : s.btn)),
+    h('div', { class: 'tour-nav' },
+      h('button', { class: 'btn btn-ghost btn-sm', type: 'button', id: 'tour-prev', disabled: tourIdx === 0 || tourBusy ? '' : null, onclick: () => stepTo(tourIdx - 1) }, icon('left', 'sm'), 'Anterior'),
+      tourIdx < TOUR.length - 1
+        ? h('button', { class: 'btn btn-ghost btn-sm', type: 'button', id: 'tour-next', disabled: tourBusy ? '' : null, onclick: () => stepTo(tourIdx + 1) }, 'Siguiente', icon('right', 'sm'))
+        : h('button', { class: 'btn btn-ghost btn-sm', type: 'button', id: 'tour-end', onclick: () => toggleTour(false) }, icon('check', 'sm'), 'Terminar')));
+}
+function stepTo(i) {
+  if (tourBusy) return;
+  tourIdx = Math.max(0, Math.min(TOUR.length - 1, i));
+  renderTour();
+  const t = $('#tour-run'); if (t) t.focus();
+}
+async function runStep() {
+  if (tourBusy) return;
+  tourBusy = true; renderTour();
+  try { await TOUR[tourIdx].run(); } catch (e) { if (window.console) console.warn('recorrido', e); toast('No se pudo mostrar este paso. Usa los botones de la demo.'); }
+  tourBusy = false;
+  if (tourIdx < TOUR.length - 1) tourIdx += 1;
+  renderTour();
+  const n = $('#tour-run'); if (n && tourOn) n.focus({ preventScroll: true });
+}
+function toggleTour(on) {
+  tourOn = on === undefined ? !tourOn : on;
+  if (tourOn && tourIdx >= TOUR.length - 1) tourIdx = 0;
+  renderTour();
+  if (tourOn) { const t = $('#tour-run'); if (t) t.focus({ preventScroll: true }); }
+  else $('#tour-open').focus({ preventScroll: true });
+}
+function initTour() {
+  $('#tour-open').addEventListener('click', () => toggleTour());
+  document.addEventListener('keydown', (e) => {
+    if (e.key === 'Escape' && tourOn && !document.querySelector('dialog[open]')) toggleTour(false);
+  });
+}
+
+
 S = load();
 watchFab();
 safe(initAsk, 'barra IA');
 safe(initFx, 'efectos');
 populateSelects();
 bind();
+safe(initTour, 'recorrido');
 renderNotices();
 if (!S.chat.log.length) greet();
 const startView = location.hash.slice(1);
@@ -3051,6 +3237,7 @@ if (!storageOK) toast('Almacenamiento bloqueado: la demo funciona en memoria dur
 window.__AQ = {
   state: () => S, metrics: () => computeMetrics(S.cases), norm, parseCode, detectIntent, analyze, copilotFor: (id) => copilotFor(findCase(id)),
   createCase, replyCase, noteCase, resolveCase, reopenCase, takeCase, payInvoice, median,
+  tour: { steps: () => TOUR.map((s) => s.title), index: () => tourIdx, open: () => tourOn, busy: () => tourBusy },
   gallery: { publish: () => { const r = publishGallery(); if (r.ok) { save(); refreshGallery(); } return r; }, items: () => S.gallery.items, published: () => S.gallery.published,
     set: (id, patch) => { Object.assign(gFind(id), patch); save(); if (VIEW === 'galeria') renderGallery(); }, cars: () => CARS.length, idbName: IDB_NAME }
 };

@@ -28,6 +28,11 @@ Antioqueña de Aguas y Aseo S.A.S. E.S.P., no tiene aval ni convenio con la empr
   (`acuantioquia-smart-demo-files`) o en memoria, y «Restablecer demo» borra solo esa base. Incluye un inventario editable,
   descargable en CSV, para migrar la galería actual confirmando originales y permisos.
 - **Propuesta:** dos hojas A4 imprimibles con «Guardar como PDF».
+- **Recorrido guiado (para la videollamada):** botón «Recorrido guiado» en la barra superior (computador). Un panel
+  flotante lleva al presentador por 9 pasos con «Qué decir» en cada uno y un botón «Mostrar» que hace la acción en la
+  demo: el usuario escribe la fuga, AQUA entrega el código, pide un asesor sin repetir, el equipo prioriza con el
+  copiloto, el asesor responde, el usuario ve la respuesta en el mismo chat, indicadores y propuesta. Se puede avanzar o
+  retroceder, saltar pasos y cerrar con Escape; el panel se ubica del lado que menos tapa en cada vista.
 - **IA simulada y visible:** la barra «Pregúntale a AQUA» del portal muestra en vivo la intención, el sector y el riesgo
   que detecta; el chat marca qué entendió en cada mensaje; el **copiloto del asesor** resume el caso, sugiere prioridad,
   avisa de casos parecidos en el sector y propone una respuesta. Todo funciona con reglas locales y está rotulado como simulado.
@@ -43,7 +48,8 @@ del archivo bloquea conexiones a terceros; el estado se guarda solo en el navega
 
 - **En línea:** abre el enlace. En el celular puedes instalarla con «Agregar a pantalla de inicio».
 - **En un Mac sin internet:** descarga `index.html` y ábrelo con Chrome o Safari.
-- **Antes de presentar:** pestaña **Panel** → **Restablecer demo**.
+- **Antes de presentar:** pestaña **Panel** → **Restablecer demo** (o el paso 1 del recorrido guiado).
+- **Durante la videollamada:** comparte la pestaña y abre **Recorrido guiado**.
 
 ## Estructura
 
@@ -54,7 +60,8 @@ acuantioquia-smart/
 │   ├── shell.html        # estructura y textos fijos
 │   ├── styles.css        # estilos
 │   ├── app.js            # datos ficticios, reglas, AQUA, panel y propuesta
-│   └── gallery.js        # carrusel, visor, galería interna e inventario (se inserta en app.js)
+│   ├── gallery.js        # carrusel, visor, galería interna e inventario (se inserta en app.js)
+│   └── tour.js           # recorrido guiado para presentar (se inserta en app.js)
 ├── build.py              # une src/ en index.html
 ├── manifest.webmanifest, icon.svg, service-worker.js   # PWA sin conexión
 └── tests/run_tests.py    # pruebas de extremo a extremo (Playwright)
@@ -70,7 +77,8 @@ python3 tests/run_tests.py  # requiere: pip install playwright && python -m play
 Las pruebas cubren 360, 768 y 1440 px sin desplazamiento horizontal, el recorrido de la fuga sin duplicados,
 respuesta pública frente a nota interna, resolver y reabrir con indicadores, pago simulado sin doble cobro,
 código inexistente, propuesta A4 de dos hojas, ausencia de conexiones externas, funcionamiento sin conexión y el
-carrusel con cero, una y nueve imágenes, teclado, gestos, pausa, visor, borradores, portada y recuperación.
+carrusel con cero, una y nueve imágenes, teclado, gestos, pausa, visor, borradores, portada y recuperación, y el
+recorrido guiado completo (una sola fuga, transferida y respondida).
 El flujo `.github/workflows/acuantioquia-smart-ci.yml` las ejecuta en cada cambio.
 
 ## Ruta a producción (a acordar con la empresa)

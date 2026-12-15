@@ -400,6 +400,20 @@ footer{padding:60px 0 100px;margin-top:70px;border-top:1px solid var(--line)}
 .wallet-feature h2{margin:10px 0 12px}
 .wallet-feature p{margin:0 0 18px}
 @media(max-width:650px){.wallet-feature{grid-template-columns:1fr}}
+/* Tarjetas: botones alineados abajo aunque el nombre ocupe una o dos líneas */
+.card{display:flex;flex-direction:column;min-width:0}
+.card .info{flex:1;display:flex;flex-direction:column}
+.card .buy-now{margin-top:auto}
+.dots{align-items:center;margin-bottom:14px}
+.dots small{margin-left:5px;font-size:12.5px;color:var(--muted)}
+.wallet-feature .wallet-desc{color:#5E5248;line-height:1.65}
+.specs b.cap::first-letter{text-transform:uppercase}
+/* Sin precios: se oculta todo lo que depende de ellos (ver MOSTRAR_PRECIOS) */
+.sin-precios .solo-precio,.sin-precios .drawer-foot .sum,.sin-precios .ship{display:none!important}
+.sin-precios .info h3{margin-bottom:0}
+.combo-set{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.combo-set .save{margin-left:0;font-size:14px;padding:7px 14px}
+@media(max-width:560px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.card .buy-now{font-size:13.5px;padding:0 10px;gap:6px}.tag{font-size:9px;padding:4px 8px;letter-spacing:.03em}.wallet-feature .btn{width:100%;margin-bottom:10px}}
 </style>
 </head>
 <body>
@@ -495,9 +509,9 @@ footer{padding:60px 0 100px;margin-top:70px;border-top:1px solid var(--line)}
       <select class="select" id="sort" aria-label="Ordenar">
         <option value="pop">Más vendidos</option>
         <option value="new">Novedades</option>
-        <option value="asc">Precio: menor a mayor</option>
-        <option value="desc">Precio: mayor a menor</option>
-        <option value="off">Mayor descuento</option>
+        <option value="asc" class="solo-precio">Precio: menor a mayor</option>
+        <option value="desc" class="solo-precio">Precio: mayor a menor</option>
+        <option value="off" class="solo-precio">Mayor descuento</option>
       </select>
     </div>
   </div>
@@ -505,12 +519,12 @@ footer{padding:60px 0 100px;margin-top:70px;border-top:1px solid var(--line)}
   <section class="shop">
     <aside class="filters" id="filters">
       <div class="fgroup"><h4>Color del cuero</h4><div class="colors" id="fColors"></div></div>
-      <div class="fgroup"><h4>Precio máximo</h4>
+      <div class="fgroup solo-precio"><h4>Precio máximo</h4>
         <input type="range" id="fPrice" min="50000" max="400000" step="10000" value="400000">
         <div class="range-row"><span>$50.000</span><span id="fPriceVal">$400.000</span></div>
       </div>
       <div class="fgroup"><h4>Mostrar</h4>
-        <label class="check"><input type="checkbox" id="fSale"> Solo ofertas</label>
+        <label class="check solo-precio"><input type="checkbox" id="fSale"> Solo ofertas</label>
         <label class="check"><input type="checkbox" id="fEng"> Se puede grabar</label>
         <label class="check"><input type="checkbox" id="fFav"> Mis favoritos</label>
       </div>
@@ -578,7 +592,7 @@ footer{padding:60px 0 100px;margin-top:70px;border-top:1px solid var(--line)}
       <div><a class="logo">JC MARROQUINERÍAS</a><p>Marroquinería en cuero hecha en Colombia. Pedidos, asesoría y ventas al por mayor por WhatsApp.</p>
         <div class="pay"><span>CONTRAENTREGA</span><span>NEQUI</span><span>DAVIPLATA</span><span>BANCOLOMBIA</span><span>TARJETA</span></div></div>
       <div><h5>Tienda</h5><ul><li><a href="#catalogo" data-go="Bolsos">Bolsos</a></li><li><a href="#catalogo" data-go="Billeteras">Billeteras</a></li><li><a href="#catalogo" data-go="Morrales">Morrales</a></li><li><a href="#catalogo" data-go="Cinturones">Cinturones</a></li></ul></div>
-      <div><h5>Ayuda</h5><ul><li><a href="#quiz">Asesor de compra</a></li><li><a href="#combo">Arma tu combo</a></li><li><a href="#catalogo" data-go="ofertas">Ofertas</a></li></ul></div>
+      <div><h5>Ayuda</h5><ul><li><a href="#quiz">Asesor de compra</a></li><li><a href="#combo">Arma tu combo</a></li><li class="solo-precio"><a href="#catalogo" data-go="ofertas">Ofertas</a></li></ul></div>
       <div><h5>Contacto</h5><ul><li><a href="#" id="footWa" target="_blank" rel="noopener">WhatsApp +57 302 291 7846</a></li><li><a href="https://www.instagram.com/jcmarroquinerias/" target="_blank" rel="noopener">Instagram @jcmarroquinerias</a></li><li>Lun – Sáb · 8:00 a 19:00</li><li>Envíos a todo Colombia</li></ul></div>
     </div>
     <div class="copy"><span>© <span id="yr"></span> JC Marroquinerías. Todos los derechos reservados.</span><span><a href="https://www.instagram.com/jcmarroquinerias/" target="_blank" rel="noopener">@jcmarroquinerias</a></span></div>
@@ -610,7 +624,7 @@ footer{padding:60px 0 100px;margin-top:70px;border-top:1px solid var(--line)}
     <div class="sum" id="engRow" hidden><span>Grabados</span><span id="sEng"></span></div>
     <div class="sum" id="giftRow" hidden><span>Empaque regalo</span><span>$8.000</span></div>
     <div class="sum"><span>Envío estimado</span><span id="sShip">—</span></div>
-    <p class="checkout-note">Confirmamos el costo de envío, el plazo y la opción de contraentrega para tu ciudad por WhatsApp.</p>
+    <p class="checkout-note" id="shipNote">Confirmamos el costo de envío, el plazo y la opción de contraentrega para tu ciudad por WhatsApp.</p>
     <div class="sum total"><span>Total estimado</span><b id="sTotal">$0</b></div>
     <p class="checkout-note checkout-error" id="checkoutError" role="alert"></p>
     <button class="btn btn-wa" id="checkout">
@@ -968,7 +982,7 @@ footer{padding:60px 0 100px;margin-top:70px;border-top:1px solid var(--line)}
       "chocolate",
       "negro"
     ],
-    "desc": "Cinturones de talla M con hebillas metálicas y varios orificios de ajuste. Modelos en negro y tonos café, con acabados lisos y texturizados. Un accesorio para combinar con jeans o pantalones de vestir. Precio por unidad."
+    "desc": "Cinturones de talla M con hebillas metálicas y varios orificios de ajuste. Modelos en negro y tonos café, con acabados lisos y texturizados. Un accesorio para combinar con jeans o pantalones de vestir."
   },
   {
     "line": "Cinturones",
@@ -1000,7 +1014,7 @@ footer{padding:60px 0 100px;margin-top:70px;border-top:1px solid var(--line)}
       "cognac",
       "negro"
     ],
-    "desc": "Cinturones de talla M con hebillas doradas decorativas. La galería reúne diseños lisos, texturas en relieve y estampados tipo cebra y leopardo. Ideales para marcar la cintura sobre un vestido o dar protagonismo a un conjunto sencillo. Precio por unidad.",
+    "desc": "Cinturones de talla M con hebillas doradas decorativas. La galería reúne diseños lisos, texturas en relieve y estampados tipo cebra y leopardo. Ideales para marcar la cintura sobre un vestido o dar protagonismo a un conjunto sencillo.",
     "best": true
   },
   {
@@ -1114,7 +1128,7 @@ footer{padding:60px 0 100px;margin-top:70px;border-top:1px solid var(--line)}
       "negro",
       "arena"
     ],
-    "desc": "Colección de bolsos de hombro que reúne el Tote Fashion de estampado animal, diseños con flecos, un bolso crema con aplicaciones de color y modelos de silueta en V en café oscuro, manchado y naranja. El precio corresponde a un bolso. Elige tu diseño en la galería y consulta su disponibilidad por WhatsApp.",
+    "desc": "Colección de bolsos de hombro que reúne el Tote Fashion de estampado animal, diseños con flecos, un bolso crema con aplicaciones de color y modelos de silueta en V en café oscuro, manchado y naranja. Elige tu diseño en la galería y consulta su disponibilidad por WhatsApp.",
     "best": true
   },
   {
@@ -1137,7 +1151,7 @@ footer{padding:60px 0 100px;margin-top:70px;border-top:1px solid var(--line)}
     "colors": [
       "plateado"
     ],
-    "desc": "Conjunto de acabado plateado y textura de escamas en relieve. En la imagen se aprecian accesorios con cremallera, detalles dorados, un aplique de flecos multicolor y un cinturón a juego con hebilla en forma de felino. El precio corresponde al combo. Consulta por WhatsApp la disponibilidad y el detalle de las piezas incluidas.",
+    "desc": "Conjunto de acabado plateado y textura de escamas en relieve. En la imagen se aprecian accesorios con cremallera, detalles dorados, un aplique de flecos multicolor y un cinturón a juego con hebilla en forma de felino. Consulta por WhatsApp la disponibilidad y el detalle de las piezas incluidas.",
     "old": 735000,
     "best": true
   },
@@ -1170,7 +1184,7 @@ footer{padding:60px 0 100px;margin-top:70px;border-top:1px solid var(--line)}
       "naranja",
       "plateado"
     ],
-    "desc": "Bolsos compactos con correa y detalles dorados. La galería muestra versiones en tonos grises con solapa texturizada, un modelo naranja con correa turquesa y diseños negro y plateado con cadena. Precio por bolso. Consulta tu modelo por WhatsApp.",
+    "desc": "Bolsos compactos con correa y detalles dorados. La galería muestra versiones en tonos grises con solapa texturizada, un modelo naranja con correa turquesa y diseños negro y plateado con cadena. Consulta tu modelo por WhatsApp.",
     "best": true
   },
   {
@@ -1217,7 +1231,7 @@ footer{padding:60px 0 100px;margin-top:70px;border-top:1px solid var(--line)}
     "colors": [
       "negro"
     ],
-    "desc": "Cinturón negro de talla M con textura de escamas y hebilla dorada en forma de abeja. Ideal para marcar la cintura sobre un vestido o darle protagonismo a un conjunto con jeans. Precio por unidad. Consulta disponibilidad por WhatsApp.",
+    "desc": "Cinturón negro de talla M con textura de escamas y hebilla dorada en forma de abeja. Ideal para marcar la cintura sobre un vestido o darle protagonismo a un conjunto con jeans. Consulta disponibilidad por WhatsApp.",
     "archived": true
   },
   {
@@ -1247,9 +1261,16 @@ footer{padding:60px 0 100px;margin-top:70px;border-top:1px solid var(--line)}
 <script>
 /* ====== CONFIGURACIÓN ====== */
 const WA_NUMBER = "573022917846";
+const MOSTRAR_PRECIOS = false; // true = vuelven a verse los precios en toda la página
 const WA_INTRO  = "Hola, vengo de tu página web y me gustó este artículo";
 const FREE_SHIP = 250000, SHIP_COST = 15000, GIFT = 8000, ENGRAVE = 15000, COMBO_PCT = 15;
 const U = id => `https://images.unsplash.com/photo-${id}?w=800&q=80`;
+
+document.body.classList.toggle("sin-precios",!MOSTRAR_PRECIOS);
+if(!MOSTRAR_PRECIOS){
+  document.querySelectorAll("#sort .solo-precio").forEach(o=>o.remove());
+  document.getElementById("shipNote").textContent="Te confirmamos el precio, el costo de envío, el plazo y la opción de contraentrega para tu ciudad por WhatsApp.";
+}
 
 /* ====== CATÁLOGO ====== */
 const COLORS = {gris:"#77777b",naranja:"#d66324",plateado:"#BFC3C8",cognac:"#9A4E26",miel:"#C68A3E",chocolate:"#4A2C1E",negro:"#1C1A19",vino:"#6B1F2A",arena:"#CDB38E",oliva:"#5E6440"};
@@ -1266,6 +1287,7 @@ const F={cat:"Todo",q:"",colors:[],max:PRICE_MAX,sale:false,eng:false,fav:false,
 /* ====== UTILIDADES ====== */
 const $=s=>document.querySelector(s);
 const money=n=>"$"+Math.round(n).toLocaleString("es-CO");
+const conPrecio=t=>MOSTRAR_PRECIOS?t:"";
 const pct=p=>p.old?Math.round((1-p.price/p.old)*100):0;
 const stars=r=>"★".repeat(Math.round(r))+"☆".repeat(5-Math.round(r));
 const baseUrl=()=>location.href.split("#")[0].split("?")[0];
@@ -1274,13 +1296,13 @@ const waLink=t=>`https://wa.me/${WA_NUMBER}?text=${encodeURIComponent(t)}`;
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 const byId=id=>P.find(p=>p.id===id);
 function waProduct(p,color,initials,photo){
-  if(p.consult)return waLink(`Hola, me interesa ${p.name} · ${p.dims} · ${money(p.price)} COP por unidad. ¿Me confirmas disponibilidad?\n${photo&&!photo.startsWith("data:")?new URL(photo,baseUrl()).href:productUrl(p)}`);
-  return waLink(`${WA_INTRO}: *${p.name}* (${money(p.price)})${color?` · Color ${color}`:""}${initials?` · Grabado "${initials}"`:""}\n${productUrl(p)}\n\n¿Está disponible? ¿Me puedes enviar un video?`);
+  if(p.consult)return waLink(`Hola, me interesa ${p.name} · ${p.dims}${conPrecio(` · ${money(p.price)} COP por unidad`)}. ¿Me confirmas ${MOSTRAR_PRECIOS?"":"precio y "}disponibilidad?\n${photo&&!photo.startsWith("data:")?new URL(photo,baseUrl()).href:productUrl(p)}`);
+  return waLink(`${WA_INTRO}: *${p.name}*${conPrecio(` (${money(p.price)})`)}${color?` · Color ${color}`:""}${initials?` · Grabado "${initials}"`:""}\n${productUrl(p)}\n\n¿Está disponible? ${MOSTRAR_PRECIOS?"":"¿Qué precio tiene? "}¿Me puedes enviar un video?`);
 }
 
 function buyNow(p,photo=p.img[0]){
   const image=photo&&!photo.startsWith("data:")?new URL(photo,baseUrl()).href:"";
-  return waLink(["Hola, quiero comprar "+p.name+".", "Precio por unidad: "+money(p.price)+" COP",productUrl(p),image,"¿Me confirmas disponibilidad, envío y forma de pago?"].filter(Boolean).join("\n"));
+  return waLink(["Hola, quiero comprar "+p.name+".", conPrecio("Precio por unidad: "+money(p.price)+" COP"),productUrl(p),image,`¿Me confirmas ${MOSTRAR_PRECIOS?"":"precio, "}disponibilidad, envío y forma de pago?`].filter(Boolean).join("\n"));
 }
 
 /* Ilustración de respaldo si una foto no carga */
@@ -1343,7 +1365,7 @@ function renderGrid(){
     <div class="media" data-zoom>
       <img class="main" src="${p.img[0]}" alt="${esc(p.name)}" data-kind="${p.line}" loading="lazy">
       <div class="tags">
-        ${p.old?`<span class="tag sale">-${pct(p)}%</span>`:""}
+        ${MOSTRAR_PRECIOS&&p.old?`<span class="tag sale">-${pct(p)}%</span>`:""}
         ${p.best?`<span class="tag best">★ Más vendido</span>`:""}
         ${p.isNew?`<span class="tag">Nuevo</span>`:""}
         ${p.stock!=null&&p.stock<=4?`<span class="tag low">Últimas ${p.stock}</span>`:""}
@@ -1356,9 +1378,9 @@ function renderGrid(){
     <div class="info">
       <div class="line">${ICONS[p.line]} ${p.line}${p.eng?" · grabable":""}</div>
       <h3>${esc(p.name)}</h3>
-      <div class="price"><b>${money(p.price)}</b>${p.old?`<s>${money(p.old)}</s><span class="off">Ahorras ${money(p.old-p.price)}</span>`:""}</div>
+      ${conPrecio(`<div class="price"><b>${money(p.price)}</b>${p.old?`<s>${money(p.old)}</s><span class="off">Ahorras ${money(p.old-p.price)}</span>`:""}</div>`)}
       ${p.reviews?`<div class="rating"><span class="stars">${stars(p.rating)}</span>${p.rating} · ${p.reviews} reseñas</div>`:""}
-      <div class="dots">${p.colors.map(c=>`<i style="background:${COLORS[c]}" title="${c}"></i>`).join("")}</div>
+      <div class="dots">${p.colors.map(c=>`<i style="background:${COLORS[c]}" title="${c}"></i>`).join("")}<small>${p.colors.length} color${p.colors.length===1?"":"es"}</small></div>
       <a class="btn btn-wa buy-now" href="${buyNow(p)}" target="_blank" rel="noopener" aria-label="Comprar ahora por WhatsApp">${WA_SVG} Comprar ahora</a>
       <div class="card-actions">
         ${p.consult?`<button class="btn btn-dark" data-view="${p.id}">Ver diseños</button>`:`<button class="btn btn-dark" data-add="${p.id}">Agregar al carrito</button>`}
@@ -1442,9 +1464,9 @@ function renderCart(){
       <img src="${p.img[0]}" alt="${esc(p.name)}" data-kind="${p.line}">
       <div><h4>${esc(p.name)}</h4><div class="meta">Color ${i.color}${i.initials?` · <em>Grabado “${esc(i.initials)}”</em>`:""}${t.combo.active&&t.combo.keys.includes(i.k)?` · <em>En combo</em>`:""}</div>
         <div class="qty"><button data-dec="${i.k}" aria-label="Menos">−</button><span>${i.qty}</span><button data-inc="${i.k}" aria-label="Más">+</button></div></div>
-      <div class="right"><b>${money(p.price*i.qty)}</b><button class="rm" data-rm="${i.k}">Eliminar</button></div>
+      <div class="right">${conPrecio(`<b>${money(p.price*i.qty)}</b>`)}<button class="rm" data-rm="${i.k}">Eliminar</button></div>
     </div>`}).join("")+(sug?`
-    <div class="upsell"><img src="${sug.p.img[0]}" alt="${esc(sug.p.name)}" data-kind="${sug.p.line}"><div><small>${sug.msg}</small><p>${esc(sug.p.name)} · ${money(sug.p.price)}</p></div><button data-add="${sug.p.id}">+ Agregar</button></div>`:"");
+    <div class="upsell"><img src="${sug.p.img[0]}" alt="${esc(sug.p.name)}" data-kind="${sug.p.line}"><div><small>${sug.msg}</small><p>${esc(sug.p.name)}${conPrecio(` · ${money(sug.p.price)}`)}</p></div><button data-add="${sug.p.id}">+ Agregar</button></div>`:"");
   $("#sSub").textContent=money(t.sub);
   $("#comboRow").hidden=!t.combo.active;$("#sCombo").textContent=t.combo.active?"-"+money(t.combo.disc):"";
   $("#engRow").hidden=!cart.some(i=>i.initials);$("#sEng").textContent=t.eng?money(t.eng):"Gratis";
@@ -1480,8 +1502,8 @@ function checkout(){
   }
   const t=totals(),pay=document.querySelector("[name=pay]:checked").value;
   store.set("cust",{name,city});
-  const lines=cart.map((i,n)=>{const p=byId(i.id);return`${n+1}. *${p.name}* — ${i.color}${i.initials?`, grabado "${i.initials}"`:""} × ${i.qty} = ${money(p.price*i.qty)}\n   ${productUrl(p)}`});
-  const msg=`Hola, vengo de tu página web y me gustaron estos artículos. Quiero hacer este pedido:\n\n${lines.join("\n")}\n\nSubtotal: ${money(t.sub)}${t.combo.active?`\nDescuento combo 15%: -${money(t.combo.disc)}`:""}${cart.some(i=>i.initials)?`\nGrabados: ${t.eng?money(t.eng):"Gratis"}`:""}${t.gift?`\nEmpaque de regalo: ${money(t.gift)}`:""}\nEnvío estimado: ${t.ship?money(t.ship):"Gratis"}\n*Total estimado: ${money(t.total)}*\n\n👤 ${name}\n📍 ${city}\n💳 Pago: ${pay}\n\n¿Me confirmas disponibilidad, costo de envío, forma de pago y tiempo de entrega?`;
+  const lines=cart.map((i,n)=>{const p=byId(i.id);return`${n+1}. *${p.name}* — ${i.color}${i.initials?`, grabado "${i.initials}"`:""} × ${i.qty}${conPrecio(` = ${money(p.price*i.qty)}`)}\n   ${productUrl(p)}`});
+  const msg=`Hola, vengo de tu página web y me gustaron estos artículos. Quiero hacer este pedido:\n\n${lines.join("\n")}\n\n${MOSTRAR_PRECIOS?`Subtotal: ${money(t.sub)}${t.combo.active?`\nDescuento combo 15%: -${money(t.combo.disc)}`:""}${cart.some(i=>i.initials)?`\nGrabados: ${t.eng?money(t.eng):"Gratis"}`:""}${t.gift?`\nEmpaque de regalo: ${money(t.gift)}`:""}\nEnvío estimado: ${t.ship?money(t.ship):"Gratis"}\n*Total estimado: ${money(t.total)}*`:`${t.combo.active?"Combo con 15% de descuento\n":""}${t.gift?"Con empaque de regalo\n":""}Quedo pendiente del precio total.`}\n\n👤 ${name}\n📍 ${city}\n💳 Pago: ${pay}\n\n¿Me confirmas ${MOSTRAR_PRECIOS?"":"precio, "}disponibilidad, costo de envío, forma de pago y tiempo de entrega?`;
   const link=waLink(msg);
   $("#checkoutRetry").href=link;
   $("#checkoutStatus").hidden=false;
@@ -1514,10 +1536,10 @@ function openProduct(id,recordHistory=true){
       <div><div class="info" style="padding:0"><div class="line">${ICONS[p.line]} ${p.line}</div></div>
         <h2>${esc(p.name)}</h2>
         ${p.reviews?`<div class="rating" style="margin-top:10px"><span class="stars">${stars(p.rating)}</span>${p.rating} · ${p.reviews} reseñas</div>`:""}</div>
-      <div><div class="price"><b>${money(p.price)}</b>${p.old?`<s>${money(p.old)}</s><span class="off">-${pct(p)}%</span>`:""}</div>
-      </div>
+      ${conPrecio(`<div><div class="price"><b>${money(p.price)}</b>${p.old?`<s>${money(p.old)}</s><span class="off">-${pct(p)}%</span>`:""}</div>
+      </div>`)}
       <p class="desc">${esc(p.desc)}</p>
-      ${p.consult?`<div class="specs"><div>${p.dims.startsWith("Talla ")?"Talla":"Medidas"}<b>${esc(p.dims.replace(/^Talla /,""))}</b></div><div>Precio<b>Por unidad</b></div></div>`:`<div class="specs"><div>Medidas<b>${esc(p.dims)}</b></div><div>Peso<b>${esc(p.weight)}</b></div><div>Material<b>Cuero de res</b></div><div>Garantía<b>12 meses</b></div></div>`}
+      ${p.consult?`<div class="specs"><div>${p.dims.startsWith("Talla ")?"Talla":"Medidas"}<b>${esc(p.dims.replace(/^Talla /,""))}</b></div>${MOSTRAR_PRECIOS?"<div>Precio<b>Por unidad</b></div>":`<div>${p.colors.length===1?"Color":"Colores"}<b class="cap">${p.colors.join(", ")}</b></div>`}</div>`:`<div class="specs"><div>Medidas<b>${esc(p.dims)}</b></div><div>Peso<b>${esc(p.weight)}</b></div><div>Material<b>Cuero de res</b></div><div>Garantía<b>12 meses</b></div></div>`}
       ${p.consult?"":`<div><div class="opt-label"><span>Color: ${color}</span></div>
         <div class="colors">${p.colors.map(c=>`<button class="swatch ${c===color?"on":""}" data-pcolor="${c}" title="${c}" style="background:${COLORS[c]}"></button>`).join("")}</div></div>`}
       ${p.eng?`<div class="engrave ${engOn?"on":""}">
@@ -1527,7 +1549,7 @@ function openProduct(id,recordHistory=true){
       <div class="stock ${p.stock!=null&&p.stock<=4?"low":""}"><i></i>${p.stock!=null&&p.stock<=4?`¡Solo quedan ${p.stock} unidades!` :p.consult?"Disponibilidad por confirmar":"Disponible · Despacho en 24–48 h"}</div>
       ${p.consult?"":`<div class="detail-actions">
         <div class="qty"><button data-pq="-1">−</button><span>${qty}</span><button data-pq="1">+</button></div>
-        <button class="btn btn-dark" data-padd>Agregar · ${money((p.price+(engOn&&initials?ENGRAVE:0))*qty)}</button>
+        <button class="btn btn-dark" data-padd>${MOSTRAR_PRECIOS?`Agregar · ${money((p.price+(engOn&&initials?ENGRAVE:0))*qty)}`:"Agregar al pedido"}</button>
       </div>`}
       <a class="btn btn-wa " href="${buyNow(p,p.img[imgIdx])}" target="_blank" rel="noopener" >${WA_SVG} Comprar ahora</a>
       <a class="btn btn-wa" data-pwa href="${waProduct(p,color,engOn?initials:"",p.img[imgIdx])}" target="_blank" rel="noopener">${WA_SVG} ${p.consult?"Consultar este diseño por WhatsApp":"Me gusta, pedir video por WhatsApp"}</a>
@@ -1545,7 +1567,7 @@ function openProduct(id,recordHistory=true){
     if(ini)ini.oninput=e=>{initials=e.target.value.toUpperCase().replace(/[^A-ZÑÁÉÍÓÚ&]/g,"").slice(0,3);e.target.value=initials;
       let m=box.querySelector(".mono");if(!m&&initials){m=document.createElement("span");m.className="mono";z.appendChild(m)}
       if(m){m.textContent=initials;if(!initials)m.remove()}
-      box.querySelector("[data-padd]").textContent=`Agregar · ${money((p.price+(initials?ENGRAVE:0))*qty)}`;
+      if(MOSTRAR_PRECIOS)box.querySelector("[data-padd]").textContent=`Agregar · ${money((p.price+(initials?ENGRAVE:0))*qty)}`;
       box.querySelector("[data-pwa]").href=waProduct(p,color,initials);};
   };
   box.onclick=e=>{
@@ -1605,8 +1627,8 @@ function renderQuiz(){
   box.innerHTML=`<div class="qstep">Tu pieza ideal ✨</div>
     <div class="qres" style="margin-top:12px"><img src="${p.img[0]}" alt="${esc(p.name)}" data-kind="${p.line}">
     <div><h3 style="margin:0 0 4px">${esc(p.name)}</h3><div style="color:var(--muted);font-size:14px">en color ${color}${qa[0]==="regalo"?" · con empaque de regalo 🎁":""}</div>
-      <div class="price" style="margin-top:6px"><b>${money(p.price)}</b>${p.old?`<s>${money(p.old)}</s>`:""}</div>
-      <div class="acts"><button class="btn btn-dark" data-view="${p.id}">Ver pieza</button><a class="btn btn-wa" href="${waLink(`Hola, vengo de tu página web. Usé el asesor y me recomendó este artículo: *${p.name}* en color ${color} (${money(p.price)})\n${productUrl(p)}\n\n¿Me envías un video?`)}" target="_blank" rel="noopener">Pedir video</a><button class="btn btn-ghost" data-qreset>Repetir</button></div></div></div>`;
+      ${conPrecio(`<div class="price" style="margin-top:6px"><b>${money(p.price)}</b>${p.old?`<s>${money(p.old)}</s>`:""}</div>`)}
+      <div class="acts"><button class="btn btn-dark" data-view="${p.id}">Ver pieza</button><a class="btn btn-wa" href="${waLink(`Hola, vengo de tu página web. Usé el asesor y me recomendó este artículo: *${p.name}* en color ${color}${conPrecio(` (${money(p.price)})`)}\n${productUrl(p)}\n\n${MOSTRAR_PRECIOS?"":"¿Qué precio tiene? "}¿Me envías un video?`)}" target="_blank" rel="noopener">Pedir video</a><button class="btn btn-ghost" data-qreset>Repetir</button></div></div></div>`;
 }
 
 /* ====== COMBO ====== */
@@ -1619,7 +1641,7 @@ let combo=SLOTS.map(([,lines],i)=>{
   return (options.find(p=>p.id===[1,4,10][i])||options[0])?.id;
 });
 function renderCombo(){
-  $("#slots").innerHTML=SLOTS.map(([t,lines],si)=>`<div class="slot"><h4>${t}</h4><div class="slot-opts">${comboOptions(lines).map(p=>`<button class="${combo[si]===p.id?"on":""}" data-slot="${si}" data-pid="${p.id}"><img src="${p.img[0]}" alt="${esc(p.name)}" data-kind="${p.line}" loading="lazy"><small>${esc(p.name)}<br><b>${money(p.price)}</b>${p.consult?"<br>Por confirmar":""}</small></button>`).join("")}</div></div>`).join("");
+  $("#slots").innerHTML=SLOTS.map(([t,lines],si)=>`<div class="slot"><h4>${t}</h4><div class="slot-opts">${comboOptions(lines).map(p=>`<button class="${combo[si]===p.id?"on":""}" data-slot="${si}" data-pid="${p.id}"><img src="${p.img[0]}" alt="${esc(p.name)}" data-kind="${p.line}" loading="lazy"><small>${esc(p.name)}${conPrecio(`<br><b>${money(p.price)}</b>${p.consult?"<br>Por confirmar":""}`)}</small></button>`).join("")}</div></div>`).join("");
   const items=combo.map(byId);
   const complete=items.every(Boolean);
   const needsConfirmation=complete&&items.some(p=>p.consult);
@@ -1633,8 +1655,8 @@ function renderCombo(){
     return;
   }
   const sum=items.reduce((s,p)=>s+p.price,0),final=sum*(1-COMBO_PCT/100);
-  $("#comboPrice").innerHTML=`<s>${money(sum)}</s><b>${money(final)}</b><span class="save">Ahorras ${money(sum-final)}</span>${needsConfirmation?"<small>Disponibilidad y diseños por confirmar en WhatsApp.</small>":""}`;
-  $("#comboWa").href=waLink(`Hola, vengo de tu página web y me gustó este combo (15% de descuento):\n\n${items.map(p=>`• *${p.name}* — ${money(p.price)}\n  ${productUrl(p)}`).join("\n")}\n\nTotal combo: *${money(final)}* (antes ${money(sum)})\n¿Me confirmas disponibilidad, diseño, costo de envío y opciones de grabado?`);
+  $("#comboPrice").innerHTML=!MOSTRAR_PRECIOS?`<div class="combo-set"><span class="save">15% de descuento en tu set</span><span>Te confirmamos precio, diseños y disponibilidad por WhatsApp.</span></div>`:`<s>${money(sum)}</s><b>${money(final)}</b><span class="save">Ahorras ${money(sum-final)}</span>${needsConfirmation?"<small>Disponibilidad y diseños por confirmar en WhatsApp.</small>":""}`;
+  $("#comboWa").href=waLink(`Hola, vengo de tu página web y me gustó este combo (15% de descuento):\n\n${items.map(p=>`• *${p.name}*${conPrecio(` — ${money(p.price)}`)}\n  ${productUrl(p)}`).join("\n")}${conPrecio(`\n\nTotal combo: *${money(final)}* (antes ${money(sum)})`)}\n${MOSTRAR_PRECIOS?"":"\n"}¿Me confirmas ${MOSTRAR_PRECIOS?"":"precio del combo, "}disponibilidad, diseño, costo de envío y opciones de grabado?`);
 }
 
 /* ====== EVENTOS ====== */
@@ -1688,7 +1710,7 @@ render();renderQuiz();renderCombo();updateBadges();renderCart();
 const featuredWallet=byId(23);
 if(featuredWallet){
   const feature=$("#walletFeature");
-  feature.innerHTML=`<img src="${esc(featuredWallet.img[0])}" alt="${esc(featuredWallet.name)}" loading="lazy"><div><span class="stitch">Billetera destacada</span><h2>${esc(featuredWallet.name)}</h2><p><strong>${money(featuredWallet.price)} COP</strong></p><button type="button" class="btn btn-dark" data-view="${featuredWallet.id}">Ver billetera</button> <a class="btn btn-wa " href="${buyNow(featuredWallet)}" target="_blank" rel="noopener" >${WA_SVG} Comprar ahora</a></div>`;
+  feature.innerHTML=`<img src="${esc(featuredWallet.img[0])}" alt="${esc(featuredWallet.name)}" loading="lazy"><div><span class="stitch">Billetera destacada</span><h2>${esc(featuredWallet.name)}</h2>${MOSTRAR_PRECIOS?`<p><strong>${money(featuredWallet.price)} COP</strong></p>`:`<p class="wallet-desc">${esc(featuredWallet.desc)}</p>`}<button type="button" class="btn btn-dark" data-view="${featuredWallet.id}">Ver billetera</button> <a class="btn btn-wa " href="${buyNow(featuredWallet)}" target="_blank" rel="noopener" >${WA_SVG} Comprar ahora</a></div>`;
   feature.hidden=false;
 }
 function productFromHash(){

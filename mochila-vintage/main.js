@@ -3,6 +3,8 @@
 /* ===== CONFIGURACIÓN: edita aquí ===== */
 const TEL = '573022917846';
 const COLORES = [
+  { n: 'Chocolate', t: 'Combina fácil con tonos café, beige y verde.' },
+  { n: 'Vino', t: 'Con correas café: es el que más personalidad tiene, ideal con jeans.' },
   { n: 'Café oscuro', t: 'Es sobrio y va con todo.' },
   { n: 'Negro', t: 'Cuerpo negro con correas café: elegante sin verse serio.' },
   { n: 'Café claro', t: 'El clásico vintage, ideal con jeans.' }
@@ -161,7 +163,7 @@ safe(function asesor() {
   const baja = () => { log.scrollTop = log.scrollHeight; };
   const sobre = t => 'Hola JC Marroquinerías, sobre la Mochila Vintage Urban: ' + t;
   const INICIO = ['¿Qué color me queda?', '¿Qué medidas tiene?', '¿Cabe mi portátil?', '¿Hacen envíos?'];
-  const ROPA = { 'Formal o de oficina': 1, 'Tonos café y tierra': 0, 'Jeans y casual': 2 };
+  const ROPA = { 'Formal o de oficina': 3, 'Tonos café y tierra': 0, 'Jeans y casual': 1 };
   const opciones = l => ops.replaceChildren(...l.map(t => { const b = document.createElement('button'); b.type = 'button'; b.textContent = t; b.onclick = () => pregunta(t); return b; }));
   const limpio = t => t.toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g, '');
   const REGLAS = [
@@ -171,13 +173,13 @@ safe(function asesor() {
     [/envio|envian|domicilio|llega|ciudad|demora|entrega/, 'Sí, enviamos a todo Colombia. Dinos tu ciudad por WhatsApp y te confirmamos costo y tiempo.'],
     [/pago|pagar|nequi|tarjeta|transfer/, 'Las formas de pago te las confirmamos por WhatsApp al hacer el pedido.'],
     [/garantia|cambio|devol/, 'Tiene 12 meses de garantía. Por WhatsApp te contamos qué cubre.'],
-    [/otro|mas morral|modelo|mini|ejecutivo|clasico|catalogo/, 'También tenemos morrales ejecutivos, clásicos y mini. Los ves en la sección «Más morrales», cada uno con su botón de WhatsApp.'],
+    [/otro|mas morral|modelo|mini|ejecutivo|catalogo/, 'También tenemos morrales ejecutivos y mini. Los ves en la sección «Más morrales», cada uno con su botón de WhatsApp.'],
     [/material|cuero|piel|sintetic/, 'Es de cuero genuino de Colombia, con hebillas metálicas. Si quieres ver la textura de cerca, pídenos un video por WhatsApp.'],
-    [/color/, 'Viene en café oscuro, negro con correas café y café claro.'],
+    [/color/, 'Viene en chocolate, vino, café oscuro, negro con correas café y café claro.'],
     [/disponib|stock|\bhay\b/, 'La disponibilidad se confirma al momento por WhatsApp.']
   ];
   const SISTEMA = `Eres el asesor virtual de JC Marroquinerías (Colombia). Hablas de la Mochila Vintage Urban; si preguntan por otros modelos, remite a la sección «Más morrales» o a WhatsApp, sin dar detalles. Responde en español colombiano, tuteando, máximo 55 palabras, sin markdown ni emojis.
-Datos ciertos: colores café oscuro, negro (correas café) y café claro. Mide 42 cm de alto, 34 de ancho y 11 de fondo. Cuero genuino de Colombia. Hebillas metálicas, bolsillo para portátil, interior organizado, espalda y correas acolchadas, bolsillos laterales. Envíos a todo Colombia. Garantía de 12 meses (la cobertura se explica por WhatsApp). WhatsApp 302 291 7846.
+Datos ciertos: colores chocolate, vino, café oscuro, negro (correas café) y café claro. Mide 42 cm de alto, 34 de ancho y 11 de fondo. Cuero genuino de Colombia. Hebillas metálicas, bolsillo para portátil, interior organizado, espalda y correas acolchadas, bolsillos laterales. Envíos a todo Colombia. Garantía de 12 meses (la cobertura se explica por WhatsApp). WhatsApp 302 291 7846.
 No des precios, descuentos, formas de pago, plazos de entrega ni existencias: se confirman por WhatsApp. Si no sabes algo, dilo y remite a WhatsApp.`;
   const local = t => { const r = REGLAS.find(x => x[0].test(limpio(t))); di(r ? r[1] : 'Esa te la responde mejor una persona. Te dejo el mensaje listo para WhatsApp.'); aWa('Seguir por WhatsApp', sobre(t)); };
   async function pregunta(t) {

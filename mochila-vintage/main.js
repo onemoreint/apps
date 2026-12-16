@@ -34,19 +34,33 @@ safe(function enlaces() {
   $$('[data-c]').forEach(a => enlaza(a, msj(COLORES[a.dataset.c])));
 }, 'enlaces');
 
-/* Vista de demostración: abre la página con ?demo para ver tarjetas de EJEMPLO (nunca salen en el enlace normal) */
-const DEMO = [
-  { nombre: 'Nombre del cliente', ciudad: 'Ciudad', estrellas: 5, texto: 'Aquí va lo que el cliente cuente de su compra: qué modelo y color pidió.' },
-  { nombre: 'Nombre del cliente', ciudad: 'Ciudad', estrellas: 5, texto: 'Aquí va su opinión del cuero, las costuras y los herrajes después de usarla.' },
-  { nombre: 'Nombre del cliente', ciudad: 'Ciudad', estrellas: 5, texto: 'Aquí va cómo le fue con la atención por WhatsApp y con la entrega.' }
+/* Reseñas de EJEMPLO (textos inventados para mostrar el diseño). Siempre salen etiquetadas.
+   Desaparecen solas al cargar la primera reseña real en RESENAS, o con MOSTRAR_EJEMPLOS = false */
+const MOSTRAR_EJEMPLOS = true;
+const EJEMPLOS = [
+  { nombre: 'Andrés M. (Ejemplo)', ciudad: 'Medellín, Colombia', estrellas: 5, texto: 'Excelente diseño, el cuero se siente de muy buena calidad y los acabados son impecables. Perfecta para llevar al trabajo.' },
+  { nombre: 'Carolina R. (Ejemplo)', ciudad: 'Bogotá, Colombia', estrellas: 5, texto: 'Me encantó el estilo vintage. Es elegante, espaciosa y combina perfectamente con mi ropa.' },
+  { nombre: 'Mauricio G. (Ejemplo)', ciudad: 'Cali, Colombia', estrellas: 4, texto: 'Muy buenos materiales y excelentes costuras. Me gustaría que tuvieran más opciones de colores.' },
+  { nombre: 'Valentina C. (Ejemplo)', ciudad: 'Barranquilla, Colombia', estrellas: 5, texto: 'La compré como regalo para mi esposo. Le encantó el diseño y la presentación del producto.' },
+  { nombre: 'Sebastián L. (Ejemplo)', ciudad: 'Envigado, Colombia', estrellas: 5, texto: 'Una mochila con mucha personalidad. Se nota el cuidado en cada detalle y tiene un estilo muy profesional.' },
+  { nombre: 'Ricardo M. (Ejemplo)', ciudad: 'Caracas, Venezuela', estrellas: 5, texto: 'Tremenda mochila. El diseño está espectacular y los detalles del cuero le dan una apariencia exclusiva.' },
+  { nombre: 'Mariana F. (Ejemplo)', ciudad: 'Maracay, Venezuela', estrellas: 5, texto: 'Me fascinó el modelo. Es de esas piezas que puedes utilizar tanto para trabajar como para salir.' },
+  { nombre: 'Carlos A. (Ejemplo)', ciudad: 'Valencia, Venezuela', estrellas: 4, texto: 'Muy buen diseño y excelente distribución de los compartimientos. Sería genial contar con más tamaños.' },
+  { nombre: 'Gabriela P. (Ejemplo)', ciudad: 'Maracaibo, Venezuela', estrellas: 5, texto: 'Bellísima. Me encanta la combinación entre lo clásico y lo moderno. Tiene un estilo diferente.' },
+  { nombre: 'Alejandro V. (Ejemplo)', ciudad: 'Barquisimeto, Venezuela', estrellas: 5, texto: 'Una excelente opción para quienes buscamos accesorios elegantes sin perder comodidad.' },
+  { nombre: 'Fernando R. (Ejemplo)', ciudad: 'Ciudad de Panamá, Panamá', estrellas: 5, texto: 'El diseño es ideal para reuniones de negocios y para el uso diario. Muy elegante y funcional.' },
+  { nombre: 'Isabella M. (Ejemplo)', ciudad: 'David, Panamá', estrellas: 5, texto: 'Me encantan los detalles, especialmente las costuras y los herrajes. Tiene una apariencia premium.' },
+  { nombre: 'Daniel S. (Ejemplo)', ciudad: 'Colón, Panamá', estrellas: 4, texto: 'Una propuesta muy interesante de marroquinería. Me gustaría ver más accesorios de esta misma colección.' },
+  { nombre: 'Patricia G. (Ejemplo)', ciudad: 'Santiago, Panamá', estrellas: 5, texto: 'Un diseño sofisticado que no pasa de moda. Perfecto para quienes disfrutamos de los accesorios clásicos.' },
+  { nombre: 'Roberto C. (Ejemplo)', ciudad: 'San Miguelito, Panamá', estrellas: 5, texto: 'Excelente combinación de elegancia y funcionalidad. Una mochila que destaca por sus detalles.' }
 ];
 safe(function resenas() {
-  const demo = !RESENAS.length && new URLSearchParams(location.search).has('demo'), lista = demo ? DEMO : RESENAS;
+  const demo = !RESENAS.length && MOSTRAR_EJEMPLOS, lista = demo ? EJEMPLOS : RESENAS;
   if (!lista.length) return;
-  $('#rvacio').textContent = demo ? 'Vista de demostración: así se verán las reseñas cuando lleguen las de tus clientes.' : 'Opiniones de quienes ya compraron con JC Marroquinerías.';
+  $('#rvacio').textContent = demo ? 'Reseñas de ejemplo para mostrar el diseño. No son opiniones de clientes reales.' : 'Opiniones de quienes ya compraron con JC Marroquinerías.';
   lista.forEach(r => {
     const a = document.createElement('article'), e = document.createElement('span'), p = document.createElement('p'), b = document.createElement('b');
-    e.className = 'est'; e.textContent = '★'.repeat(r.estrellas); e.setAttribute('role', 'img'); e.setAttribute('aria-label', r.estrellas + ' de 5 estrellas');
+    e.className = 'est'; e.textContent = '★'.repeat(r.estrellas) + '☆'.repeat(5 - r.estrellas); e.setAttribute('role', 'img'); e.setAttribute('aria-label', r.estrellas + ' de 5 estrellas');
     p.textContent = r.texto; b.textContent = r.nombre + (r.ciudad ? ', ' + r.ciudad : ''); a.append(e, p, b);
     if (demo) { const t = document.createElement('em'); t.textContent = 'Ejemplo'; a.className = 'ej'; a.prepend(t); }
     $('#opin').append(a);

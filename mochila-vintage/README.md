@@ -9,7 +9,7 @@ En la parte de arriba de `main.js`:
 - `TEL`: número de WhatsApp.
 - `COLORES`: nombres y frases.
 - Afiches y «Más morrales»: en `index.html` (texto editable, no son imágenes con letras).
-- Demostración de reseñas: abre el enlace con `?demo`. Muestra tarjetas marcadas como «Ejemplo».
+- `MOSTRAR_EJEMPLOS`: muestra reseñas inventadas, siempre etiquetadas como «Ejemplo». Ponlo en `false` antes de lanzar la página.
 - `RESENAS`: reseñas reales de clientes. Mientras esté vacío, la página invita a dejar una.
 
 Al cambiar `styles.css` o `main.js`, sube el número `?v=` en `index.html`.

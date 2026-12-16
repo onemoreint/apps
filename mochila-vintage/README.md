@@ -8,6 +8,7 @@ Landing de producto con pedidos directos a WhatsApp (302 291 7846). HTML, CSS y 
 En la parte de arriba de `main.js`:
 - `TEL`: número de WhatsApp.
 - `COLORES`: nombres y frases.
+- Galería «Más morrales»: tarjetas en `index.html`, fotos tomadas de `talabarte/uploads/`.
 - `RESENAS`: reseñas reales de clientes. Mientras esté vacío, la página invita a dejar una.
 
 Al cambiar `styles.css` o `main.js`, sube el número `?v=` en `index.html`.

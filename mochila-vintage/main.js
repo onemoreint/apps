@@ -120,6 +120,15 @@ safe(function parallax() {
   cuadro.push(() => { const c = im.parentNode.getBoundingClientRect(); if (c.bottom > 0 && c.top < innerHeight) im.style.transform = `translateY(${-10.7 * rango(c.top, innerHeight, -c.height)}%)`; });
 }, 'parallax');
 
+safe(function morrales() {
+  const c = $('#carril'), a = $('#ant'), s = $('#sig');
+  const va = d => c.scrollBy({ left: d * (c.firstElementChild.offsetWidth + 18), behavior: mover });
+  a.onclick = () => va(-1); s.onclick = () => va(1);
+  c.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && e.target === c) { e.preventDefault(); va(d); } });
+  const estado = () => { a.disabled = c.scrollLeft < 8; s.disabled = c.scrollLeft > c.scrollWidth - c.clientWidth - 8; };
+  c.addEventListener('scroll', estado, { passive: true }); addEventListener('resize', estado); estado();
+}, 'morrales');
+
 let antes = performance.now();
 requestAnimationFrame(function bucle(t) {
   const dt = clamp((t - antes) / 1000, 0, .033); antes = t;
@@ -140,7 +149,7 @@ safe(function entradas() {
   const tapan = new Set(), verFijo = new IntersectionObserver(es => {
     es.forEach(e => e.isIntersecting ? tapan.add(e.target) : tapan.delete(e.target)); $('#fija').classList.toggle('on', !tapan.size);
   });
-  ['#producto', '#colores', '#asesor', '#cierre'].forEach(s => verFijo.observe($(s)));
+  ['#producto', '#colores', '#morrales', '#asesor', '#cierre'].forEach(s => verFijo.observe($(s)));
 }, 'entradas');
 
 /* Asesor: reglas propias siempre; IA de Claude solo cuando la página se abre dentro de Claude */
@@ -161,13 +170,14 @@ safe(function asesor() {
     [/medida|tamano|grande|alto|ancho|mide/, 'Mide 42 cm de alto, 34 cm de ancho y 11 cm de fondo.'],
     [/envio|envian|domicilio|llega|ciudad|demora|entrega/, 'Sí, enviamos a todo Colombia. Dinos tu ciudad por WhatsApp y te confirmamos costo y tiempo.'],
     [/pago|pagar|nequi|tarjeta|transfer/, 'Las formas de pago te las confirmamos por WhatsApp al hacer el pedido.'],
-    [/garantia|cambio|devol/, 'Tiene 6 meses de garantía. Por WhatsApp te contamos qué cubre.'],
+    [/garantia|cambio|devol/, 'Tiene 12 meses de garantía. Por WhatsApp te contamos qué cubre.'],
+    [/otro|mas morral|modelo|mini|ejecutivo|clasico|catalogo/, 'También tenemos morrales ejecutivos, clásicos y mini. Los ves en la sección «Más morrales», cada uno con su botón de WhatsApp.'],
     [/material|cuero|piel|sintetic/, 'Es de cuero genuino de Colombia, con hebillas metálicas. Si quieres ver la textura de cerca, pídenos un video por WhatsApp.'],
     [/color/, 'Viene en café oscuro, negro con correas café y café claro.'],
     [/disponib|stock|\bhay\b/, 'La disponibilidad se confirma al momento por WhatsApp.']
   ];
-  const SISTEMA = `Eres el asesor virtual de JC Marroquinerías (Colombia). Solo hablas de la Mochila Vintage Urban. Responde en español colombiano, tuteando, máximo 55 palabras, sin markdown ni emojis.
-Datos ciertos: colores café oscuro, negro (correas café) y café claro. Mide 42 cm de alto, 34 de ancho y 11 de fondo. Cuero genuino de Colombia. Hebillas metálicas, bolsillo para portátil, interior organizado, espalda y correas acolchadas, bolsillos laterales. Envíos a todo Colombia. Garantía de 6 meses (la cobertura se explica por WhatsApp). WhatsApp 302 291 7846.
+  const SISTEMA = `Eres el asesor virtual de JC Marroquinerías (Colombia). Hablas de la Mochila Vintage Urban; si preguntan por otros modelos, remite a la sección «Más morrales» o a WhatsApp, sin dar detalles. Responde en español colombiano, tuteando, máximo 55 palabras, sin markdown ni emojis.
+Datos ciertos: colores café oscuro, negro (correas café) y café claro. Mide 42 cm de alto, 34 de ancho y 11 de fondo. Cuero genuino de Colombia. Hebillas metálicas, bolsillo para portátil, interior organizado, espalda y correas acolchadas, bolsillos laterales. Envíos a todo Colombia. Garantía de 12 meses (la cobertura se explica por WhatsApp). WhatsApp 302 291 7846.
 No des precios, descuentos, formas de pago, plazos de entrega ni existencias: se confirman por WhatsApp. Si no sabes algo, dilo y remite a WhatsApp.`;
   const local = t => { const r = REGLAS.find(x => x[0].test(limpio(t))); di(r ? r[1] : 'Esa te la responde mejor una persona. Te dejo el mensaje listo para WhatsApp.'); aWa('Seguir por WhatsApp', sobre(t)); };
   async function pregunta(t) {

@@ -20,25 +20,13 @@ const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const raton = matchMedia('(hover: hover)').matches;
 const clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
 const rango = (v, a, b) => clamp((v - a) / (b - a));
-const suave = t => t * t * (3 - 2 * t), sale = t => 1 - (1 - t) ** 3;
+const suave = t => t * t * (3 - 2 * t);
 const mover = quieto ? 'auto' : 'smooth';
 const enlaza = (a, m) => { a.href = 'https://wa.me/' + TEL + '?text=' + encodeURIComponent(m); a.target = '_blank'; a.rel = 'noopener'; };
 const msj = c => `Hola JC Marroquinerías, quiero la Mochila Vintage Urban en color ${c.n.toLowerCase()}. ¿Está disponible?`;
 const safe = (fn, n) => { try { fn(); } catch (e) { console.error('[' + n + ']', e); } };
 
-/* Física de resortes (stiffness / damping), un solo bucle para toda la página */
-const resortes = new Set(), cuadro = [];
-function resorte(k, d, fn) {
-  const r = { x: 0, v: 0, t: 0,
-    a(t) { r.t = t; if (quieto) { r.x = t; fn(t); } else resortes.add(r); },
-    paso(dt) {
-      for (let i = 0; i < 4; i++) { const h = dt / 4; r.v += (-k * (r.x - r.t) - d * r.v) * h; r.x += r.v * h; }
-      if (Math.abs(r.v) < .01 && Math.abs(r.x - r.t) < .001) { r.x = r.t; r.v = 0; resortes.delete(r); }
-      fn(r.x);
-    } };
-  return r;
-}
-
+const cuadro = [];
 let elige = () => {};
 
 safe(function enlaces() {
@@ -57,13 +45,12 @@ safe(function resenas() {
 }, 'resenas');
 
 safe(function producto() {
-  const vista = $('#vista'), minis = $$('#mini button'), ficha = $('#col i');
-  const muelle = resorte(280, 22, x => { ficha.style.transform = `translateX(${x * 100}%)`; });
+  const vista = $('#vista'), minis = $$('#mini button');
   const actual = () => Math.round(vista.scrollLeft / vista.clientWidth);
   const ir = i => vista.scrollTo({ left: i * vista.clientWidth, behavior: mover });
   elige = (i, foto = true) => {
-    const c = COLORES[i]; muelle.a(i); $$('#col input')[i].checked = true;
-    $('#cn').textContent = c.n; $('#pc').textContent = 'En ' + c.n.toLowerCase();
+    const c = COLORES[i]; $$('#col input')[i].checked = true;
+    $('#pc').textContent = 'En ' + c.n.toLowerCase() + ' · 302 291 7846';
     $$('[data-sel]').forEach(a => enlaza(a, msj(c))); if (foto) ir(i);
   };
   elige(0, false);
@@ -82,76 +69,38 @@ safe(function producto() {
   });
 }, 'producto');
 
-safe(function magneticos() {
-  if (quieto || !raton) return;
-  $$('#pedir,#final').forEach(b => {
-    let x = 0, y = 0; const p = () => { b.style.transform = `translate(${x}px,${y}px)`; };
-    const rx = resorte(280, 18, v => { x = v; p(); }), ry = resorte(280, 18, v => { y = v; p(); });
-    b.onpointermove = e => { const r = b.getBoundingClientRect(); rx.a((e.clientX - r.left - r.width / 2) * .05); ry.a((e.clientY - r.top - r.height / 2) * .14); };
-    b.onpointerleave = () => { rx.a(0); ry.a(0); };
-  });
-}, 'magneticos');
-
-/* Escena: el scroll "cose" un color sobre otro
-   .20–.38 café oscuro → negro     .58–.76 negro → café claro */
-safe(function escena() {
-  const sec = $('#colores'), capas = $$('.capa'), cost = $('#cost'), arts = $$('.txt article'), puntos = $$('#hilo button');
-  let ult = -1, paso = -1;
-  const pinta = p => {
-    const w = [[.2, .38], [.58, .76]].map(([a, b]) => suave(rango(p, a, b)));
-    w.forEach((v, i) => { capas[i + 1].style.clipPath = `inset(0 0 0 ${(1 - v) * 100}%)`; });
-    const k = w.findIndex(v => v > 0 && v < 1);
-    cost.style.opacity = k < 0 ? 0 : 1; if (k >= 0) cost.style.left = (1 - w[k]) * 100 + '%';
-    const z = 1 + .1 * (1 - sale(rango(p, 0, .2))) + .07 * rango(p, .2, 1);
-    capas.forEach(c => { c.firstElementChild.style.transform = `scale(${z})`; });
-    const o = [1 - rango(p, .18, .25), rango(p, .32, .39) * (1 - rango(p, .56, .63)), rango(p, .7, .77)];
-    arts.forEach((a, i) => { a.style.opacity = o[i]; a.style.visibility = o[i] > .02 ? 'visible' : 'hidden'; a.style.transform = `translateY(${(1 - o[i]) * 22}px)`; });
-    const n = p < .29 ? 0 : p < .67 ? 1 : 2;
-    if (n !== paso) { paso = n; puntos.forEach((b, i) => b.setAttribute('aria-current', i === n)); }
-  };
-  puntos.forEach((b, i) => { b.onclick = () => scrollTo({ top: sec.offsetTop + (sec.offsetHeight - innerHeight) * [.08, .48, .88][i], behavior: mover }); });
-  pinta(0);
+/* Afiche de colores: al bajar, una costura cambia la mochila de color */
+safe(function colores() {
+  const sec = $('#colores'), capas = $$('.capa'), cost = $('#cost'), nom = $('#cnom'), N = ['Café oscuro', 'Negro', 'Café claro'];
+  let ult = -1;
   cuadro.push(() => {
     const r = sec.getBoundingClientRect(); if (r.bottom < 0 || r.top > innerHeight) return;
-    const p = clamp((68 - r.top) / (r.height - innerHeight + 68)); if (Math.abs(p - ult) > .00005) { ult = p; pinta(p); }
+    const p = rango(-(r.top + r.height / 2), -innerHeight * .8, -innerHeight * .25); if (Math.abs(p - ult) < .0005) return; ult = p;
+    const w = [suave(rango(p, .12, .42)), suave(rango(p, .6, .9))];
+    w.forEach((v, i) => { capas[i + 1].style.clipPath = `inset(0 0 0 ${(1 - v) * 100}%)`; });
+    const k = w.findIndex(v => v > 0 && v < 1); cost.style.opacity = k < 0 ? 0 : 1; if (k >= 0) cost.style.left = (1 - w[k]) * 100 + '%';
+    const t = N[w[1] > .5 ? 2 : w[0] > .5 ? 1 : 0]; if (nom.textContent !== t) nom.textContent = t;
   });
-}, 'escena');
+  requestAnimationFrame(function bucle() { cuadro.forEach(f => f()); requestAnimationFrame(bucle); });
+}, 'colores');
 
-safe(function parallax() {
-  if (quieto) return; const im = $('#calle');
-  cuadro.push(() => { const c = im.parentNode.getBoundingClientRect(); if (c.bottom > 0 && c.top < innerHeight) im.style.transform = `translateY(${-10.7 * rango(c.top, innerHeight, -c.height)}%)`; });
-}, 'parallax');
-
-safe(function morrales() {
-  const c = $('#carril'), a = $('#ant'), s = $('#sig');
-  const va = d => c.scrollBy({ left: d * (c.firstElementChild.offsetWidth + 18), behavior: mover });
-  a.onclick = () => va(-1); s.onclick = () => va(1);
-  c.addEventListener('keydown', e => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d && e.target === c) { e.preventDefault(); va(d); } });
-  const estado = () => { a.disabled = c.scrollLeft < 8; s.disabled = c.scrollLeft > c.scrollWidth - c.clientWidth - 8; };
-  c.addEventListener('scroll', estado, { passive: true }); addEventListener('resize', estado); estado();
-}, 'morrales');
-
-let antes = performance.now();
-requestAnimationFrame(function bucle(t) {
-  const dt = clamp((t - antes) / 1000, 0, .033); antes = t;
-  resortes.forEach(r => r.paso(dt)); cuadro.forEach(f => f()); requestAnimationFrame(bucle);
-});
+safe(function menu() {
+  const m = $('#menu'); m.querySelectorAll('a').forEach(a => a.addEventListener('click', () => { m.open = false; }));
+  document.addEventListener('click', e => { if (!m.contains(e.target)) m.open = false; });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') m.open = false; });
+}, 'menu');
 
 safe(function entradas() {
-  const todo = $$('[data-r],[data-n],#med');
-  const cuenta = el => {
-    if (quieto) return; const n = +el.dataset.n, t0 = performance.now();
-    requestAnimationFrame(function f(t) { const p = clamp((t - t0) / 1300); el.textContent = Math.round(n * sale(p)); if (p < 1) requestAnimationFrame(f); });
-  };
+  const todo = $$('[data-r],.pos,#med');
   const ver = new IntersectionObserver(es => es.forEach(e => {
-    if (!e.isIntersecting) return; e.target.classList.add('in'); if (e.target.dataset.n) cuenta(e.target); ver.unobserve(e.target);
+    if (!e.isIntersecting) return; e.target.classList.add('in'); ver.unobserve(e.target);
   }), { threshold: .05 });
   todo.forEach(e => ver.observe(e));
   setTimeout(() => todo.forEach(e => e.classList.add('in')), 6000);
   const tapan = new Set(), verFijo = new IntersectionObserver(es => {
     es.forEach(e => e.isIntersecting ? tapan.add(e.target) : tapan.delete(e.target)); $('#fija').classList.toggle('on', !tapan.size);
   });
-  ['#producto', '#colores', '#morrales', '#asesor', '#cierre'].forEach(s => verFijo.observe($(s)));
+  ['#pedir', '.p8 .wa', '#morrales', '#asesor', '#resenas'].forEach(s => verFijo.observe($(s)));
 }, 'entradas');
 
 /* Asesor: reglas propias siempre; IA de Claude solo cuando la página se abre dentro de Claude */
@@ -173,7 +122,7 @@ safe(function asesor() {
     [/envio|envian|domicilio|llega|ciudad|demora|entrega/, 'Sí, enviamos a todo Colombia. Dinos tu ciudad por WhatsApp y te confirmamos costo y tiempo.'],
     [/pago|pagar|nequi|tarjeta|transfer/, 'Las formas de pago te las confirmamos por WhatsApp al hacer el pedido.'],
     [/garantia|cambio|devol/, 'Tiene 12 meses de garantía. Por WhatsApp te contamos qué cubre.'],
-    [/otro|mas morral|modelo|mini|ejecutivo|catalogo/, 'También tenemos morrales ejecutivos y mini. Los ves en la sección «Más morrales», cada uno con su botón de WhatsApp.'],
+    [/otro|mas morral|modelo|ejecutivo|catalogo/, 'También tenemos morrales ejecutivos en miel y verde oliva. Los ves en la sección «Más morrales», cada uno con su botón de WhatsApp.'],
     [/material|cuero|piel|sintetic/, 'Es de cuero genuino de Colombia, con hebillas metálicas. Si quieres ver la textura de cerca, pídenos un video por WhatsApp.'],
     [/color/, 'Viene en chocolate, vino, café oscuro, negro con correas café y café claro.'],
     [/disponib|stock|\bhay\b/, 'La disponibilidad se confirma al momento por WhatsApp.']

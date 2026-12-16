@@ -36,7 +36,7 @@ safe(function enlaces() {
 
 /* Reseñas de EJEMPLO (textos inventados para mostrar el diseño). Siempre salen etiquetadas.
    Desaparecen solas al cargar la primera reseña real en RESENAS, o con MOSTRAR_EJEMPLOS = false */
-const MOSTRAR_EJEMPLOS = true;
+const MOSTRAR_EJEMPLOS = false;
 const EJEMPLOS = [
   { nombre: 'Andrés M. (Ejemplo)', ciudad: 'Medellín, Colombia', estrellas: 5, texto: 'Excelente diseño, el cuero se siente de muy buena calidad y los acabados son impecables. Perfecta para llevar al trabajo.' },
   { nombre: 'Carolina R. (Ejemplo)', ciudad: 'Bogotá, Colombia', estrellas: 5, texto: 'Me encantó el estilo vintage. Es elegante, espaciosa y combina perfectamente con mi ropa.' },

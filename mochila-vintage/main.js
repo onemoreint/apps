@@ -34,13 +34,22 @@ safe(function enlaces() {
   $$('[data-c]').forEach(a => enlaza(a, msj(COLORES[a.dataset.c])));
 }, 'enlaces');
 
+/* Vista de demostración: abre la página con ?demo para ver tarjetas de EJEMPLO (nunca salen en el enlace normal) */
+const DEMO = [
+  { nombre: 'Nombre del cliente', ciudad: 'Ciudad', estrellas: 5, texto: 'Aquí va lo que el cliente cuente de su compra: qué modelo y color pidió.' },
+  { nombre: 'Nombre del cliente', ciudad: 'Ciudad', estrellas: 5, texto: 'Aquí va su opinión del cuero, las costuras y los herrajes después de usarla.' },
+  { nombre: 'Nombre del cliente', ciudad: 'Ciudad', estrellas: 5, texto: 'Aquí va cómo le fue con la atención por WhatsApp y con la entrega.' }
+];
 safe(function resenas() {
-  if (!RESENAS.length) return;
-  $('#rvacio').textContent = 'Opiniones de quienes ya compraron con JC Marroquinerías.';
-  RESENAS.forEach(r => {
+  const demo = !RESENAS.length && new URLSearchParams(location.search).has('demo'), lista = demo ? DEMO : RESENAS;
+  if (!lista.length) return;
+  $('#rvacio').textContent = demo ? 'Vista de demostración: así se verán las reseñas cuando lleguen las de tus clientes.' : 'Opiniones de quienes ya compraron con JC Marroquinerías.';
+  lista.forEach(r => {
     const a = document.createElement('article'), e = document.createElement('span'), p = document.createElement('p'), b = document.createElement('b');
     e.className = 'est'; e.textContent = '★'.repeat(r.estrellas); e.setAttribute('role', 'img'); e.setAttribute('aria-label', r.estrellas + ' de 5 estrellas');
-    p.textContent = r.texto; b.textContent = r.nombre + (r.ciudad ? ', ' + r.ciudad : ''); a.append(e, p, b); $('#opin').append(a);
+    p.textContent = r.texto; b.textContent = r.nombre + (r.ciudad ? ', ' + r.ciudad : ''); a.append(e, p, b);
+    if (demo) { const t = document.createElement('em'); t.textContent = 'Ejemplo'; a.className = 'ej'; a.prepend(t); }
+    $('#opin').append(a);
   });
 }, 'resenas');
 

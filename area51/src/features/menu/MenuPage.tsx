@@ -28,6 +28,7 @@ import { HomeView } from './HomeView';
 import { Starfield } from '@/features/space/Starfield';
 import { AbductFx } from '@/features/space/AbductFx';
 import { DonBeto } from '@/features/space/DonBeto';
+import { BetoCarry } from '@/features/space/BetoCarry';
 import { BcvRate, useBcvRate } from './BcvRate';
 import { OffersView } from './OffersView';
 import { BottomNav, type View } from './BottomNav';
@@ -86,6 +87,7 @@ export default function MenuPage() {
 
   const cart = useCart();
   const bcvRate = useBcvRate();
+  const [carrying, setCarrying] = useState(false);
   // Área 51: los precios van solo en dólares; la tasa BCV del día se muestra arriba.
   useEffect(() => {
     if (bcvRate === undefined) return;
@@ -273,8 +275,14 @@ export default function MenuPage() {
       useCart.getState().clear();
       setSheet(null);
       setSent(result);
-      // Navegación directa (no popup): Safari en iPhone bloquea window.open tras una espera de red.
-      if (!result.priceChanged) window.location.href = result.link;
+      // Don Beto lleva la comanda (≈1,8 s) y luego se abre WhatsApp.
+      // Navegación directa (no popup): Safari en iPhone bloquea window.open tras una espera.
+      const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+      setCarrying(!still);
+      window.setTimeout(() => {
+        setCarrying(false);
+        if (!result.priceChanged) window.location.href = result.link;
+      }, still ? 0 : 1800);
     } catch (e) {
       const err = e instanceof ApiError ? e : toApiError(e);
       if (err.code === 'ITEMS_UNAVAILABLE') {
@@ -441,6 +449,7 @@ export default function MenuPage() {
       </div>
 
       <DonBeto idx={idx} onHelp={() => setSheet({ kind: 'craving' })} onCart={() => setSheet({ kind: 'cart' })} onAdd={(p) => quickAdd(p, 'close')} />
+      {carrying && <BetoCarry />}
       <BottomNav view={current} showOffers={offerList.length > 0} totals={totals} onView={(v) => setView(v)} onCart={() => setSheet({ kind: 'cart' })} />
 
       {sheet?.kind === 'product' && (

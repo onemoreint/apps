@@ -409,7 +409,7 @@ export function DonBeto({ idx, onHelp, onCart, onAdd }: Props) {
   );
 }
 
-function BetoSvg({ box }: { box: string }) {
+export function BetoSvg({ box }: { box: string }) {
   return (
     <svg className="bt" viewBox={box} aria-hidden="true" focusable="false">
       <g className="bt-all">

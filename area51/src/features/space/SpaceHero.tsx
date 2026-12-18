@@ -56,9 +56,9 @@ export function SpaceHero({ business, products, onOpen, onAllMenu }: Props) {
           <defs>
             <path id="hero-circle" d="M150 150 m-122 0 a122 122 0 1 1 244 0 a122 122 0 1 1 -244 0" />
           </defs>
-          <text>
+          <text textLength="752" lengthAdjust="spacingAndGlyphs">
             <textPath href="#hero-circle" startOffset="0">
-              ÁREA 51 FAST FOOD ✦ EL PANA DE LAS HAMBURGUESAS ✦ ÁREA 51 FAST FOOD ✦
+              ÁREA 51 FAST FOOD ✦ EL PANA DE LAS HAMBURGUESAS ✦
             </textPath>
           </text>
         </svg>

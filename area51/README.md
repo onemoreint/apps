@@ -17,7 +17,7 @@ Lo nuevo de Área 51:
 - Cielo estrellado de fondo con estrellas fugaces y nebulosa en movimiento.
 - Portada con un platillo volador que abduce, uno tras otro, los platos de la casa; anillo giratorio con el nombre; título con efecto *glitch*; cinta lima que corre con las categorías.
 - **Zeta**, el alien del logo, como guía del menú (flota, parpadea y enciende el rayo al sugerir combos).
-- **Don Beto**, el mesero de Delicias Eliana: camina hasta la pantalla, saluda según la hora, ayuda a elegir, ofrece algo de tomar al agregar comida, puede hablar en voz alta y retirarse.
+- **Don Beto · IA**, el mesero de Delicias Eliana: aura de colores, escaneo y "Analizando el menú…" antes de hablar; responde palabra por palabra como un asistente; recomienda platos según el pedido y la hora (con foto, precio y botón Agregar); ofrece bebida al agregar; globo con física de resortes (D3 Motion) y se inclina hacia el dedo. Todo funciona en el teléfono, sin servicios externos.
 - Al agregar un producto, un platillo cruza la pantalla: «¡Abducido al pedido!».
 - Tarjetas con brillo neón, botones que laten y aparición al bajar.
 - Respeta «reducir movimiento» del teléfono.

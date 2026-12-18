@@ -512,3 +512,44 @@ input, textarea, select { color-scheme: dark; }
 .bcv-chip { flex-shrink: 0; padding: 4px 10px; border-radius: 9999px; background: var(--lime); color: #0b1a03; font-size: 12px; font-weight: 800; letter-spacing: .02em; }
 .bcv-date { color: var(--color-ink-2); font-size: 12px; }
 .bcv-src { margin-left: auto; flex-shrink: 0; color: var(--color-ink-2); font-size: 12px; text-decoration: underline; text-underline-offset: 2px; }
+
+/* ─── Don Beto, el mesero (de Delicias Eliana) ─── */
+.beto { position: fixed; z-index: 35; left: max(4px, env(safe-area-inset-left)); bottom: calc(72px + env(safe-area-inset-bottom)); width: 92px; height: 130px; transition: transform .32s cubic-bezier(.3,.8,.3,1); }
+.beto.gone { left: max(12px, env(safe-area-inset-left)); width: 48px; height: 48px; }
+.beto-btn { display: block; width: 100%; height: 100%; padding: 0; }
+.beto.gone .beto-btn { border-radius: 50%; overflow: hidden; background: var(--color-shelf-2); box-shadow: 0 0 0 2px var(--brand), 0 0 16px rgb(61 245 166 / 45%); }
+.beto .bt { display: block; width: 100%; height: 100%; overflow: visible; filter: drop-shadow(0 0 10px rgb(61 245 166 / 35%)) drop-shadow(0 4px 8px rgb(0 0 0 / 50%)); }
+.beto .bt-all { transform-origin: 70px 214px; animation: btBreath 3.2s ease-in-out infinite; }
+.beto .bt-up { transform-origin: 70px 134px; transition: transform .35s cubic-bezier(.3,.8,.3,1); }
+.beto .bt-head { transform-origin: 70px 72px; animation: btHead 6s ease-in-out infinite; }
+.beto .bt-eyes { transform-origin: 70px 40px; animation: btBlink 4.6s linear infinite; }
+.beto .bt-arm { transform-origin: 91px 87px; transition: transform .35s cubic-bezier(.3,1.3,.5,1); }
+.beto .bt-lid { transform-origin: 124px 73px; transition: transform .4s cubic-bezier(.3,1.4,.5,1); }
+.beto .bt-stars { opacity: 0; transition: opacity .25s; }
+.beto .bt-open { transform-origin: 70.5px 57px; transform: scaleY(0); }
+.beto.talk .bt-open { animation: btTalk .24s ease-in-out infinite alternate; }
+.beto.talk .bt-smile { opacity: 0; }
+.beto.talk .bt-stache { animation: btStache .24s ease-in-out infinite alternate; }
+.beto.talk .bt-head { animation: btNod .9s ease-in-out infinite; }
+.beto.tada .bt-arm { transform: rotate(-13deg); }
+.beto.tada .bt-lid { transform: translateY(-21px) rotate(-11deg); }
+.beto.tada .bt-stars { opacity: 1; animation: al-tip .7s ease-in-out infinite; }
+.beto.walk { animation: btWalkIn 1s cubic-bezier(.25,.8,.3,1) backwards; }
+.beto.walk .bt-all { animation: btStep .25s ease-in-out 4 alternate; }
+.beto-bubble { position: fixed; z-index: 35; left: max(96px, calc(env(safe-area-inset-left) + 96px)); bottom: calc(150px + env(safe-area-inset-bottom)); width: min(calc(100vw - 112px), 270px); padding: 11px 13px; border-radius: 14px 14px 14px 3px;
+  background: #eafff4; color: #04140c; box-shadow: 0 0 0 1.5px var(--brand), 0 10px 28px rgb(0 0 0 / 55%), 0 0 24px rgb(61 245 166 / 25%); animation: btPop .28s cubic-bezier(.2,1.3,.4,1); }
+.beto-bubble p { margin: 0; min-height: 1.32em; font-size: 15px; line-height: 1.32; font-weight: 600; }
+.beto-acts { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 9px; }
+.beto-acts button { min-height: 38px; padding: 0 12px; border-radius: 9999px; background: #04140c; color: var(--brand); font-size: 14px; font-weight: 700; animation: btPop .25s ease-out backwards; }
+.beto-acts button:nth-child(n+2) { background: transparent; color: #04140c; box-shadow: inset 0 0 0 1.5px #04140c; }
+@media (max-height: 640px) { .beto { width: 68px; height: 96px; } .beto-bubble { left: 74px; bottom: calc(118px + env(safe-area-inset-bottom)); } }
+@keyframes btBreath { 50% { transform: scaleY(1.012) translateY(-1px); } }
+@keyframes btHead { 0%, 70%, 100% { transform: none; } 80% { transform: rotate(-3deg); } 90% { transform: rotate(2deg); } }
+@keyframes btBlink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.08); } }
+@keyframes btTalk { from { transform: scaleY(.18); } to { transform: scaleY(1); } }
+@keyframes btStache { to { transform: translateY(-1px); } }
+@keyframes btNod { 50% { transform: rotate(1.6deg) translateY(.8px); } }
+@keyframes btWalkIn { from { transform: translateX(-125%); } }
+@keyframes btStep { from { transform: translateY(0) rotate(-1.8deg); } to { transform: translateY(-5px) rotate(1.8deg); } }
+@keyframes btPop { from { opacity: 0; transform: scale(.8) translateY(8px); } }
+@media (prefers-reduced-motion: reduce) { .beto *, .beto, .beto-bubble, .beto-acts button { animation: none !important; transition: none !important; } }

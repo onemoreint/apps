@@ -27,6 +27,7 @@ import { CravingSheet } from './CravingSheet';
 import { HomeView } from './HomeView';
 import { Starfield } from '@/features/space/Starfield';
 import { AbductFx } from '@/features/space/AbductFx';
+import { DonBeto } from '@/features/space/DonBeto';
 import { BcvRate, useBcvRate } from './BcvRate';
 import { OffersView } from './OffersView';
 import { BottomNav, type View } from './BottomNav';
@@ -439,6 +440,7 @@ export default function MenuPage() {
         </footer>
       </div>
 
+      <DonBeto idx={idx} onHelp={() => setSheet({ kind: 'craving' })} onCart={() => setSheet({ kind: 'cart' })} onAdd={(p) => quickAdd(p, 'close')} />
       <BottomNav view={current} showOffers={offerList.length > 0} totals={totals} onView={(v) => setView(v)} onCart={() => setSheet({ kind: 'cart' })} />
 
       {sheet?.kind === 'product' && (

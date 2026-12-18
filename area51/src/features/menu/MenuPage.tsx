@@ -425,7 +425,6 @@ export default function MenuPage() {
             </a>
           )}
           <p className="text-ink-3">Precios en dólares. La tasa BCV del día está arriba.</p>
-          {DEMO_MODE && <p className="text-ink-3">Modo demostración: los pedidos se envían por WhatsApp pero no se guardan en el sistema.</p>}
           <p className="giant-outline" aria-hidden>
             {business.name.replace(/fast food/i, '').trim()}
           </p>

@@ -25,7 +25,7 @@ export function SentView({ order, onContinue }: Props) {
         <p className="mt-3 text-lg text-ink-2">
           Pedido <strong className="text-ink">#{order.code}</strong> por{' '}
           <strong className="text-ink">{formatUsd(order.totalUsd)}</strong>
-          {order.totalBs !== null && <span className="text-ink-3"> (≈ {formatBs(order.totalBs)})</span>}.
+          {order.totalBs !== null && <span className="text-ink-3"> ({formatBs(order.totalBs)})</span>}.
         </p>
         {order.totalBs !== null && order.exchangeRate != null && (
           <p className="mt-2 text-sm text-ink-2">Tasa aplicada al pedido: Bs. {formatExchangeRate(order.exchangeRate)} por USD.</p>

@@ -25,11 +25,11 @@ export function usdToBs(usd: number, rate: number): number | null {
   return Math.round(usd * rate * 100) / 100;
 }
 
-/** "≈ Bs. 700,00" o null si no corresponde mostrarlo. */
+/** "Bs. 700,00" o null si no corresponde mostrarlo. */
 export function bsLabel(usd: number, rate: number, show: boolean): string | null {
   if (!show) return null;
   const bs = usdToBs(usd, rate);
-  return bs === null ? null : `≈ ${formatBs(bs)}`;
+  return bs === null ? null : formatBs(bs);
 }
 
 /** +$1.00 · Gratis no se muestra */

@@ -425,8 +425,7 @@ export default function MenuPage() {
               <AtSign size={16} aria-hidden /> @{business.instagram.replace(/^@/, '')}
             </a>
           )}
-          {business.show_bs && <p className="text-ink-3">Precios en dólares. Montos en Bs. referenciales a la tasa del día.</p>}
-          <p className="text-ink-3">Fotos referenciales.</p>
+          {business.show_bs && <p className="text-ink-3">Precios en dólares. Montos en Bs. a la tasa BCV del día.</p>}
           {DEMO_MODE && <p className="text-ink-3">Modo demostración: los pedidos se envían por WhatsApp pero no se guardan en el sistema.</p>}
           <p className="giant-outline" aria-hidden>
             {business.name.replace(/fast food/i, '').trim()}

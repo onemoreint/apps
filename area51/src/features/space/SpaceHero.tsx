@@ -21,7 +21,7 @@ const TICKER = ['🍔 Hamburguesas', '🌭 Perros calientes', '🌭 Terneritos',
 export function SpaceHero({ business, products, onOpen, onAllMenu }: Props) {
   const shows = useMemo(() => {
     const seen = new Set<string>();
-    return products.filter((p) => p.image_url && p.available && !seen.has(p.image_url) && seen.add(p.image_url));
+    return products.filter((p) => p.image_url && !p.image_url.endsWith('.svg') && p.available && !seen.has(p.image_url) && seen.add(p.image_url));
   }, [products]);
   const [i, setI] = useState(0);
   useEffect(() => {

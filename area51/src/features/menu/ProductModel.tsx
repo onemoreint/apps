@@ -25,7 +25,7 @@ export default function ProductModel({ src, name }: { src: string; name: string 
         'shadow-intensity': '0.6',
         style: { width: '100%', height: '16rem' },
       })}
-      <p className="px-4 pb-3 text-sm text-ink-2">Ilustración referencial. Arrastra para girar.</p>
+      <p className="px-4 pb-3 text-sm text-ink-2">Arrastra para girar.</p>
     </div>
   );
 }

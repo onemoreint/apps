@@ -158,7 +158,7 @@ export function CheckoutSheet({ table, business, sending, error, onSend, onBack 
               rows={2}
               value={c.address}
               maxLength={200}
-              placeholder="Urbanización, calle, casa o edificio y un punto de referencia"
+              placeholder="Urbanización, calle, casa o edificio (ej.: frente a la panadería)"
               onChange={(e) => set('address', e.target.value)}
               aria-invalid={!!errors.address}
               className={`resize-none py-3 ${input(!!errors.address)}`}

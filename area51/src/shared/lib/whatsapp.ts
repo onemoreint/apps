@@ -38,7 +38,7 @@ export function buildOrderMessage(order: CreatedOrder, bcvRate?: BcvQuote | null
 
   lines.push('');
   const total = `💰 Total: ${formatUsd(Number(order.total_usd))}`;
-  lines.push(order.show_bs ? `${total} (≈ ${formatBs(Number(order.total_bs))})` : total);
+  lines.push(order.show_bs ? `${total} (${formatBs(Number(order.total_bs))})` : total);
 
   if (order.show_bs) lines.push(`Tasa aplicada: Bs. ${formatExchangeRate(Number(order.exchange_rate))} por USD`);
   if (bcvRate) lines.push(`Dólar BCV: Bs. ${formatExchangeRate(bcvRate.usd)} por USD · Fecha valor ${formatRateDate(bcvRate.effectiveDate)}`);

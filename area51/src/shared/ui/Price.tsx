@@ -8,7 +8,7 @@ interface Props {
   strong?: boolean;
 }
 
-/** $7.00 con "≈ Bs." debajo si el negocio lo tiene activado. */
+/** $7.00 con "Bs." debajo si el negocio lo tiene activado. */
 export function Price({ usd, rate, showBs, className = '', strong }: Props) {
   const bs = bsLabel(usd, rate, showBs);
   return (

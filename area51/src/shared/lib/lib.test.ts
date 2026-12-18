@@ -21,8 +21,8 @@ describe('Moneda', () => {
     expect(usdToBs(1.005, 36.123)).toBe(36.3);
   });
   it('cambio de tasa cambia el monto en Bs., nunca el USD', () => {
-    expect(bsLabel(7, 100, true)).toBe('≈ Bs. 700,00');
-    expect(bsLabel(7, 120, true)).toBe('≈ Bs. 840,00');
+    expect(bsLabel(7, 100, true)).toBe('Bs. 700,00');
+    expect(bsLabel(7, 120, true)).toBe('Bs. 840,00');
   });
   it('no muestra Bs. si está desactivado o la tasa es inválida', () => {
     expect(bsLabel(7, 100, false)).toBeNull();
@@ -103,7 +103,7 @@ describe('WhatsApp', () => {
         '   ✏️ bien cocida',
         '1x Pepito Mixto — $8.00',
         '',
-        '💰 Total: $25.00 (≈ Bs. 9.125,00)',
+        '💰 Total: $25.00 (Bs. 9.125,00)',
         'Tasa aplicada: Bs. 365,00 por USD',
         'Dólar BCV: Bs. 926,3592 por USD · Fecha valor 27 nov. 2026',
         '',

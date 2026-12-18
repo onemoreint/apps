@@ -41,22 +41,25 @@ export function useBcvRate() {
   return rate;
 }
 
-export function BcvRate({ rate, menuRate }: { rate: BcvQuote | null | undefined; menuRate: number | null }) {
+export function BcvRate({ rate }: { rate: BcvQuote | null | undefined; menuRate?: number | null }) {
   return (
-    <aside aria-label="Tipo de cambio del dólar" className="mx-4 mt-3 rounded-lg border border-line-soft px-3 py-2 text-[13px] sm:mx-6">
-      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
-        <a href="https://bcv.today/dolar-bcv/" target="_blank" rel="noopener" className="font-semibold underline underline-offset-2">
-          Dólar BCV
-        </a>
-        <span role="status" className="tabular-nums">
-          {rate ? (
-            <>1 USD = <strong>Bs. {formatExchangeRate(rate.usd)}</strong> <span className="text-ink-2">· Fecha valor {formatRateDate(rate.effectiveDate)}</span></>
-          ) : rate === null ? 'Tasa no disponible' : 'Consultando tasa…'}
-        </span>
-      </div>
-      {rate && menuRate !== null && Math.abs(menuRate - rate.usd) >= 0.00005 && (
-        <p className="mt-1 text-xs text-ink-2">Tasa aplicada por el menú: Bs. {formatExchangeRate(menuRate)} por USD.</p>
-      )}
+    <aside aria-label="Tasa del dólar BCV" className="bcv-bar">
+      <span className="bcv-chip">💵 Dólar BCV</span>
+      <span role="status" className="min-w-0 tabular-nums">
+        {rate ? (
+          <>
+            <strong>Bs. {formatExchangeRate(rate.usd)}</strong>
+            <span className="bcv-date"> · {formatRateDate(rate.effectiveDate)}</span>
+          </>
+        ) : rate === null ? (
+          'Tasa no disponible en este momento'
+        ) : (
+          'Consultando la tasa del día…'
+        )}
+      </span>
+      <a href="https://bcv.today/dolar-bcv/" target="_blank" rel="noopener" className="bcv-src">
+        Fuente
+      </a>
     </aside>
   );
 }

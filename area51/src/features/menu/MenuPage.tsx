@@ -85,14 +85,13 @@ export default function MenuPage() {
 
   const cart = useCart();
   const bcvRate = useBcvRate();
-  // Área 51 (modo demostración): los montos en Bs. usan la tasa BCV del día.
-  // Si la tasa no carga, se muestran solo los dólares para no dar un monto viejo.
+  // Área 51: los precios van solo en dólares; la tasa BCV del día se muestra arriba.
   useEffect(() => {
     if (bcvRate === undefined) return;
     setIdx((prev) => {
       if (!prev) return prev;
       const b = prev.menu.business;
-      const next = bcvRate ? { exchange_rate: bcvRate.usd, show_bs: b.show_bs } : { exchange_rate: b.exchange_rate, show_bs: false };
+      const next = { exchange_rate: bcvRate ? bcvRate.usd : b.exchange_rate, show_bs: false };
       if (next.exchange_rate === b.exchange_rate && next.show_bs === b.show_bs) return prev;
       return { ...prev, menu: { ...prev.menu, business: { ...b, ...next } } };
     });
@@ -339,7 +338,7 @@ export default function MenuPage() {
       <Starfield />
       <AbductFx />
       <div className="relative z-[1] mx-auto max-w-3xl pb-28">
-        <BcvRate rate={bcvRate} menuRate={business.show_bs ? business.exchange_rate : null} />
+        <BcvRate rate={bcvRate} menuRate={null} />
         {current === 'inicio' && (
           <HomeView
             idx={idx}
@@ -425,7 +424,7 @@ export default function MenuPage() {
               <AtSign size={16} aria-hidden /> @{business.instagram.replace(/^@/, '')}
             </a>
           )}
-          {business.show_bs && <p className="text-ink-3">Precios en dólares. Montos en Bs. a la tasa BCV del día.</p>}
+          <p className="text-ink-3">Precios en dólares. La tasa BCV del día está arriba.</p>
           {DEMO_MODE && <p className="text-ink-3">Modo demostración: los pedidos se envían por WhatsApp pero no se guardan en el sistema.</p>}
           <p className="giant-outline" aria-hidden>
             {business.name.replace(/fast food/i, '').trim()}

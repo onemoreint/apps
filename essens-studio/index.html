@@ -641,9 +641,9 @@ function migrate(data, mode) {
   if (!Array.isArray(s.closings)) s.closings = [];
   if (!s.business) s.business = { name: BUSINESS, nit: '', address: '', phone: s.barberPhone || CFG.whatsapp, footer: 'Gracias por tu confianza' };
   if (s.business.name === 'Home Service Barber') s.business.name = BUSINESS;
-  if ((s.catalogV || 0) < 2) { // agrega una sola vez los servicios nuevos de config.js
+  if ((s.catalogV || 0) < 3) { // agrega una sola vez los servicios nuevos de config.js
     CFG.servicios.forEach(x => { if (x.group && !data.services.some(y => y.id === x.id)) data.services.push({ ...x }); });
-    s.catalogV = 2;
+    s.catalogV = 3;
   }
   if (mode === 'demo') addDormant(data);
   return data;

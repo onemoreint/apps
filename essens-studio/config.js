@@ -11,6 +11,7 @@ window.HSB = {
   correo: 'homeservicebarberoficial@gmail.com',
 
   // Barbería (s1 a s7): precios reales. (*) Peluquería (s8 y s9): precios de EJEMPLO; al poner los reales, cambia preciosDeEjemplo a false
+  // consultar: true = el precio varía según el largo del cabello; el portal muestra el botón "Consultar precio"
   preciosDeEjemplo: true,
   servicios: [
     { id: 's1', name: 'Corte clásico', desc: 'Tijera o máquina, con acabado y peinado.', price: 20000, duration: 45, active: true },
@@ -21,7 +22,16 @@ window.HSB = {
     { id: 's6', name: 'Papá e hijo', desc: 'Dos cortes en la misma visita.', price: 40000, duration: 90, active: true },
     { id: 's7', name: 'Cejas', desc: 'Perfilado de cejas.', price: 10000, duration: 15, active: true },
     { id: 's8', group: 'Peluquería', name: 'Ácido hialurónico', desc: 'Hidratación del cabello: aporta brillo, baja el frizz y da suavidad.', price: 120000, duration: 90, active: true },
-    { id: 's9', group: 'Peluquería', name: 'Colágeno', desc: 'Hidratación del cabello: reduce volumen, puntas hidratadas y mayor elasticidad.', price: 140000, duration: 120, active: true }
+    { id: 's9', group: 'Peluquería', name: 'Colágeno', desc: 'Hidratación del cabello: reduce volumen, puntas hidratadas y mayor elasticidad.', price: 140000, duration: 120, active: true },
+    { id: 's10', group: 'Peluquería', name: 'Corte de flequillo', desc: 'Corte y perfilado del flequillo.', price: 0, consultar: true, duration: 15, active: true },
+    { id: 's11', group: 'Peluquería', name: 'Lavado', desc: 'Lavado y secado del cabello.', price: 0, consultar: true, duration: 30, active: true },
+    { id: 's12', group: 'Peluquería', name: 'Planchado', desc: 'Planchado del cabello con protector térmico.', price: 0, consultar: true, duration: 45, active: true },
+    { id: 's13', group: 'Peluquería', name: 'Reflejos', desc: 'Reflejos para dar luz al cabello.', price: 0, consultar: true, duration: 120, active: true },
+    { id: 's14', group: 'Peluquería', name: 'Mechas', desc: 'Mechas con el tono que elijas.', price: 0, consultar: true, duration: 150, active: true },
+    { id: 's15', group: 'Peluquería', name: 'Alisado', desc: 'Alisado del cabello.', price: 0, consultar: true, duration: 180, active: true },
+    { id: 's16', group: 'Peluquería', name: 'Nanoplastia', desc: 'Alisado con nanoplastia.', price: 0, consultar: true, duration: 180, active: true },
+    { id: 's17', group: 'Peluquería', name: 'Keratina', desc: 'Tratamiento de keratina.', price: 0, consultar: true, duration: 180, active: true },
+    { id: 's18', group: 'Peluquería', name: 'Hidratación', desc: 'Hidratación profunda del cabello.', price: 0, consultar: true, duration: 60, active: true }
   ],
   // Turnos de 1 hora: 9, 10, 11, 12 · descanso 1 a 2 · 2, 3, 4, 5, 6 (último termina a las 7). (*) Días: 0 domingo … 6 sábado
   horario: { dias: [0, 1, 2, 3, 4, 5, 6], abre: '09:00', cierra: '19:00', descansoDesde: '13:00', descansoHasta: '14:00' },

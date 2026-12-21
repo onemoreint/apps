@@ -1,0 +1,12 @@
+<!doctype html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex"><title>Demo Amos y mascotas</title><style>/*CSS*/
+body{display:grid;grid-template-rows:auto minmax(0,1fr);height:100vh;height:100dvh;overflow:hidden}
+.demo{background:#201029;color:#fff;padding:8px 12px;display:flex;align-items:center;justify-content:space-between;gap:12px;font-size:.88rem}.demo p{line-height:1.25}.demo div{display:flex;background:#3b254a;border-radius:14px;padding:3px;flex:none}.demo button{min-height:44px;padding:4px 13px;border-radius:11px;font-weight:650;position:relative}.demo button[aria-pressed=true]{background:#fff;color:var(--uva)}.demo .hay::after{content:"";position:absolute;top:4px;right:4px;width:9px;height:9px;border-radius:50%;background:#FF7A50}
+.lados{min-height:0;display:grid;grid-template-columns:minmax(0,1fr)}.lados>*{min-height:0}.lados>.fuera{display:none}
+@media(min-width:900px){.demo div{display:none}.lados{grid-template-columns:400px minmax(0,1fr);gap:20px;padding:20px;background:#CFC8D6}.lados>.fuera{display:grid}.lados>.app{border-radius:26px}}
+</style></head><body><div class="demo"><p>Demo con datos y precios ficticios</p><div role="group" aria-label="Ver como"><button data-v="c" aria-pressed="true">Cliente</button><button data-v="p" aria-pressed="false">Veterinaria</button></div></div><div class="lados"><div id="c"></div><div id="p" class="fuera"></div></div>
+<script>/*JS*/
+const motor=AYM.motorDemo(), $=i=>document.getElementById(i), lados={c:AYM.montarCliente($('c'),motor('c1')),p:AYM.montarPanel($('p'),motor(null),'https://ejemplo.com/')}, bs=[...document.querySelectorAll('.demo button')];
+const puntos=()=>bs.forEach(b=>b.classList.toggle('hay',b.getAttribute('aria-pressed')==='false'&&lados[b.dataset.v].sinLeer()>0));
+bs.forEach(b=>b.onclick=()=>{bs.forEach(x=>x.setAttribute('aria-pressed',x===b));for(const k in lados)$(k).classList.toggle('fuera',k!==b.dataset.v);lados[b.dataset.v].pintar();puntos()});
+motor(null).suscribir(()=>setTimeout(puntos,120));Promise.all([lados.c.listo,lados.p.listo]).then(puntos);
+</script></body></html>

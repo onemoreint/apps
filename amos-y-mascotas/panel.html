@@ -1,0 +1,11 @@
+<!doctype html><html lang="es-CO"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="theme-color" content="#3A1B57"><meta name="referrer" content="no-referrer"><meta name="robots" content="noindex"><title>Panel · Amos y mascotas</title><link rel="icon" href="icono.svg"><link rel="apple-touch-icon" href="icono-192.png"><link rel="stylesheet" href="estilos.css"></head><body><div id="app"></div>
+<script src="js/supabase.js"></script><script src="config.js"></script><script src="js/nucleo.js"></script><script src="js/nube.js"></script><script src="js/panel.js"></script>
+<script>(async()=>{ const A=AYM, raiz=document.getElementById('app'), N=window.AYM_NUBE; raiz.style.height='100dvh'; if(!N.url){location.replace('demo.html');return}
+  const sb=supabase.createClient(N.url,N.clave,{auth:{storageKey:'aym-equipo'}});
+  const abrir=async()=>{raiz.innerHTML='';const x=A.montarPanel(raiz,A.nube(sb,null));try{await x.listo}catch(e){await sb.auth.signOut();raiz.className='';entrar(e.message)}};
+  const entrar=m=>{raiz.innerHTML=`<form class="entrada"><strong class="marca"><b>Amos y</b> <i>mascotas</i></strong><p>Panel del equipo</p>${A.campo('correo','Correo','required type="email" autocomplete="username"')}${A.campo('clave','Clave (mínimo 10 caracteres)','required type="password" minlength="10" autocomplete="current-password"')}<p class="error" role="alert">${A.esc(m||'')}</p><button class="btn" value="entrar">Entrar</button><button class="btn suave" value="crear">Primera vez: crear mi clave</button></form>`;
+    raiz.querySelector('form').onsubmit=async e=>{e.preventDefault();const f=new FormData(e.target),d={email:f.get('correo').trim(),password:f.get('clave')},er=e.target.querySelector('.error');
+      if(e.submitter?.value==='crear'){const {error}=await sb.auth.signUp({...d,options:{emailRedirectTo:location.href}});er.textContent=error?'No se pudo crear la clave. Revisa el correo o usa una clave más larga':'Te enviamos un correo. Ábrelo para confirmar y luego entra aquí';return}
+      const {error}=await sb.auth.signInWithPassword(d);error?er.textContent='Correo o clave incorrectos, o falta confirmar el correo':abrir()}};
+  const {data:{session}}=await sb.auth.getSession();session?abrir():entrar();
+})()</script></body></html>

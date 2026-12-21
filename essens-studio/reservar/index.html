@@ -263,7 +263,7 @@ function renderServices() {
   const ORDER = CFG.servicios.map(s => s.name.toLowerCase());
   const rank = s => { const i = ORDER.indexOf(String(s.name).trim().toLowerCase()); return i < 0 ? 99 : i; };
   const list = st.services.slice().sort((a, b) => rank(a) - rank(b) || a.price - b.price);
-  $('#services').innerHTML = list.length ? '<div class="price-title"><span>Lista de precios</span></div>' + (CFG.preciosDeEjemplo ? '<p class="note" style="text-align:center;margin:-6px 0 12px">Precios de ejemplo. Pedro te confirma el valor.</p>' : '') + list.map((s, i) => `${!i || s.group !== list[i - 1].group ? `<h3 class="grp">${esc(s.group || 'Barbería')}</h3>` : ''}<button type="button" class="svc ${st.svc && st.svc.id === s.id ? 'on' : ''}" data-svc="${esc(s.id)}" aria-pressed="${st.svc?.id === s.id}">
+  $('#services').innerHTML = list.length ? '<div class="price-title"><span>Lista de precios</span></div>' + (CFG.preciosDeEjemplo ? '<p class="note" style="text-align:center;margin:-6px 0 12px">Los precios de peluquería son de ejemplo. Pedro te confirma el valor.</p>' : '') + list.map((s, i) => `${!i || s.group !== list[i - 1].group ? `<h3 class="grp">${esc(s.group || 'Barbería')}</h3>` : ''}<button type="button" class="svc ${st.svc && st.svc.id === s.id ? 'on' : ''}" data-svc="${esc(s.id)}" aria-pressed="${st.svc?.id === s.id}">
     <span class="svc-line"><span class="svc-name">${esc(s.name)}</span><span class="svc-dots"></span><span class="svc-price">$${Math.round(s.price).toLocaleString('es-CO')}</span></span>
     <span class="svc-meta">${esc(s.description || '')}${s.description ? ' · ' : ''}${s.duration} min</span></button>`).join('')
     : '<div class="empty">Por ahora no hay servicios disponibles.</div>';

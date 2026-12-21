@@ -163,7 +163,7 @@ header img{width:min(300px,78vw)}
     <section class="step" id="stepDay" hidden><h2 tabindex="-1"><i>2</i>Elige el día</h2><div class="days" id="days"></div></section>
     <section class="step" id="stepTime" hidden><h2 tabindex="-1"><i>3</i>Elige la hora</h2><p class="note" style="margin-bottom:10px">Pedro te confirma por WhatsApp si la hora está libre.</p><p id="slotNotice" class="note" hidden></p><div id="slots" aria-busy="false"></div></section>
     <section class="step" id="stepData" hidden><h2 tabindex="-1"><i>4</i>Tus datos</h2>
-      <form id="form" autocomplete="on">
+      <form id="form" autocomplete="on" novalidate>
         <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label>No llenar<input id="website" name="website" tabindex="-1" autocomplete="off"></label></div>
         <label class="f" for="name">Nombre</label><input id="name" name="name" autocomplete="name" maxlength="60" placeholder="Nombre y apellido" required>
         <label class="f" for="phone">WhatsApp</label><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="300 123 4567" required>
@@ -376,19 +376,28 @@ function copy(v, label) {
 }
 
 document.querySelectorAll('input[name=place]').forEach(x => x.addEventListener('change', () => { $('#addrBox').hidden = $('input[name=place]:checked').value !== 'domicilio'; }));
+$('#form').addEventListener('input', () => { $('#err').hidden = true; });
 $('#form').addEventListener('submit', async e => {
   e.preventDefault();
   if (sending || !st.slot) return;
   const err = $('#err'); err.hidden = true;
   const name = $('#name').value.trim(), phone = $('#phone').value;
-  const digits = phone.replace(/\D/g, '').replace(/^57(?=\d{10}$)/, '');
+  /* Celular colombiano (con +57, o con +58 puesto por error del autocompletado) o número internacional con + */
+  const raw = phone.replace(/\D/g, '').replace(/^00/, ''), co = raw.replace(/^5[78](?=3\d{9}$)/, '');
+  const foreign = /^\s*(\+|00)/.test(phone) && !raw.startsWith('57') && /^[1-9]\d{8,14}$/.test(raw);
+  const digits = /^3\d{9}$/.test(co) ? co : foreign ? '+' + raw : '';
+  const fail = (sel, msg) => { // el aviso sale justo debajo del campo por corregir
+    const el = $(sel); err.textContent = msg; err.hidden = false;
+    (el.closest('.check') || el).insertAdjacentElement('afterend', err);
+    el.focus(); err.scrollIntoView({ block: 'center' });
+  };
   if ($('#website').value || Date.now() - OPENED < 4000) { err.textContent = 'No pudimos enviar la solicitud. Intenta de nuevo en unos segundos.'; err.hidden = false; return; }
-  if (!NAME_RE.test(name.replace(/\s+/g, ' '))) { err.textContent = 'Escribe tu nombre (solo letras).'; err.hidden = false; return; }
-  if (!/^3\d{9}$/.test(digits)) { err.textContent = 'Escribe tu celular de 10 dígitos (ej. 300 123 4567).'; err.hidden = false; return; }
+  if (!NAME_RE.test(name.replace(/\s+/g, ' '))) return fail('#name', 'Escribe tu nombre (solo letras).');
+  if (!digits) return fail('#phone', 'Revisa este número: 10 dígitos (ej. 300 123 4567). Si es de otro país, empieza con + y el código.');
   const home = $('input[name=place]:checked').value === 'domicilio';
   const address = home ? $('#address').value.trim().replace(/\s+/g, ' ') : '';
-  if (home && address.length < 6) { err.textContent = 'Escribe la dirección donde te atendemos.'; err.hidden = false; return; }
-  if (!$('#accept').checked) { err.textContent = 'Debes autorizar el tratamiento de datos para reservar.'; err.hidden = false; return; }
+  if (home && address.length < 6) return fail('#address', 'Escribe la dirección donde te atendemos.');
+  if (!$('#accept').checked) return fail('#accept', 'Marca esta casilla para poder reservar.');
   if (depCfg() && !($('#depAccept') && $('#depAccept').checked)) { err.textContent = 'Marca la casilla del anticipo para continuar.'; err.hidden = false; return; }
   sending = true;
   const btn = $('#send'); btn.disabled = true; btn.textContent = 'Enviando…';
@@ -396,7 +405,7 @@ $('#form').addEventListener('submit', async e => {
     const r = await api('/rest/v1/rpc/request_booking', { p_name: name, p_phone: digits, p_service: st.svc.id, p_date: st.date, p_time: st.slot.time, p_accept_data: true, p_marketing: $('#marketing').checked });
     showDone(r, name, address, digits);
   } catch (ex) {
-    err.textContent = ex.message; err.hidden = false;
+    $('#form').append(err); err.textContent = ex.message; err.hidden = false;
     sending = false;
     if (/disponible/i.test(ex.message)) {
       loadSlots('La disponibilidad cambió. Elige otra hora. Conservamos tus datos.');

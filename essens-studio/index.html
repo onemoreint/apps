@@ -477,7 +477,7 @@ const fmtShort = s => parseD(s).toLocaleDateString('es-CO', { day: 'numeric', mo
 const money = n => '$ ' + Math.round(n || 0).toLocaleString('es-CO');
 const kMoney = n => n >= 1e6 ? (n / 1e6).toFixed(1).replace('.', ',') + 'M' : n >= 1000 ? Math.round(n / 1000) + 'k' : String(n);
 const normPhone = p => { let d = String(p || '').replace(/\D/g, ''); if (d.length === 12 && d.startsWith('57')) d = d.slice(2); return d; };
-const validClientPhone = p => !p.trim() || (/^[+\d\s().-]+$/.test(p) && normPhone(p).length === 10);
+const validClientPhone = p => !p.trim() || (/^[+\d\s().-]+$/.test(p) && (normPhone(p).length === 10 || (/^\s*\+/.test(p) && normPhone(p).length > 10 && normPhone(p).length < 16)));
 const searchText = s => s.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '');
 const fmtPhone = p => p && p.length === 10 ? `${p.slice(0,3)} ${p.slice(3,6)} ${p.slice(6)}` : (p || '');
 const initials = n => n.split(/\s+/).filter(Boolean).slice(0, 2).map(w => w[0]).join('').toUpperCase();

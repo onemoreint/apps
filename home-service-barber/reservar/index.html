@@ -1,0 +1,492 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0b0a0c">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self'; connect-src; object-src 'none'; base-uri 'self'; form-action 'self'">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<link rel="icon" type="image/png" href="../brand/logo-mark.png">
+<link rel="apple-touch-icon" href="../brand/icon-180.png">
+<meta name="description" content="Reserva tu cita en Home Service Barber: elige servicio, día y hora disponible.">
+<title>Reserva tu cita · Home Service Barber</title>
+<style>
+@font-face{font-family:"Anton";src:url("../fonts/anton-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Oswald";src:url("../fonts/oswald-latin-400-normal.woff2") format("woff2");font-weight:400;font-display:swap}
+@font-face{font-family:"Oswald";src:url("../fonts/oswald-latin-600-normal.woff2") format("woff2");font-weight:600 700;font-display:swap}
+:root{--bg:#0b0a0c;--card:rgba(20,21,23,.66);--card2:rgba(31,33,36,.8);--field:rgba(10,10,11,.78);--gold:#C9CDD2;--gold-l:#F4F5F7;--gold-d:#7E838A;--white:#fff;--muted:#9aa0aa;--muted2:#6d737d;--line:rgba(255,255,255,.07);--line2:rgba(205,210,216,.25);--ok:#5fc08f;--bad:#e2706f;--night:#9b8cff;--wa:#25D366;--sb:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{background:var(--bg);color:var(--white);font-family:-apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.45;-webkit-font-smoothing:antialiased}
+html{background:#0b0a0c}
+body{min-height:100dvh;background:transparent!important}
+body::before{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(120% 60% at 85% 0%,#2b2a2f 0%,rgba(18,17,19,0) 60%),radial-gradient(90% 45% at 0% 100%,#222126 0%,rgba(11,10,12,0) 65%),#0b0a0c}
+.serif{font-family:"Oswald","Arial Narrow",sans-serif;font-weight:700}
+.script{font-family:"Anton","Arial Narrow",sans-serif;font-weight:400}
+.chrome{background:linear-gradient(180deg,#FFFFFF 0%,#E9EBEE 36%,#9EA3AA 52%,#F4F5F7 68%,#B4B8BE 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;text-align:inherit}
+input{font:inherit;font-size:16px;color:var(--white);background:var(--field);border:1px solid var(--line);border-radius:12px;padding:13px 14px;width:100%;outline:none}
+input:focus{border-color:var(--gold)}
+input[type=checkbox]{width:22px;height:22px;accent-color:var(--gold);flex:none;margin-top:1px}
+[hidden]{display:none!important}
+.wrap{max-width:560px;margin:0 auto;padding:22px 18px calc(120px + var(--sb))}
+header{text-align:center;padding:10px 0 6px}
+header img{width:min(260px,72vw);height:auto;display:block;margin:0 auto;filter:drop-shadow(0 12px 30px rgba(255,255,255,.1))}
+header h1{font-family:"Oswald","Arial Narrow",sans-serif;font-weight:700;font-size:21px;letter-spacing:4px;text-transform:uppercase;margin-top:12px}
+header h1 span{color:var(--gold)}
+header p{color:var(--muted);margin-top:4px}
+.step{margin-top:26px;animation:up .35s ease both}
+.step h2{display:flex;align-items:center;gap:10px;font-family:"Oswald","Arial Narrow",sans-serif;font-size:18px;margin-bottom:12px}
+.step h2 i{font-style:normal;width:26px;height:26px;border-radius:50%;display:grid;place-items:center;background:var(--gold);color:#15171b;font-size:13px;font-weight:800}
+.note{font-size:13px;color:var(--muted)}
+.svc{width:100%;display:block;padding:10px 14px 12px;border-radius:16px;background:rgba(12,12,13,.45);border:1px solid rgba(255,255,255,.06);margin-bottom:8px;transition:border-color .2s,background .2s,box-shadow .2s;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
+.svc.on{border-color:rgba(230,233,237,.75);background:rgba(40,42,46,.55);box-shadow:0 0 0 1px rgba(230,233,237,.25),0 8px 30px rgba(255,255,255,.06)}
+.svc-line{display:flex;align-items:baseline;gap:10px}
+.svc-name{font-family:"Anton","Arial Narrow",sans-serif;font-size:23px;letter-spacing:.4px;text-transform:uppercase;line-height:1.3;color:#F4F5F7;white-space:nowrap}
+.svc-dots{flex:1;min-width:24px;border-bottom:2px dotted rgba(220,224,230,.6);transform:translateY(-7px)}
+.svc-price{font-family:"Oswald","Arial Narrow",sans-serif;font-weight:700;font-size:25px;white-space:nowrap;background:linear-gradient(180deg,#FFFFFF 0%,#E9EBEE 36%,#9EA3AA 54%,#F4F5F7 70%,#B4B8BE 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.svc-meta{display:block;font-size:12.5px;color:var(--muted);margin-top:1px}
+.price-title{display:flex;align-items:center;justify-content:center;gap:12px;margin:4px 0 14px}
+.price-title:before,.price-title:after{content:"";flex:1;max-width:70px;height:1px;background:linear-gradient(90deg,transparent,rgba(220,224,230,.6),transparent)}
+.price-title span{font-family:"Oswald","Arial Narrow",sans-serif;font-weight:700;font-size:24px;letter-spacing:2px;text-transform:uppercase;background:linear-gradient(180deg,#FFFFFF 0%,#E9EBEE 36%,#9EA3AA 54%,#F4F5F7 70%,#B4B8BE 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+@media (max-width:380px){.svc-name{font-size:20px}.svc-price{font-size:21px}}
+.days{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;scrollbar-width:none}
+.day{flex:none;width:62px;padding:9px 0;border-radius:14px;background:var(--card);border:1px solid var(--line);text-align:center;font-size:12px;color:var(--muted)}
+.day b{display:block;font-size:19px;color:var(--white)}
+.day.on{background:var(--gold);border-color:var(--gold);color:#1a1b1d}
+.day.on b{color:#15171b}
+.slots{display:grid;grid-template-columns:repeat(auto-fill,minmax(98px,1fr));gap:8px}
+.slot{padding:11px 4px;border-radius:12px;background:var(--card);border:1px solid var(--line);text-align:center;font-family:"Oswald","Arial Narrow",sans-serif;font-weight:700;font-size:15.5px}
+.slot small{display:block;font-size:11.5px;font-weight:500;color:var(--muted)}
+.slot.night{border-color:rgba(155,140,255,.4);color:#d9d3ff}
+.slot.on{background:var(--gold);color:#15171b;border-color:var(--gold)}
+.slot.on small{color:#2a2b2e}
+.slot.night.on{background:var(--night);border-color:var(--night)}
+.sub{font-size:12.5px;font-weight:600;color:#cfc8ff;margin:14px 0 8px}
+.empty{padding:18px;border-radius:14px;border:1px dashed var(--line2);color:var(--muted);text-align:center;font-size:14px}
+label.f{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px}
+.check{display:flex;gap:12px;align-items:flex-start;margin-top:14px;font-size:13.5px;color:#d5d8de;cursor:pointer}
+.policy{margin-top:8px;padding:12px;border-radius:12px;background:var(--card);font-size:12.5px;color:var(--muted)}
+.link{color:var(--gold);font-weight:600;font-size:13px}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:12px 18px calc(12px + var(--sb));background:rgba(22,24,29,.96);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-top:1px solid var(--line);z-index:10}
+.bar-in{max-width:560px;margin:0 auto;display:flex;align-items:center;gap:12px}
+.bar-in div{flex:1;min-width:0;font-size:13px;color:var(--muted)}
+.bar-in div b{display:block;color:var(--white);font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:52px;padding:12px 18px;border-radius:14px;font-weight:700;text-decoration:none;width:100%}
+.btn-gold{background:linear-gradient(135deg,var(--gold-l),var(--gold) 45%,var(--gold-d));color:#15171b}
+.btn-gold[disabled]{opacity:.4;pointer-events:none}
+.btn-dark{background:var(--card2);border:1px solid var(--line);color:var(--white)}
+.btn-wa{background:var(--wa);color:#0b2015}
+.bar .btn{width:auto;flex:none}
+.done{text-align:center;padding-top:20px;animation:up .4s ease both}
+.done .ok{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;margin:0 auto 14px;background:rgba(95,192,143,.15);color:var(--ok)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:14px 16px;text-align:left;margin-top:16px}
+.kv{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:9px 0;border-bottom:1px solid var(--line);font-size:14px}
+.kv:last-child{border-bottom:0}
+.kv span:first-child{color:var(--muted)}
+.copy{padding:6px 10px;border-radius:9px;background:rgba(205,210,216,.12);color:var(--gold);font-size:12px;font-weight:700;margin-left:6px}
+.qr{display:block;width:100%;max-width:230px;margin:4px auto 8px;border-radius:14px}
+.err{margin-top:12px;padding:12px;border-radius:12px;background:rgba(226,112,111,.12);border:1px solid rgba(226,112,111,.35);color:#ffc4c3;font-size:14px}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:2px solid var(--gold-l);outline-offset:3px}
+.sr-only{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+@media(prefers-reduced-motion:reduce){.step,.done{animation:none}#toast{transition:none}}
+footer{text-align:center;color:var(--muted2);font-size:11.5px;margin-top:34px}
+#toast{position:fixed;left:50%;bottom:calc(100px + var(--sb));transform:translate(-50%,20px);background:#2b2f37;border:1px solid var(--line2);padding:11px 16px;border-radius:12px;font-size:14px;font-weight:600;opacity:0;transition:.25s;z-index:20;pointer-events:none}
+#toast.show{opacity:1;transform:translate(-50%,0)}
+@keyframes up{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+header img{width:min(300px,78vw)}
+.dep-box{margin:14px 0 4px;padding:12px 14px;border:1px solid rgba(201,205,210,.35);border-radius:14px;background:rgba(10,10,11,.55)}
+.dep-box b.amt{color:var(--gold-l)}
+.dep-box .check{margin-top:8px}
+.dep-steps{margin:8px 0 0;padding-left:18px;font-size:13px;line-height:1.5;color:#C9CDD2}
+.timer{font-variant-numeric:tabular-nums}
+.day{position:relative}.se-dot{position:absolute;top:2px;right:4px;font-style:normal;font-size:12px}
+
+.designer-signature {
+  margin: 20px auto 0;
+  width: min(100%, 360px);
+  padding: 16px 6px 0;
+  border-top: 1px solid var(--line2);
+  text-align: center;
+}
+.designer-signature-label {
+  display: block;
+  color: var(--gold);
+  font-family: "Oswald","Arial Narrow",sans-serif;
+  font-size: 13px;
+}
+.designer-signature-name {
+  display: inline-block;
+  padding: 2px 10px 5px;
+  color: var(--gold-l);
+  font-size: clamp(26px, 7vw, 34px);
+  line-height: 1.15;
+}
+@supports (background-clip: text) {
+  .designer-signature-name.chrome { color: transparent; }
+}
+.designer-signature-links {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px 14px;
+}
+.designer-signature-links a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  color: var(--gold);
+  font-size: 13px;
+  text-underline-offset: 3px;
+  overflow-wrap: anywhere;
+}
+.designer-signature-links a:hover,
+.designer-signature-links a:focus-visible { color: var(--white); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <img src="../brand/logo.png" alt="Home Service Barber by Pedro">
+    <h1 class="chrome">Reserva tu cita</h1>
+    <p>Pedro Espinosa · Barbero a domicilio</p>
+  </header>
+
+  <main id="app">
+    <section class="step"><h2><i>1</i>Elige tu servicio</h2><div id="services"><div class="empty">Cargando servicios…</div></div>
+      <p class="note" id="nightNote"></p></section>
+    <section class="step" id="stepDay" hidden><h2 tabindex="-1"><i>2</i>Elige el día</h2><div class="days" id="days"></div></section>
+    <section class="step" id="stepTime" hidden><h2 tabindex="-1"><i>3</i>Elige la hora</h2><p class="note" style="margin-bottom:10px">Pedro te confirma por WhatsApp si la hora está libre.</p><p id="slotNotice" class="note" hidden></p><div id="slots" aria-busy="false"></div></section>
+    <section class="step" id="stepData" hidden><h2 tabindex="-1"><i>4</i>Tus datos</h2>
+      <form id="form" autocomplete="on">
+        <div aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden"><label>No llenar<input id="website" name="website" tabindex="-1" autocomplete="off"></label></div>
+        <label class="f" for="name">Nombre</label><input id="name" name="name" autocomplete="name" maxlength="60" placeholder="Nombre y apellido" required>
+        <label class="f" for="phone">WhatsApp</label><input id="phone" name="phone" type="tel" autocomplete="tel" inputmode="tel" maxlength="20" placeholder="300 123 4567" required>
+        <label class="f" for="address">Dirección del domicilio</label><input id="address" name="address" autocomplete="street-address" maxlength="120" placeholder="Calle, número, apto, barrio y municipio" required>
+        <label class="check"><input type="checkbox" id="accept" required><span>Autorizo el tratamiento de mis datos personales para gestionar mi cita (Ley 1581 de 2012).</span></label>
+        <button type="button" class="link" id="togglePolicy" aria-expanded="false" aria-controls="policy">Leer más</button>
+        <div class="policy" id="policy" hidden>Home Service Barber, como responsable, usará tu nombre, número de WhatsApp y dirección únicamente para agendar, confirmar, recordar o reprogramar tus citas. No compartimos tus datos con terceros. Puedes conocer, actualizar, rectificar o pedir que eliminemos tus datos escribiéndonos por WhatsApp. <a class="link" href="privacidad.html" target="_blank" rel="noopener">Política de tratamiento de datos</a></div>
+        <div class="dep-box" id="depBox" hidden></div>
+        <label class="check"><input type="checkbox" id="marketing"><span>Quiero recibir promociones e invitaciones por WhatsApp (opcional).</span></label>
+        <div class="err" id="err" role="alert" hidden></div>
+      </form>
+    </section>
+  </main>
+
+  <section id="done" hidden></section>
+  <footer><a class="link" href="privacidad.html" style="font-size:12px">Política de tratamiento de datos</a><br><span class="script" style="font-size:18px;color:#C9CDD2">Home Service Barber</span><br><a class="link" href="https://wa.me/573196382616" target="_blank" rel="noopener">319 638 2616</a> · <a class="link" href="https://instagram.com/home_servicebarber" target="_blank" rel="noopener">@home_servicebarber</a><br><a class="link" href="mailto:homeservicebarberoficial@gmail.com">homeservicebarberoficial@gmail.com</a>
+    <div class="designer-signature">
+    <span class="designer-signature-label">Diseñado por</span>
+    <strong class="designer-signature-name script chrome">José Lugo</strong>
+    <div class="designer-signature-links">
+      <a href="https://wa.me/573126387467" aria-label="Escribir a José Lugo por WhatsApp al +573126387467">+573126387467</a>
+      <a href="mailto:clerigman@gmail.com">clerigman@gmail.com</a>
+    </div>
+  </div>
+  </footer>
+</div>
+
+<div class="bar" id="bar" hidden><div class="bar-in"><div id="summary"></div><button class="btn btn-gold" id="send" form="form" type="submit" disabled>Continuar</button></div></div>
+<div id="slotStatus" class="sr-only" role="status"></div>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script src="../config.js"></script>
+<script>
+(function () {
+'use strict';
+const CFG = window.HSB;
+const SB_URL = ''; // vacío = la solicitud se envía por WhatsApp
+const SB_KEY = '';
+const $ = s => document.querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const money = n => '$ ' + Math.round(n || 0).toLocaleString('es-CO');
+const pad = n => String(n).padStart(2, '0');
+const t12 = t => { let [h, m] = t.split(':').map(Number); const ap = h >= 12 ? 'p. m.' : 'a. m.'; h = h % 12 || 12; return `${h}:${pad(m)} ${ap}`; };
+const fmt = new Intl.DateTimeFormat('en-CA', { timeZone: 'America/Bogota', year: 'numeric', month: '2-digit', day: '2-digit' });
+const today = () => fmt.format(new Date());
+const parseD = s => { const [y, m, d] = s.split('-').map(Number); return new Date(y, m - 1, d); };
+const addDays = (s, n) => { const d = parseD(s); d.setDate(d.getDate() + n); return `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`; };
+const longDate = s => { const t = parseD(s).toLocaleDateString('es-CO', { weekday: 'long', day: 'numeric', month: 'long' }); return t.charAt(0).toUpperCase() + t.slice(1); };
+const DAYS_S = ['Dom', 'Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb'];
+
+/* Sin nube: horarios de atención calculados desde config.js. No conoce las citas ya tomadas. */
+function localApi(path, b) {
+  const H = CFG.horario, E = CFG.especial, mins = t => { const [h, m] = t.split(':').map(Number); return h * 60 + m; };
+  const svc = id => CFG.servicios.find(s => s.id === id);
+  if (path.includes('/services')) return CFG.servicios.filter(s => s.active).map(s => ({ ...s, description: s.desc }));
+  if (path.endsWith('public_info')) return { special: E, seasons: [], barberPhone: CFG.whatsapp,
+    payment: CFG.pago.on ? CFG.pago : null, deposit: null };
+  if (path.endsWith('public_slots')) {
+    const s = svc(b.p_service), day = parseD(b.p_date).getDay(), out = [];
+    if (!H.dias.includes(day)) return out;
+    const clock = new Intl.DateTimeFormat('en-GB', { timeZone: 'America/Bogota', hour: '2-digit', minute: '2-digit', hourCycle: 'h23' }).format(new Date());
+    const now = b.p_date === today() ? mins(clock) : -1, end = mins(E.on ? E.until : H.cierra);
+    for (let m = mins(H.abre); m + s.duration <= end; m += 60) {
+      if (m <= now || (m < mins(H.descansoHasta) && m + s.duration > mins(H.descansoDesde))) continue;
+      const special = E.on && m >= mins(H.cierra);
+      out.push({ slot: pad(Math.floor(m / 60)) + ':' + pad(m % 60), price: s.price + (special ? E.surcharge : 0), special });
+    }
+    return out;
+  }
+  const s = svc(b.p_service), sl = localApi('public_slots', b).find(x => x.slot === b.p_time);
+  if (!sl) throw new Error('Esa hora ya no está disponible.');
+  return { id: '', service: s.name, date: b.p_date, time: b.p_time, price: sl.price, special: sl.special };
+}
+async function api(path, body) {
+  if (!SB_URL) return localApi(path, body);
+  let r;
+  try {
+    r = await fetch(SB_URL + path, { method: body ? 'POST' : 'GET', headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: body ? JSON.stringify(body) : undefined });
+  } catch { throw new Error('Sin conexión. Revisa tu internet e intenta de nuevo.'); }
+  const t = await r.text(); let j = null; try { j = t ? JSON.parse(t) : null; } catch {}
+  if (!r.ok) throw new Error((j && (j.message || j.hint)) || 'No pudimos completar la solicitud.');
+  return j;
+}
+
+const st = { services: [], info: null, svc: null, date: null, slot: null };
+let slotRequest = 0;
+let sending = false;
+const focusStep = id => $(id + ' h2').focus();
+const OPENED = Date.now();
+const NAME_RE = /^[A-Za-zÁÉÍÓÚÜÑáéíóúüñ][A-Za-zÁÉÍÓÚÜÑáéíóúüñ .'-]{1,59}$/;
+let toastT;
+function toast(m) { const t = $('#toast'); t.textContent = m; t.className = 'show'; clearTimeout(toastT); toastT = setTimeout(() => { t.className = ''; }, 2200); }
+
+function renderServices() {
+  const ORDER = CFG.servicios.map(s => s.name.toLowerCase());
+  const rank = s => { const i = ORDER.indexOf(String(s.name).trim().toLowerCase()); return i < 0 ? 99 : i; };
+  const list = st.services.slice().sort((a, b) => rank(a) - rank(b) || a.price - b.price);
+  $('#services').innerHTML = list.length ? '<div class="price-title"><span>Lista de precios</span></div>' + (CFG.preciosDeEjemplo ? '<p class="note" style="text-align:center;margin:-6px 0 12px">Precios de ejemplo. Pedro te confirma el valor.</p>' : '') + list.map(s => `<button type="button" class="svc ${st.svc && st.svc.id === s.id ? 'on' : ''}" data-svc="${esc(s.id)}" aria-pressed="${st.svc?.id === s.id}">
+    <span class="svc-line"><span class="svc-name">${esc(s.name)}</span><span class="svc-dots"></span><span class="svc-price">$${Math.round(s.price).toLocaleString('es-CO')}</span></span>
+    <span class="svc-meta">${esc(s.description || '')}${s.description ? ' · ' : ''}${s.duration} min</span></button>`).join('')
+    : '<div class="empty">Por ahora no hay servicios disponibles.</div>';
+  const sp = st.info && st.info.special, se = seasons();
+  const rng = x => x.from === x.to ? longDate(x.from) : `del ${shortD(x.from)} al ${shortD(x.to)}`;
+  $('#nightNote').innerHTML = [sp && sp.on ? `🌙 Horario especial en la noche, hasta las ${t12(sp.until)}: +${money(sp.surcharge)} por servicio.` : '',
+    ...se.map(x => `🎄 <b>${esc(x.name)}</b> (${rng(x)}): atendemos ${t12(x.open)} – ${t12(x.close)}; horario especial ${x.specialFrom && x.specialFrom > x.open ? 'desde las ' + t12(x.specialFrom) : 'todo el día'}: +${money(x.surcharge)} por servicio.`)].filter(Boolean).join('<br>');
+}
+const seasons = () => ((st.info && st.info.seasons) || []).slice().sort((a, b) => a.from.localeCompare(b.from));
+const seasonOf = d => seasons().find(x => x.from <= d && d <= x.to) || null;
+const shortD = d => parseD(d).toLocaleDateString('es-CO', { day: 'numeric', month: 'short' }).replace('.', '');
+function renderDays() {
+  const T = today();
+  $('#days').innerHTML = Array.from({ length: 14 }, (_, i) => addDays(T, i)).map(d => `<button type="button" class="day ${st.date === d ? 'on' : ''}" data-day="${d}" aria-pressed="${st.date === d}" ${seasonOf(d) ? `title="${esc(seasonOf(d).name)}"` : ''}>${i0(d, T)}<b>${parseD(d).getDate()}</b>${parseD(d).toLocaleDateString('es-CO', { month: 'short' }).replace('.', '')}${seasonOf(d) ? '<i class="se-dot">🎄</i>' : ''}</button>`).join('');
+}
+const i0 = (d, T) => d === T ? 'Hoy' : d === addDays(T, 1) ? 'Mañana' : DAYS_S[parseD(d).getDay()];
+
+async function loadSlots(notice = '') {
+  const request = ++slotRequest;
+  const date = st.date;
+  const service = st.svc.id;
+  const status = $('#slotStatus');
+  $('#slotNotice').hidden = !notice;
+  $('#slotNotice').textContent = notice;
+  status.textContent = [notice, 'Buscando horas libres…'].filter(Boolean).join(' ');
+  const box = $('#slots');
+  box.setAttribute('aria-busy', 'true');
+  box.innerHTML = '<div class="empty">Buscando horas libres…</div>';
+  st.slot = null; updateBar();
+  try {
+    const list = await api('/rest/v1/rpc/public_slots', { p_date: date, p_service: service });
+    if (request !== slotRequest) return;
+    const norm = list.filter(s => !s.special), night = list.filter(s => s.special);
+    const chip = s => `<button type="button" class="slot ${s.special ? 'night' : ''}" aria-pressed="false" data-slot="${s.slot}" data-price="${s.price}">${t12(s.slot)}<small>${money(s.price)}</small></button>`;
+    box.innerHTML = list.length ? `${norm.length ? `<div class="slots">${norm.map(chip).join('')}</div>` : ''}${night.length ? `<p class="sub">${seasonOf(st.date) ? '🎄 ' + esc(seasonOf(st.date).name) + ' · horario especial' : '🌙 Horario especial'}</p><div class="slots">${night.map(chip).join('')}</div>` : ''}`
+      : `<div class="empty">No quedan horas libres este día. Prueba otro día.${date < addDays(today(), 13) ? '<button type="button" class="btn btn-dark" id="nextDay">Ver día siguiente</button>' : ''}</div>`;
+    status.textContent = list.length ? 'Horarios disponibles: ' + list.length + '.' : 'No quedan horas libres este día.';
+  } catch (e) {
+    if (request !== slotRequest) return;
+    box.innerHTML = `<div class="err">${esc(e.message)}</div>`;
+    status.textContent = e.message;
+  } finally {
+    if (request === slotRequest) box.setAttribute('aria-busy', 'false');
+  }
+}
+const depCfg = () => st.info && st.info.deposit;
+const depAmt = () => { const d = depCfg(); return d ? Math.min(d.amount, st.slot ? st.slot.price : d.amount) : 0; };
+function renderDep() {
+  const d = depCfg(), box = $('#depBox');
+  if (!d) { box.hidden = true; box.innerHTML = ''; return; }
+  const total = st.slot ? st.slot.price : 0, a = depAmt();
+  box.hidden = false;
+  box.innerHTML = `<b>💵 Anticipo para asegurar tu hora: <b class="amt">${money(a)}</b></b>
+    <p class="note" style="margin:6px 0 0">Total: <b>${money(total)}</b> · Anticipo: <b>${money(a)}</b> · Saldo al terminar el servicio: <b>${money(total - a)}</b>.</p>
+    <ol class="dep-steps"><li>Solicita la cita: tu hora queda apartada${d.holdMin ? ` por ${d.holdMin >= 60 && d.holdMin % 60 === 0 ? (d.holdMin / 60) + (d.holdMin === 60 ? ' hora' : ' horas') : d.holdMin + ' minutos'}` : ''}.</li><li>Paga el anticipo por Bre-B o transferencia.</li><li>Envía el comprobante: el barbero confirma tu cita.</li></ol>
+    ${d.holdMin ? '<p class="note" style="margin:6px 0 0">Si no se paga a tiempo, la hora se libera para otro cliente.</p>' : ''}
+    <label class="check"><input type="checkbox" id="depAccept" required><span>Entiendo que debo pagar ${money(a)} y que el barbero confirmará la cita después de verificar el pago.</span></label>`;
+}
+function updateBar() {
+  const ready = st.svc && st.date && st.slot;
+  $('#bar').hidden = !st.svc;
+  $('#summary').innerHTML = st.svc ? `<b>${esc(st.svc.name)}</b>${st.date ? longDate(st.date) : 'Elige el día'}${st.slot ? ' · ' + t12(st.slot.time) + ' · ' + money(st.slot.price) : ''}` : '';
+  $('#send').disabled = !ready || sending;
+  $('#stepData').hidden = !ready;
+  $('#send').textContent = depCfg() ? 'Apartar mi hora' : 'Continuar';
+  if (ready) renderDep();
+}
+
+document.addEventListener('click', e => {
+  const s = e.target.closest('[data-svc]'), d = e.target.closest('[data-day]'), t = e.target.closest('[data-slot]'), c = e.target.closest('[data-copy]');
+  const nextDay = e.target.closest('#nextDay');
+  if (sending && (s || d || t || nextDay)) return;
+  if (s) {
+    st.svc = st.services.find(x => x.id === s.dataset.svc); renderServices();
+    $('#stepDay').hidden = false; if (!st.date) st.date = today(); renderDays();
+    $('#stepTime').hidden = false; loadSlots(); updateBar();
+    focusStep('#stepDay');
+  }
+  if (d || nextDay) {
+    st.date = d ? d.dataset.day : addDays(st.date, 1);
+    renderDays();
+    loadSlots();
+    const selected = $('#days [aria-pressed="true"]');
+    if (nextDay) focusStep('#stepTime');
+    else selected.focus();
+    selected.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+  }
+  if (t) {
+    $('#err').hidden = true;
+    st.slot = { time: t.dataset.slot, price: Number(t.dataset.price) };
+    document.querySelectorAll('.slot').forEach(b => {
+      b.classList.toggle('on', b === t);
+      b.setAttribute('aria-pressed', String(b === t));
+    });
+    updateBar();
+    focusStep('#stepData');
+  }
+  if (c) copy(c.dataset.copy, c.dataset.label);
+  if (e.target.id === 'togglePolicy') {
+    $('#policy').hidden = !$('#policy').hidden;
+    e.target.setAttribute('aria-expanded', String(!$('#policy').hidden));
+  }
+  if (e.target.id === 'again') location.reload();
+});
+
+function copy(v, label) {
+  const ok = () => toast((label || 'Dato') + ' copiado ✓');
+  const fb = () => { const ta = document.createElement('textarea'); ta.value = v; ta.style.cssText = 'position:fixed;opacity:0'; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); ok(); } catch {} ta.remove(); };
+  if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(v).then(ok, fb); else fb();
+}
+
+$('#form').addEventListener('submit', async e => {
+  e.preventDefault();
+  if (sending || !st.slot) return;
+  const err = $('#err'); err.hidden = true;
+  const name = $('#name').value.trim(), phone = $('#phone').value;
+  const digits = phone.replace(/\D/g, '').replace(/^57(?=\d{10}$)/, '');
+  if ($('#website').value || Date.now() - OPENED < 4000) { err.textContent = 'No pudimos enviar la solicitud. Intenta de nuevo en unos segundos.'; err.hidden = false; return; }
+  if (!NAME_RE.test(name.replace(/\s+/g, ' '))) { err.textContent = 'Escribe tu nombre (solo letras).'; err.hidden = false; return; }
+  if (!/^3\d{9}$/.test(digits)) { err.textContent = 'Escribe tu celular de 10 dígitos (ej. 300 123 4567).'; err.hidden = false; return; }
+  const address = $('#address').value.trim().replace(/\s+/g, ' ');
+  if (address.length < 6) { err.textContent = 'Escribe la dirección donde te atendemos.'; err.hidden = false; return; }
+  if (!$('#accept').checked) { err.textContent = 'Debes autorizar el tratamiento de datos para reservar.'; err.hidden = false; return; }
+  if (depCfg() && !($('#depAccept') && $('#depAccept').checked)) { err.textContent = 'Marca la casilla del anticipo para continuar.'; err.hidden = false; return; }
+  sending = true;
+  const btn = $('#send'); btn.disabled = true; btn.textContent = 'Enviando…';
+  try {
+    const r = await api('/rest/v1/rpc/request_booking', { p_name: name, p_phone: digits, p_service: st.svc.id, p_date: st.date, p_time: st.slot.time, p_accept_data: true, p_marketing: $('#marketing').checked });
+    showDone(r, name, address, digits);
+  } catch (ex) {
+    err.textContent = ex.message; err.hidden = false;
+    sending = false;
+    if (/disponible/i.test(ex.message)) {
+      loadSlots('La disponibilidad cambió. Elige otra hora. Conservamos tus datos.');
+      focusStep('#stepTime');
+    } else {
+      btn.disabled = false;
+      btn.textContent = depCfg() ? 'Apartar mi hora' : 'Continuar';
+    }
+  }
+});
+
+let timerT;
+function showDone(r, name, address, digits) {
+  const P = st.info && st.info.payment, phone = st.info && st.info.barberPhone, D = r.deposit;
+  const qr = P && P.qrData;
+  const row = (l, v) => `<div class="kv"><span>${l}</span><span><b>${esc(v)}</b><button class="copy" data-copy="${esc(v)}" data-label="${esc(l)}">Copiar</button></span></div>`;
+  const head = `✂️ ${r.service}\n📅 ${longDate(r.date)}\n🕐 ${t12(r.time)}\n💵 ${money(r.price)}\n📍 ${address}\n📱 ${digits}`;
+  const msgReq = `Hola, soy ${name}. Quiero reservar un servicio a domicilio:\n${head}\n¿Me la confirmas? Gracias.`;
+  const msgPaid = D ? `Hola, soy ${name}. Ya pagué el anticipo de ${money(D.amount)} para mi cita:\n${head}\nSaldo al terminar el servicio: ${money(r.price - D.amount)}\nTe envío el comprobante 👇` : '';
+  const wa = t => `https://wa.me/57${esc(phone)}?text=${encodeURIComponent(t)}`;
+  const payCard = P ? `<div class="card"><b>💳 ${D ? `Paga el anticipo: <span style="color:var(--gold-l)">${money(D.amount)}</span>` : 'Datos de pago'}</b><p class="note" style="margin:4px 0 10px">Por Bre-B o transferencia desde la app de tu banco.</p>
+      ${qr ? `<img class="qr" src="${esc(qr)}" alt="Código QR de pago">` : ''}
+      ${P.key ? row('Llave Bre-B', P.key) : ''}${P.account ? row(`${P.type || ''} ${P.bank || ''}`.trim(), P.account) : ''}${P.holder ? row('Titular', P.holder) : ''}${D ? row('Valor del anticipo', String(D.amount)) : ''}</div>` : '';
+  const resume = `<div class="card"><div class="kv"><span>Servicio</span><b>${esc(r.service)}</b></div><div class="kv"><span>Día</span><b>${longDate(r.date)}</b></div>
+      <div class="kv"><span>Domicilio</span><b>${esc(address)}</b></div><div class="kv"><span>Hora</span><b>${t12(r.time)}${r.special ? (seasonOf(r.date) ? ' 🎄' : ' 🌙') : ''}</b></div><div class="kv"><span>Valor total</span><b>${money(r.price)}</b></div>
+      ${D ? `<div class="kv"><span>Anticipo (ahora)</span><b style="color:var(--gold-l)">${money(D.amount)}</b></div><div class="kv"><span>Saldo al terminar el servicio</span><b>${money(r.price - D.amount)}</b></div>` : ''}</div>`;
+  $('#app').hidden = true; $('#bar').hidden = true;
+  const done = $('#done'); done.hidden = false;
+  const okIcon = `<div class="ok"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg></div>`;
+  if (D) {
+    done.innerHTML = `<div class="done">${okIcon}
+    <h2 class="script" style="font-size:30px;line-height:1.15;text-transform:uppercase">Hora apartada · pendiente de anticipo</h2>
+    <p class="note" style="margin-top:6px">Paga el anticipo de <b style="color:var(--gold-l)">${money(D.amount)}</b>. El barbero te confirmará la cita por WhatsApp después de verificar el pago.</p>
+    ${D.dueAt ? `<p class="note" id="depTimer" style="margin-top:6px">⏳ Tienes <b class="timer" id="depLeft">—</b> para pagar (hasta las ${new Date(D.dueAt).toLocaleTimeString('es-CO', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Bogota' })}).</p>` : ''}
+    ${payCard}
+    <div id="paidBox">${phone ? `<a class="btn btn-wa" style="margin-top:14px" id="paidBtn" target="_blank" rel="noopener" href="${wa(msgPaid)}">Ya pagué: enviar comprobante por WhatsApp</a>` : `<button class="btn btn-gold" style="margin-top:14px" id="paidBtn">Ya pagué el anticipo</button>`}
+    <p class="note" style="margin-top:6px">${phone ? 'Adjunta y envía el comprobante en el chat.' : 'Usa el botón para informar que ya pagaste.'}</p></div>
+    ${resume}
+    <button class="btn btn-dark" style="margin-top:10px" id="again">Pedir otra cita</button></div>`;
+    const paidBtn = $('#paidBtn');
+    paidBtn.insertAdjacentHTML('afterend', '<p class="note" role="status" id="paidStatus"></p>');
+    let reporting = false;
+    let reported = false;
+    paidBtn.addEventListener('click', async () => {
+      if (reporting || reported) return;
+      reporting = true;
+      if (!phone) paidBtn.disabled = true;
+      const status = $('#paidStatus');
+      status.textContent = 'Registrando el aviso de pago…';
+      try {
+        const response = await fetch(SB_URL + '/rest/v1/rpc/report_deposit', { method: 'POST', keepalive: true, headers: { apikey: SB_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify({ p_id: r.id, p_token: D.token }) });
+        if (!response.ok || (await response.text()).trim() === 'false') throw new Error();
+        reported = true;
+        clearInterval(timerT);
+        const timer = $('#depTimer');
+        if (timer) timer.hidden = true;
+        status.textContent = phone
+          ? 'Aviso de pago registrado. Si aún no enviaste el comprobante, adjúntalo y envíalo en WhatsApp. Tu cita queda pendiente de confirmación.'
+          : 'Aviso de pago registrado. La cita está pendiente de confirmación del barbero.';
+      } catch {
+        status.textContent = phone ? 'No se pudo registrar el aviso en el portal. Envía el comprobante en el chat de WhatsApp.' : 'No se pudo registrar el aviso de pago. Intenta de nuevo.';
+        if (!phone) paidBtn.disabled = false;
+      } finally {
+        reporting = false;
+      }
+    });
+    if (D.dueAt) {
+      const tick = () => {
+        const ms = D.dueAt - Date.now(), el = $('#depLeft'); if (!el) return clearInterval(timerT);
+        if (ms <= 0) { clearInterval(timerT); $('#depTimer').innerHTML = '⌛ El tiempo para pagar terminó y la hora pudo liberarse. Si ya pagaste, escríbele al barbero.'; return; }
+        const m = Math.floor(ms / 60000), sec = Math.floor(ms / 1000) % 60;
+        el.textContent = `${m}:${pad(sec)} min`;
+      };
+      tick(); timerT = setInterval(tick, 1000);
+    }
+  } else {
+    done.innerHTML = `<div class="done">${okIcon}
+    <h2 class="script" style="font-size:30px;line-height:1.15;text-transform:uppercase">Falta un paso</h2>
+    <p class="note" style="margin-top:6px">Envía tu solicitud por WhatsApp. Tu cita queda lista cuando Pedro te la confirme.</p>
+    ${phone ? `<a class="btn btn-wa" style="margin-top:16px" target="_blank" rel="noopener" href="${wa(msgReq)}">Enviar solicitud por WhatsApp</a><p class="note" style="margin-top:6px">Se abre el chat con todos los datos escritos. Solo toca enviar.</p>` : ''}
+    ${resume}${payCard}
+    <button class="btn btn-dark" style="margin-top:10px" id="again">Pedir otra cita</button></div>`;
+  }
+  const heading = done.querySelector('h2');
+  heading.tabIndex = -1;
+  heading.focus({ preventScroll: true });
+  window.scrollTo({ top: 0 });
+}
+
+(async () => {
+  try {
+    const [services, info] = await Promise.all([
+      api('/rest/v1/services?select=id,name,description,price,duration&active=eq.true&order=price.desc'),
+      api('/rest/v1/rpc/public_info', {})
+    ]);
+    st.services = services; st.info = info || {};
+    renderServices();
+  } catch (e) { $('#services').innerHTML = `<div class="err">${esc(e.message)}</div>`; }
+})();
+})();
+</script>
+</body>
+</html>

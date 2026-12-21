@@ -1,11 +1,11 @@
-/* HOME SERVICE BARBER — service worker solo para notificaciones push.
+/* ESSENS STUDIO — service worker solo para notificaciones push.
    No guarda páginas ni convierte el panel en app instalable. */
 self.addEventListener('install', () => self.skipWaiting());
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 
 self.addEventListener('push', e => {
   let d = {};
-  try { d = e.data ? e.data.json() : {}; } catch { d = { title: 'Home Service Barber', body: e.data ? e.data.text() : '' }; }
+  try { d = e.data ? e.data.json() : {}; } catch { d = { title: 'Essens Studio', body: e.data ? e.data.text() : '' }; }
   e.waitUntil(self.registration.showNotification(d.title || '📥 Nueva cita solicitada', {
     body: d.body || 'Revisa tu panel de citas.',
     icon: 'brand/logo-mark.png',

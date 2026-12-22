@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8">
+<title>Acompaña: seguimiento de nuevos</title>
+<meta name="claude:search" content="App móvil para que una iglesia dé seguimiento a las personas nuevas: registro con autorización de datos, tareas diarias con mensajes de WhatsApp, asistencia del domingo, etapas de consolidación e informe. Banda amarilla y paneles blancos. Un CRM sencillo para iglesias, con datos de ejemplo.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#ffc933">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="img/icon-192.png">
+<link rel="apple-touch-icon" href="img/icon-192.png">
+<style>
+@font-face{font-family:Onest;font-weight:400;font-display:swap;src:url(fonts/onest-latin-400-normal.woff2) format('woff2')}
+@font-face{font-family:Onest;font-weight:600;font-display:swap;src:url(fonts/onest-latin-600-normal.woff2) format('woff2')}
+@font-face{font-family:Onest;font-weight:800;font-display:swap;src:url(fonts/onest-latin-800-normal.woff2) format('woff2')}
+:root{color-scheme:light dark;--sol:light-dark(#ffc933,#3d1f3f);--bg:light-dark(#fff,#1b0f1e);--pan:light-dark(#fff6dc,#2a182d);--ink:light-dark(#2b1230,#fdf3e0);--sub:light-dark(#6a5270,#c9b3c6);--ln:light-dark(#e6d9e4,#48304b);--ac:light-dark(#c92a1d,#ff8f73);--on:light-dark(#fff,#2b1230)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Onest,system-ui,sans-serif;overflow-x:clip;padding-bottom:86px}
+h1{font-size:clamp(32px,7vw,48px);line-height:1.05;font-weight:800;margin:0;text-wrap:balance}h2{font-size:21px;line-height:1.2;margin:30px 0 10px}h3{font-size:17px;margin:0}p{margin:6px 0}
+button,input,select,textarea{font:inherit;color:inherit}
+button,.btn{min-height:44px;border:1.5px solid var(--ink);background:none;border-radius:10px;padding:8px 14px;font-weight:600;cursor:pointer;text-decoration:none;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.go{background:var(--ac);border-color:var(--ac);color:var(--on)}
+input:not([type=checkbox]),select,textarea{width:100%;min-height:46px;border:1.5px solid var(--ln);background:var(--bg);border-radius:10px;padding:9px 12px}
+:focus-visible{outline:3px solid var(--ac);outline-offset:2px}
+.w{max-width:900px;margin:auto;padding-inline:18px}.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}.sub{color:var(--sub);font-size:14px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:var(--sol);overflow:hidden}header .w{position:relative;padding-top:16px;padding-bottom:26px;min-height:190px}
+header .top{display:flex;justify-content:space-between;align-items:center;margin-bottom:22px;gap:10px}header .top b{font-size:17px}
+#tit{padding-right:clamp(96px,24vw,220px)}#baj{padding-right:clamp(96px,24vw,220px);margin-top:10px}
+#puerta{position:absolute;right:10px;bottom:0;width:clamp(96px,22vw,170px);height:auto;display:block}
+</style>
+<header><div class="w"><div class="top"><b id="igl"></b><button data-a="ir" data-v="ajustes">Ajustes</button></div>
+<h1 id="tit"></h1><p id="baj"></p>
+<svg id="puerta" viewBox="0 0 170 150" aria-hidden="true"><path d="M18 150V62a52 52 0 0 1 104 0v88z" fill="#2b1230"/><path d="M28 150V64a42 42 0 0 1 84 0v86z" fill="#fff6dc"/><path d="M28 150l84 0 50 0-50-26z" fill="#ffe9a3"/><path d="M28 150V64a42 42 0 0 1 32-41v116z" fill="#c92a1d"/><path d="M28 150V64a42 42 0 0 1 8-25v109z" fill="#a51f14"/><circle cx="53" cy="92" r="3.5" fill="#ffc933"/><circle cx="88" cy="96" r="9" fill="#8a4a2f"/><path d="M73 150v-26a15 15 0 0 1 30 0v26z" fill="#e8663f"/></svg>
+</div></header>
+<style>
+main{padding-top:6px}
+.t{border-bottom:1px solid var(--ln);padding:16px 0}.t:last-child{border:0}.t .cab{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.nom{border:0;padding:0;min-height:32px;font-size:19px;font-weight:800;text-align:left;background:none;justify-content:flex-start}
+.tag{font-size:13px;font-weight:600;border-radius:99px;padding:3px 10px;background:var(--pan);white-space:nowrap}.tag.r{background:var(--ac);color:var(--on)}
+.msg{background:var(--pan);border-radius:4px 14px 14px 14px;padding:11px 14px;margin:10px 0;font-size:15px;white-space:pre-wrap;overflow-wrap:anywhere}
+form,.f{display:grid;gap:14px}label{display:grid;gap:5px;font-weight:600;font-size:15px}label.ck{display:flex;gap:12px;font-weight:400;align-items:flex-start;background:var(--pan);padding:14px;border-radius:12px}.ck input{width:24px;height:24px;flex:none;accent-color:var(--ac)}
+.two{display:grid;gap:14px;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.bar{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;margin:12px 0}.bar i{grid-column:1/-1;height:20px;background:var(--pan);border-radius:5px;overflow:hidden}.bar i u{display:block;height:100%;background:var(--ac)}
+.etapas{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:6px}.etapas button{font-size:14px}.etapas .on{background:var(--sol)}
+.as{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid var(--ln)}.as button[aria-pressed=true]{background:var(--ink);color:var(--bg)}
+.log{list-style:none;padding:0;margin:0}.log li{padding:9px 0;border-bottom:1px solid var(--ln)}
+.ej{font-size:14px;color:var(--sub);margin:14px 0 0}
+nav{position:fixed;inset:auto 0 0;background:var(--bg);border-top:1.5px solid var(--ink);padding-bottom:env(safe-area-inset-bottom,0);z-index:2}nav .w{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));padding:0 4px}
+nav button{border:0;border-radius:0;font-size:13px;padding:6px 2px;min-height:58px}nav [aria-current=page]{box-shadow:inset 0 5px var(--ac);font-weight:800}
+#av{position:fixed;left:16px;right:16px;bottom:76px;max-width:560px;margin:auto;background:var(--ink);color:var(--bg);border-radius:12px;padding:8px 10px 8px 16px;display:flex;justify-content:space-between;align-items:center;gap:10px;z-index:3}#av[hidden]{display:none}#av [hidden]{display:none}#av button{flex:none;color:inherit;border-color:currentColor}
+</style>
+<main class="w" id="app"></main>
+<footer class="w sub" style="margin-top:36px;border-top:1px solid var(--ln);padding-block:16px">
+<p>Prototipo en evaluación. Todavía no es un canal oficial de la iglesia.</p>
+<p>Desarrollado por <b>José Lugo</b><br><a href="tel:+573126387467" style="color:inherit">+57 312 638 7467</a> · <a href="mailto:jose.lugocdv@gmail.com" style="color:inherit">jose.lugocdv@gmail.com</a></p></footer>
+<div id="av" role="status" hidden><span id="avt"></span><button data-a="undo" id="avb">Deshacer</button></div>
+<nav aria-label="Secciones"><div class="w" id="nav"></div></nav>
+<script>
+{
+const $=s=>document.querySelector(s),E=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const iso=d=>d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+const D=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)},hoy=()=>iso(new Date()),mas=(s,n)=>{const d=D(s);d.setDate(d.getDate()+n);return iso(d)};
+const dif=(a,b)=>Math.round((D(a)-D(b))/864e5),dom=()=>mas(hoy(),-new Date().getDay()),fe=s=>D(s).toLocaleDateString('es-CO',{weekday:'short',day:'numeric',month:'short'});
+const ET=['Primera visita','Contactado','Volvió','En un grupo','Discipulado','Integrado'];
+const PA=[['m1',1,'Mensaje de bienvenida'],['ll',3,'Llamada para escuchar'],['inv',6,'Invitación al domingo'],['gr',12,'Invitación a un grupo'],['mes',30,'Conversación del primer mes']];
+const EDAD=['18 a 25','26 a 40','41 a 60','Más de 60','Menor de 18'],VIA=['Lo invitó alguien','Instagram','Pasó por el lugar','Evento especial','Otra'];
+const RES=['Respondió','No contestó','Número errado','No quiere más contacto'];
+const MSG={m1:'Hola, {nombre}. Soy {servidor}, de {iglesia}. Nos alegró mucho conocerte. ¿Cómo te sentiste con nosotros?',ll:'Hola, {nombre}. Soy {servidor}, de {iglesia}. ¿A qué hora te queda bien una llamada corta? Quiero saber cómo estás.',inv:'Hola, {nombre}. Este domingo a las 10 a. m. nos reunimos de nuevo y me gustaría verte. Si vienes, te espero en la entrada. — {servidor}',gr:'Hola, {nombre}. Tenemos grupos pequeños en casas durante la semana. ¿Te cuento cuál queda más cerca de ti? — {servidor}',mes:'Hola, {nombre}. Ya pasó un mes desde tu primera visita. ¿Cómo has estado y en qué te podemos acompañar? — {servidor}',menor:'Hola, {acudiente}. Soy {servidor}, de {iglesia}. Gracias por permitir que {nombre} nos acompañara. Quedo a tu disposición para cualquier pregunta.'};
+function semilla(){const d=dom(),R=[
+['Valentina Ríos','San Diego','26 a 40',0,0,0,0,0,[0],'Por el trabajo de su mamá'],['Andrés Mejía','Belén','18 a 25',1,0,0,1,0,[0],''],['Gloria Zapata','Buenos Aires','Más de 60',0,0,1,2,1,[0],'Por su salud'],
+['Camilo Duarte','Envigado','26 a 40',1,1,2,0,3,[1,0],''],['Paola Henao','Laureles','26 a 40',0,1,1,1,2,[1],'Por su matrimonio'],['Jhon Fredy Gil','Manrique','41 a 60',2,2,3,2,4,[2,1,0],''],
+['Sara Cardona','Itagüí','18 a 25',3,3,1,0,3,[3],''],['Luis Ángel Mora','Robledo','41 a 60',0,5,4,1,5,[5,4,3,1,0],''],['Diana Posada','Sabaneta','26 a 40',0,8,5,2,5,[8,7,6,4,3,2,1,0],'']];
+const team=['Marta','Daniel','Esteban'];
+return{igl:'Rey Jesús Medellín',team,msg:{...MSG},p:R.map((r,i)=>{const f=mas(d,-7*r[4]),ps={};PA.slice(0,r[7]).forEach(x=>ps[x[0]]=mas(f,x[1])<=hoy()?mas(f,x[1]):hoy());
+return{id:'e'+i,n:r[0],tel:'',barrio:r[1],edad:r[2],via:VIA[r[3]],f,et:r[5],resp:team[r[6]],ps,asis:r[8].map(w=>mas(d,-7*w)),ora:r[9],nota:'',no:'',esp:'',tr:{},demo:1,ok:f,log:[{t:f,x:'Primera visita. Autorizó el uso de sus datos.'},...PA.slice(0,r[7]).map(x=>({t:ps[x[0]],x:x[2]+': respondió'}))].reverse()}})}}
+const K='acompana-v1';let S,prev=null,ui={v:'hoy',sel:'',q:'',et:'',who:'',dia:dom(),dr:{},ed:0},tm;
+try{S=JSON.parse(localStorage.getItem(K))}catch(e){}if(!S||!S.p)S=semilla();
+const save=()=>{try{localStorage.setItem(K,JSON.stringify(S))}catch(e){}};
+const aviso=(t,u)=>{$('#avt').textContent=t;$('#avb').hidden=!u;$('#av').hidden=false;clearTimeout(tm);tm=setTimeout(()=>$('#av').hidden=true,7000)};
+const cambia=(t,fn)=>{prev=JSON.stringify(S);fn();save();pinta();aviso(t,1)};
+const P=id=>S.p.find(p=>p.id===id),anota=(p,x)=>p.log.unshift({t:hoy(),x});
+const tarea=p=>{if(p.no||p.et>=5)return;const s=PA.find(x=>!p.ps[x[0]]);if(!s)return;let v=mas(p.f,s[1]);if(p.esp>v)v=p.esp;return{p,k:s[0],n:s[2],v}};
+const texto=(p,k)=>(S.msg[p.acu?'menor':k]||'').replace(/\{(\w+)\}/g,(m,x)=>({nombre:p.n.split(' ')[0],servidor:p.resp,iglesia:S.igl,acudiente:p.acu}[x]??m));
+const wa=p=>{let t=p.tel.replace(/\D/g,'');if(t.length===10)t='57'+t;return t};
+const ops=(a,v,z)=>(z?`<option value="">${z}</option>`:'')+a.map(x=>`<option ${x===v?'selected':''}>${E(x)}</option>`).join('');
+const ejemplo=()=>S.p.some(p=>p.demo)?'<p class="ej">Las personas y el equipo que ves son de ejemplo. No registres datos reales en este prototipo.</p>':'<p class="ej">Prototipo: todo se guarda solo en este navegador. No registres datos reales todavía.</p>';
+function carta(t,abre){const p=t.p,d=dif(t.v,hoy());return`<article class="t"><div class="cab"><button class="nom" data-a="ver" data-id="${p.id}">${E(p.n)}</button><span class="tag ${d<0?'r':''}">${d<0?'Atrasado '+(-d)+(d===-1?' día':' días'):d?fe(t.v):'Para hoy'}</span></div>
+<div>${t.n}<span class="sub"> · ${E(p.resp)} · ${E(p.barrio||'Sin barrio')}</span></div>${abre?`<div class="msg">${E(texto(p,t.k))}</div>
+<div class="row">${p.demo?'':`<a class="btn go" target="_blank" rel="noopener" href="https://wa.me/${wa(p)}?text=${encodeURIComponent(texto(p,t.k))}">Abrir WhatsApp</a>`}<button data-a="copia" data-id="${p.id}" data-k="${t.k}">Copiar mensaje</button><select id="r-${p.id}" data-res="${p.id}" data-k="${t.k}" aria-label="Resultado con ${E(p.n)}" style="width:auto;flex:1 1 170px">${ops(RES,'','¿Qué pasó?')}</select></div>`:''}</article>`}
+const V={
+hoy(){const mio=S.p.filter(p=>!ui.who||p.resp===ui.who),T=mio.map(tarea).filter(Boolean).sort((a,b)=>a.v<b.v?-1:1),a=T.filter(t=>t.v<=hoy()),b=T.filter(t=>t.v>hoy()&&dif(t.v,hoy())<=7),
+au=mio.filter(p=>!p.no&&p.et<5&&dif(hoy(),p.asis.reduce((m,x)=>x>m?x:m,p.f))>=14);
+return[a.length?(a.length===1?'1 persona espera noticias tuyas':a.length+' personas esperan noticias'):'Todos tienen respuesta','Escribe, llama y marca qué pasó. Lo demás se programa solo.',
+`${ejemplo()}<h2>Para hoy</h2><label>Ver tareas de<select id="who">${ops(S.team,ui.who,'Todo el equipo')}</select></label>${a.map(t=>carta(t,1)).join('')||'<p>No hay contactos pendientes. Buen trabajo.</p>'}
+${au.length?`<h2>Dos semanas o más sin venir</h2>${au.map(p=>`<div class="as"><button class="nom" data-a="ver" data-id="${p.id}">${E(p.n)}</button><span class="sub">${E(p.resp)}</span></div>`).join('')}`:''}
+${b.length?`<h2>Próximos siete días</h2>${b.map(t=>carta(t)).join('')}`:''}`]},
+personas(){const q=ui.q.toLowerCase(),L=S.p.filter(p=>(p.n+' '+p.barrio+' '+p.resp).toLowerCase().includes(q)&&(ui.et===''||p.et==ui.et)).sort((a,b)=>a.f<b.f?1:-1);
+return[S.p.length+(S.p.length===1?' persona en camino':' personas en camino'),'Desde la primera visita hasta servir en la iglesia.',
+`${ejemplo()}<div class="two" style="margin-top:18px"><label>Buscar<input id="q" type="search" value="${E(ui.q)}" placeholder="Nombre, barrio o servidor"></label><label>Etapa<select id="et"><option value="">Todas</option>${ET.map((x,i)=>`<option value="${i}" ${ui.et===String(i)?'selected':''}>${x}</option>`).join('')}</select></label></div>
+<div id="lista">${L.map(p=>`<article class="t"><div class="cab"><button class="nom" data-a="ver" data-id="${p.id}">${E(p.n)}</button><span class="tag">${ET[p.et]}</span></div><span class="sub">Llegó el ${fe(p.f)} · Acompaña ${E(p.resp)}${p.no?' · '+E(p.no):''}</span></article>`).join('')||'<p>Nadie coincide con esa búsqueda.</p>'}</div>`]},
+ficha(){const p=P(ui.sel);if(!p){ui.v='personas';return V.personas()}const t=tarea(p);
+return[p.n,`${ET[p.et]}. Llegó el ${fe(p.f)}.`,`<p><button data-a="ir" data-v="personas">Volver a personas</button></p>
+${p.no?`<p class="msg">Seguimiento detenido: ${E(p.no)}.</p><button data-a="reanuda" data-id="${p.id}">Reanudar seguimiento</button>`:''}${t?`<h2>Siguiente paso</h2>${carta(t,t.v<=hoy())}`:''}
+<h2>Etapa</h2><div class="etapas">${ET.map((x,i)=>`<button data-a="etapa" data-id="${p.id}" data-i="${i}" class="${i===p.et?'on':''}" aria-pressed="${i===p.et}">${x}</button>`).join('')}</div>
+<h2>Datos</h2><div class="f"><div class="two"><label>Teléfono ${p.acu?'del acudiente':''}<input data-c="tel" id="c-tel" inputmode="tel" value="${E(p.tel)}" placeholder="${p.demo?'Contacto de ejemplo, sin número':''}" ${p.demo?'disabled':''}></label><label>Barrio<input data-c="barrio" id="c-barrio" value="${E(p.barrio)}"></label><label>Quién acompaña<select data-c="resp" id="c-resp">${ops([...new Set([...S.team,p.resp])],p.resp)}</select></label></div>
+<label>Petición de oración<textarea data-c="ora" id="c-ora" rows="2">${E(p.ora)}</textarea></label><label>Notas del seguimiento<textarea data-c="nota" id="c-nota" rows="3">${E(p.nota)}</textarea></label></div>
+<p class="sub">${E(p.edad)} · ${E(p.via)}${p.acu?' · Acudiente: '+E(p.acu):''} · Autorizó sus datos el ${fe(p.ok)}</p>
+<h2>Historia</h2><ul class="log">${p.log.map(l=>`<li><b>${fe(l.t)}</b> ${E(l.x)}</li>`).join('')}</ul>
+<h2>Borrar datos</h2><p>Si la persona lo pide, elimina todo su registro.</p><button data-a="borra" data-id="${p.id}">Eliminar a ${E(p.n)}</button>`]},
+nuevo(){const d=ui.dr,m=d.edad==='Menor de 18',i=(k,l,x='')=>`<label>${l}<input id="n-${k}" name="${k}" value="${E(d[k])}" ${x}></label>`;
+return['Registrar a alguien nuevo','Menos de un minuto, en la entrada o al final de la reunión.',`${ejemplo()}<form id="fn" style="margin-top:18px">${i('n','Nombre y apellido','required autocomplete="off"')}
+<div class="two"><label>Edad<select id="n-edad" name="edad">${ops(EDAD,d.edad||EDAD[1])}</select></label>${i('barrio','Barrio o municipio')}</div>
+${m?i('acu','Nombre del padre, madre o acudiente','required'):''}${i('tel',m?'WhatsApp del acudiente':'WhatsApp','required inputmode="tel" autocomplete="off" placeholder="Celular de 10 dígitos"')}
+<div class="two"><label>Fecha de la visita<input id="n-f" name="f" type="date" required max="${hoy()}" value="${E(d.f||dom())}"></label><label>¿Cómo llegó?<select id="n-via" name="via">${ops(VIA,d.via)}</select></label><label>Quién acompaña<select id="n-resp" name="resp">${ops(S.team,d.resp||menos())}</select></label></div>
+<label>Petición de oración (opcional)<textarea id="n-ora" name="ora" rows="2">${E(d.ora)}</textarea></label>
+<label class="ck"><input id="n-ok" name="ok" type="checkbox" required ${d.ok?'checked':''}><span>${m?'El acudiente autoriza':'La persona autoriza'} a ${E(S.igl)} a guardar estos datos para acompañamiento y contacto. Sabe que revelan su fe, que son datos sensibles, que no está obligada a darlos y que puede pedir que se borren.</span></label>
+<button class="go">Guardar y programar seguimiento</button></form>`]},
+domingo(){const L=S.p.filter(p=>p.f<=ui.dia).sort((a,b)=>a.n.localeCompare(b.n)),n=L.filter(p=>p.asis.includes(ui.dia)).length;
+return[`${n} de ${L.length} vinieron`,'Marca a quienes viste. Si alguien regresa, su etapa avanza a “Volvió”.',`${ejemplo()}<label style="margin-top:18px">Fecha de la reunión<input id="dia" type="date" max="${hoy()}" value="${ui.dia}"></label>${L.map(p=>`<div class="as"><div><b>${E(p.n)}</b><div class="sub">${p.f===ui.dia?'Primera visita':E(p.resp)}</div></div><button data-a="asis" data-id="${p.id}" aria-pressed="${p.asis.includes(ui.dia)}">${p.asis.includes(ui.dia)?'Vino':'Marcar'}</button></div>`).join('')||'<p>Aún no hay personas registradas para esa fecha.</p>'}`]},
+informe(){const N=S.p.length,al=i=>S.p.filter(p=>p.et>=i).length,vol=S.p.filter(p=>p.asis.some(x=>x>p.f)).length,B=(l,n,m)=>`<div class="bar"><span>${E(l)}</span><b>${n}</b><i><u style="width:${m?n/m*100:0}%"></u></i></div>`,
+via=VIA.map(v=>[v,S.p.filter(p=>p.via===v).length]).filter(x=>x[1]),at=S.p.map(tarea).filter(t=>t&&t.v<hoy());
+return[N?`${vol} de ${N} volvieron`:'Aún no hay datos','Es la cifra que muestra si el seguimiento está funcionando.',`${ejemplo()}<h2>Cuántos llegaron a cada etapa</h2>${ET.map((x,i)=>B(x,al(i),N)).join('')}
+<h2>Cómo llegaron</h2>${via.map(x=>B(x[0],x[1],N)).join('')}<h2>Carga del equipo</h2>${S.team.map(t=>{const a=at.filter(x=>x.p.resp===t).length;return B(t+(a?` (${a} con atraso)`:''),S.p.filter(p=>p.resp===t&&!p.no&&p.et<5).length,N)}).join('')}
+<h2>Llevar los datos</h2><p>Copia la lista y pégala en Excel o Google Sheets. No incluye peticiones de oración ni notas.</p><button data-a="tabla">Copiar lista</button>`]},
+ajustes(){return['Ajustes','Nombre, equipo y mensajes.',`<h2>Iglesia</h2><label>Nombre que aparece en los mensajes<input id="s-igl" value="${E(S.igl)}"></label>
+<h2>Equipo de seguimiento</h2>${S.team.map((t,i)=>`<div class="as"><b>${E(t)}</b><button data-a="sale" data-i="${i}">Quitar</button></div>`).join('')}<form id="fe" style="margin-top:14px"><label>Agregar persona al equipo<input id="s-eq" name="eq" required autocomplete="off"></label><button>Agregar</button></form>
+<h2>Mensajes</h2><p class="sub">Se rellenan solos: {nombre}, {servidor}, {iglesia} y {acudiente}.</p><div class="f">${[...PA.map(x=>[x[0],`${x[2]} (día ${x[1]})`]),['menor','Menores de edad: siempre al acudiente']].map(x=>`<label>${x[1]}<textarea id="s-${x[0]}" data-m="${x[0]}" rows="4">${E(S.msg[x[0]])}</textarea></label>`).join('')}</div>
+<h2>Ejemplos</h2><div class="row"><button data-a="limpia">Quitar personas de ejemplo</button><button data-a="reinicia">Volver a los ejemplos</button></div>`]}};
+const menos=()=>[...S.team].sort((a,b)=>S.p.filter(p=>p.resp===a&&p.et<5).length-S.p.filter(p=>p.resp===b&&p.et<5).length)[0];
+function pinta(){const[t,b,h]=V[ui.v]();$('#igl').textContent=S.igl;$('#tit').textContent=t;$('#baj').textContent=b;$('#app').innerHTML=h;
+$('#nav').innerHTML=[['hoy','Hoy'],['personas','Personas'],['nuevo','Registrar'],['domingo','Asistencia'],['informe','Informe']].map(x=>`<button data-a="ir" data-v="${x[0]}" ${ui.v===x[0]||(ui.v==='ficha'&&x[0]==='personas')?'aria-current="page"':''}>${x[1]}</button>`).join('')}
+const ir=v=>{ui.v=v;pinta();scrollTo(0,0)};
+const copiar=(t,m)=>navigator.clipboard.writeText(t).then(()=>aviso(m)).catch(()=>aviso('No se pudo copiar. Inténtalo de nuevo.'));
+const A={ir:d=>ir(d.v),ver:d=>{ui.sel=d.id;ir('ficha')},undo(){if(prev){S=JSON.parse(prev);prev=null;save();pinta();aviso('Cambio deshecho')}},
+copia:d=>copiar(texto(P(d.id),d.k),'Mensaje copiado'),
+etapa:d=>cambia('Etapa actualizada',()=>{const p=P(d.id);p.et=+d.i;anota(p,'Pasó a la etapa '+ET[p.et])}),
+reanuda:d=>cambia('Seguimiento reanudado',()=>{const p=P(d.id);p.no='';anota(p,'Se reanudó el seguimiento')}),
+borra:d=>{ui.v='personas';cambia('Registro eliminado',()=>S.p=S.p.filter(p=>p.id!==d.id));scrollTo(0,0)},
+asis:d=>cambia('Asistencia actualizada',()=>{const p=P(d.id),x=ui.dia;if(p.asis.includes(x)){p.asis=p.asis.filter(y=>y!==x);if(p.et===2&&!p.asis.some(y=>y>p.f))p.et=p.con||p.demo?1:0}else{p.asis.push(x);if(x>p.f&&p.et<2)p.et=2}}),
+sale:d=>S.team.length<2?aviso('Debe quedar al menos una persona en el equipo'):cambia('Sale del equipo. Sus personas se repartieron.',()=>{const t=S.team.splice(+d.i,1)[0];S.p.forEach(p=>{if(p.resp===t)p.resp=menos()});if(ui.who===t)ui.who=''}),
+limpia:()=>cambia('Ejemplos eliminados',()=>S.p=S.p.filter(p=>!p.demo)),reinicia:()=>cambia('Ejemplos restaurados',()=>S=semilla()),
+tabla:()=>copiar([['Nombre','Teléfono','Barrio','Edad','Primera visita','Etapa','Acompaña','Asistencias'],...S.p.map(p=>[p.n,p.tel,p.barrio,p.edad,p.f,ET[p.et],p.resp,p.asis.length])].map(r=>r.map(c=>String(c).replace(/[\t\n\r]/g,' ').replace(/^[=+@-]/,"'$&")).join('\t')).join('\n'),'Lista copiada')};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-a]');if(b)A[b.dataset.a](b.dataset)});
+document.addEventListener('input',e=>{const t=e.target;if(t.form?.id==='fn')ui.dr[t.name]=t.type==='checkbox'?t.checked:t.value;
+if(t.id==='q'){ui.q=t.value;const s=t.selectionStart;pinta();const q=$('#q');q.focus();q.setSelectionRange(s,s)}});
+document.addEventListener('change',e=>{const t=e.target,d=t.dataset;
+if(t.id==='who'){ui.who=t.value;pinta()}if(t.id==='et'){ui.et=t.value;pinta()}if(t.id==='dia'&&t.value){ui.dia=t.value;pinta()}if(t.id==='n-edad'){ui.dr.ok=false;pinta();$('#n-edad').focus()}
+if(d.c)cambia('Guardado',()=>{const p=P(ui.sel);p[d.c]=t.value;if(d.c==='tel'&&p.no==='Número errado')p.no=''});
+if(d.m)cambia('Mensaje guardado',()=>S.msg[d.m]=t.value);if(t.id==='s-igl'&&t.value.trim())cambia('Nombre guardado',()=>S.igl=t.value.trim());
+if(d.res&&t.value){const r=t.value,p0=P(d.res),nm=PA.find(x=>x[0]===d.k)[2];let m='Listo. El siguiente paso quedó programado.';if(r==='No contestó'&&!p0.tr[d.k])m='Se volverá a intentar mañana.';if(r==='Número errado')m='Seguimiento en pausa hasta corregir el número.';if(r===RES[3])m='No se le volverá a contactar.';
+cambia(m,()=>{const p=P(d.res);anota(p,nm+': '+r.toLowerCase());if(r==='Respondió'){p.ps[d.k]=hoy();p.con=1;p.esp=mas(hoy(),1);if(p.et<1)p.et=1}else if(r==='No contestó'){if(p.tr[d.k])p.ps[d.k]=hoy();p.tr[d.k]=1;p.esp=mas(hoy(),1)}else p.no=r===RES[3]?'Pidió no recibir más mensajes':r})}});
+document.addEventListener('submit',e=>{e.preventDefault();const f=e.target,d=Object.fromEntries(new FormData(f));
+if(f.id==='fe'){const n=d.eq.trim();if(!n||S.team.includes(n))return aviso('Escribe un nombre que no esté en el equipo');cambia(n+' ya está en el equipo',()=>S.team.push(n))}
+if(f.id==='fn'){const c=d.tel.replace(/\D/g,'');if(!d.n.trim())return aviso('Escribe el nombre');if(c.length<10)return aviso('Revisa el número: debe tener al menos 10 dígitos');const y=S.p.find(p=>c&&p.tel.replace(/\D/g,'').slice(-10)===c.slice(-10));if(y&&!d.acu)return aviso('Ese número ya está registrado a nombre de '+y.n);
+ui.dr={};ui.v='hoy';cambia(d.n.trim()+' quedó con '+d.resp+'. Primer mensaje: '+fe(mas(d.f,1)),()=>S.p.push({id:'p'+Date.now(),n:d.n.trim(),tel:d.tel.trim(),acu:d.acu?.trim()||'',barrio:d.barrio.trim(),edad:d.edad,via:d.via,f:d.f,et:0,resp:d.resp,ps:{},asis:[d.f],ora:d.ora.trim(),nota:'',no:'',esp:'',tr:{},ok:hoy(),log:[{t:hoy(),x:'Registro de primera visita. '+(d.acu?'El acudiente autorizó':'Autorizó')+' el uso de los datos.'}]}));scrollTo(0,0)}});
+addEventListener('claude:export',e=>{if($('#lista'))e.detail.setRows('#lista',S.p.map(p=>({Nombre:p.n,Etapa:ET[p.et],'Primera visita':p.f,Acompaña:p.resp})))});
+const H=window.claude?.hot;H?.snapshot?.(()=>ui);const ini=d=>{if(d?.v&&V[d.v])Object.assign(ui,d);pinta()};H?.ready?H.ready(ini):ini(H?.data);
+if('serviceWorker' in navigator&&location.protocol!=='file:')addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+}
+</script></body></html>

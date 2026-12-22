@@ -435,6 +435,9 @@ const BUSINESS = 'SH Barber Studio';
 const METHODS = ['Efectivo', 'Bre-B', 'Nequi', 'Daviplata', 'Transferencia', 'Tarjeta'];
 const DEFAULT_DEPOSIT = { on: true, amount: 15000, holdMin: 60 };
 const DEFAULT_PAYMENT = { on: true, key: '@shbarberstudio', bank: 'Bancolombia', type: 'Ahorros', account: '54251786138', holder: 'Santiago Gutierrez', qrData: '' };
+/* Datos de pago ficticios para el modo demostración */
+const DEMO_PAYMENT = { on: true, key: '@tubarberia', bank: 'Banco de ejemplo', type: 'Ahorros', account: '000 000 0000', holder: 'Titular de ejemplo',
+  qrData: 'data:image/svg+xml,' + encodeURIComponent('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><rect width="200" height="200" rx="16" fill="#fff"/><rect x="14" y="14" width="172" height="172" rx="10" fill="none" stroke="#15171b" stroke-width="4" stroke-dasharray="12 8"/><text x="100" y="92" font-family="sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#15171b">Aquí va</text><text x="100" y="122" font-family="sans-serif" font-size="22" font-weight="700" text-anchor="middle" fill="#15171b">tu QR</text></svg>') };
 const DAYS = ['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'];
 const DAYS_S = ['Dom','Lun','Mar','Mié','Jue','Vie','Sáb'];
 const STATUS = {
@@ -571,6 +574,7 @@ function initialData() {
 function seed() {
   const data = initialData();
   const { settings, services, appointments, payments } = data;
+  settings.payment = { ...DEMO_PAYMENT };
   const rnd = mulberry32(1581);
   const pick = a => a[Math.floor(rnd() * a.length)];
   const names = [
@@ -639,6 +643,8 @@ function addDormant(data) {
 /* Actualiza datos guardados con versiones anteriores */
 function migrate(data, mode) {
   const s = data.settings;
+  // La demo se envía a otros negocios: nunca muestra la cuenta real, ni siquiera en demos ya guardadas.
+  if (mode === 'demo' && (!s.payment || s.payment.account === DEFAULT_PAYMENT.account || s.payment.key === DEFAULT_PAYMENT.key)) s.payment = { ...DEMO_PAYMENT };
   if (!s.special) {
     for (let d = 0; d < 7; d++) if (s.hours[d]) s.hours[d] = { ...s.hours[d], open: '09:00', close: '18:00' };
     s.special = { on: true, until: '22:00', surcharge: 7000 };
@@ -1360,8 +1366,8 @@ const isNetErr = e => !!(e && (/conexión/i.test(e.message || '') || !navigator.
 
 /* ---------- Datos de pago (Bre-B / cuenta) ---------- */
 const payCfg = () => db.settings.payment || DEFAULT_PAYMENT;
-const qrSrc = () => payCfg().qrData || 'qr-pago.jpg';
-const qrUrl = () => (!payCfg().qrData && /^https?:$/.test(location.protocol)) ? new URL('qr-pago.jpg', location.href).href : '';
+const qrSrc = () => payCfg().qrData || (dataMode === 'demo' ? DEMO_PAYMENT.qrData : 'qr-pago.jpg');
+const qrUrl = () => (dataMode !== 'demo' && !payCfg().qrData && /^https?:$/.test(location.protocol)) ? new URL('qr-pago.jpg', location.href).href : '';
 function payText(withMarks) {
   const P = payCfg(), b = t => withMarks ? `*${t}*` : t;
   return `💳 ${b('Datos de pago')}\nLlave Bre-B: ${P.key}\nCuenta de ${P.type.toLowerCase()} ${P.bank}: ${P.account}\nTitular: ${P.holder}${qrUrl() ? `\nCódigo QR: ${qrUrl()}` : ''}`;
@@ -3026,6 +3032,8 @@ setInterval(() => { if (dataMode === 'cloud' && !locked && pinCfg() && !$('#shel
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && dataMode === 'cloud' && !locked && pinCfg() && Date.now() - lastAct > lockMinutes() * 60000) showLock(); });
 const DEMO_ON = /[?&#]demo\b/.test(location.search + location.hash);
 document.querySelectorAll('.demo-only').forEach(el => { el.hidden = !DEMO_ON; });
+// La agenda local solo se ofrece a quien ya la usa en este equipo: parte de los datos reales del negocio.
+try { if (!localStorage.getItem(DB_KEYS.local)) document.querySelectorAll('[data-act="enter"][data-mode="local"]').forEach(el => { el.hidden = true; }); } catch {}
 handleAuthRedirect();
 
 /* Arranque */

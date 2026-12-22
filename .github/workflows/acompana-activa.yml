@@ -1,0 +1,22 @@
+# Evita que el plan gratis de Supabase pause la base de Acompaña: una consulta pública mínima cada 3 días.
+name: Supabase activo (Acompaña)
+on:
+  schedule:
+    - cron: "41 13 */3 * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          sparse-checkout: acompana/config.js
+          sparse-checkout-cone-mode: false
+      - run: |
+          set -eu
+          url=$(grep -o "https://[a-z0-9]*\.supabase\.co" acompana/config.js | head -n1)
+          key=$(grep -o "sb_publishable_[A-Za-z0-9_-]*" acompana/config.js | head -n1)
+          curl -fsS --retry 3 --retry-delay 30 --retry-all-errors -X POST "$url/rest/v1/rpc/iglesia_publica" -H "apikey: $key" -H "Content-Type: application/json" -d '{"p_slug":"rey-jesus-medellin"}'

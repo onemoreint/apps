@@ -1,5 +1,5 @@
 // Primero la red; la copia guardada solo se usa sin conexión.
-var PRE = 'acompana-', CACHE = PRE + 'v2';
+var PRE = 'acompana-', CACHE = PRE + 'v3';
 var ARCH = ['./', 'app.css', 'config.js', 'js/base.js', 'js/nube.js', 'js/app.js', 'manifest.webmanifest', 'img/icon-192.png', 'fonts/onest-latin-400-normal.woff2', 'fonts/onest-latin-600-normal.woff2', 'fonts/onest-latin-800-normal.woff2'];
 self.addEventListener('install', function (e) {
   e.waitUntil(caches.open(CACHE).then(function (c) { return c.addAll(ARCH); }).then(function () { return self.skipWaiting(); }));

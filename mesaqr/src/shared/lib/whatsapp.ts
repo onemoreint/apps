@@ -1,9 +1,9 @@
 import { ORDER_TYPE_EMOJI, ORDER_TYPE_LABEL, type CreatedOrder } from '@/shared/types/menu';
 import { formatExchangeRate, formatRateDate, type BcvQuote } from './exchangeRate';
-import { formatBs, formatUsd } from './money';
+import { formatBs, formatUsd, getCurrency } from './money';
 import { waDigits } from './phone';
 
-const TIME_ZONE = 'America/Caracas';
+const timeZone = () => (getCurrency() === 'COP' ? 'America/Bogota' : 'America/Caracas');
 
 /** "8:42 PM" en la hora del restaurante, sin importar la zona del teléfono. */
 export function formatTime(date: Date): string {
@@ -11,7 +11,7 @@ export function formatTime(date: Date): string {
     hour: 'numeric',
     minute: '2-digit',
     hour12: true,
-    timeZone: TIME_ZONE,
+    timeZone: timeZone(),
   }).format(date);
 }
 

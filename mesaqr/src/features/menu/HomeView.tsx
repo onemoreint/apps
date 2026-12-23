@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ChevronRight, Plus, Search, X } from 'lucide-react';
-import { ORDER_TYPE_EMOJI, ORDER_TYPE_LABEL, type MenuProduct } from '@/shared/types/menu';
+import { assistantName, ORDER_TYPE_EMOJI, ORDER_TYPE_LABEL, type MenuProduct } from '@/shared/types/menu';
 import { BADGES, EXPERIENCE } from '@/shared/config/experience';
 import { asset } from '@/shared/lib/asset';
 import { formatUsd } from '@/shared/lib/money';
@@ -205,7 +205,7 @@ export function HomeView({ idx, qtyInCart, onOpen, onQuickAdd, onCategory, onCra
               <div className="flex items-start gap-3">
                 <McLorenzBadge />
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-semibold text-ink-2">MC Lorenz · Asistente de menú</p>
+                  <p className="text-xs font-semibold text-ink-2">{assistantName(idx.menu.business)} · Asistente de menú</p>
                   <p className="mt-1 text-[22px] leading-tight font-semibold tracking-[-0.02em]">¿No sabes qué pedir?</p>
                   <p className="mt-1 text-[15px] text-ink-2">Cuéntame qué te provoca y te ayudo a elegir.</p>
                 </div>

@@ -12,10 +12,14 @@ export interface PublicBusiness {
   exchange_rate: number;
   /** Solo modo demostración; sin valor = USD. */
   currency?: 'USD' | 'COP';
+  /** Nombre del asistente de menú (sin valor = MC Lorenz). */
+  assistant_name?: string;
   primary_color: string;
   payment_methods: string[];
   order_types: OrderType[];
 }
+
+export const assistantName = (b: PublicBusiness): string => b.assistant_name || 'MC Lorenz';
 
 export type OrderType = 'pickup' | 'delivery' | 'dine_in';
 

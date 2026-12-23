@@ -10,6 +10,7 @@ import { savingsCents } from './catalog';
 interface Props {
   base: MenuProduct;
   combo: MenuProduct;
+  assistant: string;
   rate: number;
   showBs: boolean;
   onAccept: () => void;
@@ -20,14 +21,14 @@ interface Props {
  * "¿Quieres convertirlo en combo?" — solo aparece si el restaurante configuró
  * un combo para ese producto. El ahorro se muestra solo si hay precio anterior real.
  */
-export function ComboSheet({ base, combo, rate, showBs, onAccept, onClose }: Props) {
+export function ComboSheet({ base, combo, assistant, rate, showBs, onAccept, onClose }: Props) {
   const saving = savingsCents(combo);
   const difference = toCents(combo.price_usd) - toCents(base.price_usd);
   return (
     <Sheet
       open
       onClose={onClose}
-      title="MC Lorenz te sugiere un combo"
+      title={`${assistant} te sugiere un combo`}
       footer={
         <div className="flex flex-col gap-2">
           <button type="button" onClick={onAccept} className="h-13 w-full rounded-lg bg-brand text-lg font-semibold text-brand-ink">

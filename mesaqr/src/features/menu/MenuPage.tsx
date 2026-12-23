@@ -3,7 +3,7 @@ import { AtSign, MapPin, MessageCircle } from 'lucide-react';
 import { readTable } from '@/shared/lib/table';
 import { waLink } from '@/shared/lib/whatsapp';
 import { displayPhone } from '@/shared/lib/phone';
-import type { CustomerInfo, MenuProduct } from '@/shared/types/menu';
+import { assistantName, type CustomerInfo, type MenuProduct } from '@/shared/types/menu';
 import { fetchMenu } from '@/shared/lib/rpc';
 import { ApiError, CUSTOMER_MESSAGES, toApiError } from '@/shared/lib/errors';
 import { applyBrand } from '@/shared/lib/color';
@@ -453,6 +453,7 @@ export default function MenuPage() {
         <ComboSheet
           base={sheet.base}
           combo={sheet.combo}
+          assistant={assistantName(business)}
           rate={business.exchange_rate}
           showBs={business.show_bs}
           onAccept={() => acceptCombo(sheet)}

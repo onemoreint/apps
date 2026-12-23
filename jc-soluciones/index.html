@@ -270,12 +270,12 @@ $('neg').oninput=e=>{S.name=e.target.value;live();quote();save()};
 $('q').onchange=()=>{S.prod=$('m2').checked?'mesaqr':'menu';S.plan=$('p2').checked?'mes':'unico';S.dom=$('dom').checked;S.qr=$('qr').checked;quote();save()};
 $('q').onsubmit=e=>e.preventDefault();
 // MesaQR: mismas capas, medidas y precios de mesaqr-demo
-const LY=[['pan-base',164,910,286,170],['carne',170,902,306,122],['queso',179,898,241,118],['tocineta',155,925,263,88],['tomate',160,919,184,70],['lechuga',115,959,253,110],['pan-tapa',160,915,338,0]],PR=[['Carne',0],['Pollo',0],['Pollo crispy',2.5],['Mixta',2.5]],usd=n=>'US$ '+n.toFixed(2);
+const LY=[['pan-base',164,910,286,170],['carne',170,902,306,122],['queso',179,898,241,118],['tocineta',155,925,263,88],['tomate',160,919,184,70],['lechuga',115,959,253,110],['pan-tapa',160,915,338,0]],PR=[['Carne',0],['Pollo',0],['Pollo crispy',5000],['Mixta',5000]],usd=n=>cop(n);
 $('lift').innerHTML=LY.map((l,i)=>`<img src="burger/${l[0]}.webp" alt="" draggable="false" id="L${l[0]}" style="left:${(l[1]-115)/8.45}%;width:${(l[2]-l[1])/8.45}%;height:${l[3]/10.16}%;z-index:${i}">`).join('');
 $('seg').innerHTML=PR.map((p,i)=>`<button type="button" data-p="${i}">${p[0]}${p[1]?`<small>+${usd(p[1])}</small>`:''}</button>`).join('');
 const burger=()=>{const g=S.bg;let y=0;for(const l of LY){const on=l[0] in g?g[l[0]]:true,e=$('L'+l[0]);e.classList.toggle('off',!on);e.style.bottom=y/10.16+'%';if(on)y+=l[4]}
 document.querySelectorAll('#seg button').forEach((b,i)=>b.setAttribute('aria-pressed',i===g.p));document.querySelectorAll('#chips button').forEach(b=>b.setAttribute('aria-pressed',g[b.dataset.x]));
-const n=g.tocineta?'Hamburguesa con Queso y Tocineta':g.queso?'Hamburguesa con Queso':'Hamburguesa Clásica';$('bn').innerHTML=n+'<br><small>'+PR[g.p][0]+'</small>';$('bp').textContent=usd((g.tocineta?8.5:g.queso?8:7.5)+PR[g.p][1]);$('stack').setAttribute('aria-label',n)};
+const n=g.tocineta?'Hamburguesa con Queso y Tocineta':g.queso?'Hamburguesa con Queso':'Hamburguesa Clásica';$('bn').innerHTML=n+'<br><small>'+PR[g.p][0]+'</small>';$('bp').textContent=usd((g.tocineta?25000:g.queso?23500:22000)+PR[g.p][1]);$('stack').setAttribute('aria-label',n)};
 $('seg').onclick=e=>{const b=e.target.closest('[data-p]');if(b){S.bg.p=+b.dataset.p;burger();save()}};
 $('chips').onclick=e=>{const x=e.target.dataset.x;if(!x)return;const g=S.bg;g[x]=!g[x];if(x==='tocineta'&&g[x])g.queso=true;if(x==='queso'&&!g[x])g.tocineta=false;burger();save()};
 $('plate').onpointermove=e=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=$('plate').getBoundingClientRect();$('stack').style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*16+'deg');$('stack').style.setProperty('--rx',-((e.clientY-r.top)/r.height-.5)*12+'deg')};

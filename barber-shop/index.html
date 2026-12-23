@@ -82,10 +82,10 @@ section{padding-block:52px 0}.mut{color:var(--mut)}[hidden]{display:none!importa
 .sillas{background:linear-gradient(180deg,#1a1c1f,#111214);margin-top:56px;padding-block:48px}
 .sillas .g{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px;margin-top:24px}
 .silla{background:rgba(10,10,11,.6);box-shadow:inset 0 0 0 1px var(--line);border-radius:14px;padding:14px 14px 16px;text-align:left;display:grid;gap:2px;align-content:start}
-.silla svg{height:120px;width:100%}.silla b{font:700 26px/1.1 var(--pf)}
+.silla img{height:190px;width:100%;object-fit:contain;margin-bottom:10px;background:radial-gradient(closest-side,#4a4f56,transparent);transition:transform .45s cubic-bezier(.2,1.5,.4,1)}.silla[aria-pressed=true] img{transform:translateY(-5px) scale(1.04)}.silla b{font:700 26px/1.1 var(--pf)}
 .silla span{font-size:15px;color:var(--mut)}.silla .f{font-weight:700;color:var(--ink);margin-top:6px}
 .silla[aria-pressed=true]{background:#2b2e33;box-shadow:inset 0 0 0 2px var(--acc)}.silla[aria-pressed=true] span{color:#fff}
-@media(max-width:760px){.sillas .g{grid-template-columns:repeat(2,minmax(0,1fr))}.silla svg{height:92px}}
+@media(max-width:760px){.sillas .g{grid-template-columns:repeat(2,minmax(0,1fr))}.silla img{height:160px}}
 </style>
 <section class="sillas" id="sillas"><div class="w">
   <h2>¿En qué silla?</h2>
@@ -203,7 +203,8 @@ const BASE={
     {id:'cejas',g:'Detalles',n:'Cejas',d:'Limpieza y forma natural',m:10,p:10000,usa:'j'},
     {id:'canas',g:'Detalles',n:'Camuflaje de canas',d:'Tono parejo que no se nota',m:45,p:45000,usa:'k'},
     {id:'facial',g:'Detalles',n:'Limpieza facial',d:'Vapor, exfoliación y mascarilla',m:40,p:40000,usa:'f'}],
-  barberos:[{id:'a',n:'Mateo',e:'Degradados',c:'#c9cdd2'},{id:'b',n:'Samuel',e:'Barba y navaja',c:'#8b929b'},{id:'c',n:'Kevin',e:'Tijera y niños',c:'#f4f5f7'}]
+  // img: cambia la silla por la foto real de cada barbero
+  barberos:[{id:'a',n:'Mateo',e:'Degradados',img:'silla-2.webp'},{id:'b',n:'Samuel',e:'Barba y navaja',img:'silla-3.webp'},{id:'c',n:'Kevin',e:'Tijera y niños',img:'silla-4.webp'}]
 };
 /* ========================================================= */
 const $=i=>document.getElementById(i),K='barbershop2.',
@@ -262,8 +263,7 @@ const marca=()=>{document.documentElement.style.setProperty('--acc',C.color);doc
  document.querySelectorAll('.demo').forEach(e=>e.hidden=!BASE.demo);
  const[o,c]=C.horario(new Date().getDay());$('hOpen').textContent=!abierto(dias[0])?'Cerrado':paso_(dias[0])?'Ya cerramos':hr(o)+' a '+hr(c)};
 $('menu').innerHTML=[...new Set(BASE.servicios.map(s=>s.g))].map(g=>`<div><h3>${g}</h3>${BASE.servicios.filter(s=>s.g===g).map(s=>`<button class="srv" data-s="${s.id}"><b>${s.n}</b><span class="p">${cop(s.p)}</span><small>${s.d}. ${dur(s.m)}</small><i></i></button>`).join('')}</div>`).join('');
-$('sg').innerHTML=[{id:'*',n:'La primera libre',e:'Te sentamos lo antes posible',c:'#5d636b'},...BASE.barberos].map(b=>`<button class="silla" data-b="${b.id}">${chair(b.c)}<b>${b.n}</b><span>${b.e}</span><span class="f"></span></button>`).join('');
-document.querySelectorAll('.silla .up').forEach(e=>e.setAttribute('transform','translate(0,20)'));
+$('sg').innerHTML=[{id:'*',n:'La primera libre',e:'Te sentamos lo antes posible',img:'silla-1.webp'},...BASE.barberos].map(b=>`<button class="silla" data-b="${b.id}"><img src="${b.img}" alt="" loading="lazy"><b>${b.n}</b><span>${b.e}</span><span class="f"></span></button>`).join('');
 
 $('nHor').innerHTML=[1,2,3,4,5,6,0].map(d=>{const[o,c]=C.horario(d);return`<tr class="${d===new Date().getDay()?'hoy':''}"><td>${['Domingo','Lunes','Martes','Miércoles','Jueves','Viernes','Sábado'][d]}</td><td>${hr(o)} a ${hr(c)}</td></tr>`}).join('');
 if(C.resenas.length){$('resenas').hidden=$('nRes').hidden=false;$('rLis').innerHTML=C.resenas.map(x=>`<div><b>${esc(x.n)}, ${+x.e} de 5</b><p>${esc(x.t)}</p></div>`).join('')}

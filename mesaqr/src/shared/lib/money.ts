@@ -9,9 +9,22 @@ export const fromCents = (cents: number): number => cents / 100;
 const usdFmt = new Intl.NumberFormat('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const bsFmt = new Intl.NumberFormat('es-VE', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-/** $7.00 */
+const copFmt = { format: (n: number) => String(Math.round(n)).replace(/\B(?=(\d{3})+$)/g, '.') };
+
+/**
+ * Moneda del menú. Por defecto USD. Un menú de demostración puede declarar
+ * `business.currency: "COP"`: los importes ya vienen en pesos y se muestran sin decimales.
+ */
+export type Currency = 'USD' | 'COP';
+let currency: Currency = 'USD';
+export const setCurrency = (c: Currency | undefined): void => {
+  currency = c === 'COP' ? 'COP' : 'USD';
+};
+export const getCurrency = (): Currency => currency;
+
+/** Importe en la moneda del menú: $7.00 (USD) o $25.000 (COP). */
 export function formatUsd(usd: number): string {
-  return `$${usdFmt.format(usd)}`;
+  return currency === 'COP' ? `$${copFmt.format(usd)}` : `$${usdFmt.format(usd)}`;
 }
 
 /** Bs. 2.800,00 */

@@ -7,6 +7,7 @@
 import type { CreatedOrder, CustomerInfo, Menu, MenuOptionGroup } from '@/shared/types/menu';
 import { BASE } from './asset';
 import { ApiError } from './errors';
+import { setCurrency } from './money';
 import type { OrderLineInput } from './rpc';
 
 let cache: Promise<Menu> | null = null;
@@ -14,7 +15,10 @@ let cache: Promise<Menu> | null = null;
 export function demoFetchMenu(): Promise<Menu> {
   cache ??= fetch(`${BASE}demo-data/menu.json`).then((r) => {
     if (!r.ok) throw new ApiError('NETWORK');
-    return r.json() as Promise<Menu>;
+    return (r.json() as Promise<Menu>).then((menu) => {
+      setCurrency(menu.business.currency);
+      return menu;
+    });
   });
   cache.catch(() => (cache = null));
   return cache;

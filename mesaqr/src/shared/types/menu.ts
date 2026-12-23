@@ -10,6 +10,8 @@ export interface PublicBusiness {
   instagram: string | null;
   show_bs: boolean;
   exchange_rate: number;
+  /** Solo modo demostración; sin valor = USD. */
+  currency?: 'USD' | 'COP';
   primary_color: string;
   payment_methods: string[];
   order_types: OrderType[];

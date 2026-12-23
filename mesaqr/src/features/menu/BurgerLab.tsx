@@ -3,7 +3,7 @@ import { Check, Plus } from 'lucide-react';
 import type { MenuOption, MenuProduct } from '@/shared/types/menu';
 import type { AddInput } from '@/features/cart/cartStore';
 import { asset } from '@/shared/lib/asset';
-import { toCents } from '@/shared/lib/money';
+import { formatDelta, toCents } from '@/shared/lib/money';
 import { CountUp } from '@/shared/ui/CountUp';
 import { groupsFor, type MenuIndex } from './menuIndex';
 
@@ -40,7 +40,6 @@ const LAYERS: { key: LayerKey; x0: number; x1: number; h: number; step: number }
   { key: 'lechuga', x0: 115, x1: 959, h: 253, step: 110 },
   { key: 'pan-tapa', x0: 160, x1: 915, h: 338, step: 0 },
 ];
-const FULL_HEIGHT = LAYERS.reduce((s, l) => s + l.step, 0) + (LAYERS.at(-1)?.h ?? 0);
 
 interface Props {
   idx: MenuIndex;
@@ -108,7 +107,6 @@ export function BurgerLab({ idx, onAdd }: Props) {
     placed.set(l.key, acc);
     acc += l.step;
   }
-  const lift = FULL_HEIGHT - (acc + (LAYERS.at(-1)?.h ?? 0));
 
   // El plato se inclina siguiendo el dedo o el ratón.
   const onMove = (e: PointerEvent<HTMLDivElement>) => {
@@ -167,7 +165,7 @@ export function BurgerLab({ idx, onAdd }: Props) {
           role="img"
           aria-label={`${product.name}${protein ? ` de ${protein.name.toLowerCase()}` : ''}`}
         >
-          <div className="lab-lift" style={{ transform: `translateY(${((lift / STACK_H) * 100).toFixed(2)}%)` }}>
+          <div className="lab-lift">
             {visible.map((l, i) => (
               <div
                 key={l.key}
@@ -201,7 +199,7 @@ export function BurgerLab({ idx, onAdd }: Props) {
               return (
                 <button key={o.id} type="button" role="radio" aria-checked={on} onClick={() => setProteinId(o.id)} className="lab-seg-btn">
                   {o.name}
-                  {o.price_delta_usd > 0 && <small>+${o.price_delta_usd.toFixed(2)}</small>}
+                  {o.price_delta_usd > 0 && <small>{formatDelta(o.price_delta_usd)}</small>}
                 </button>
               );
             })}

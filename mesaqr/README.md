@@ -126,6 +126,8 @@ npm run build:pages     # compila en app/ → luego commit y push
 
 La clave `sb_publishable_…` es pública por diseño: la seguridad la ponen las reglas de la base de datos. **Nunca** uses la clave `service_role` o `secret` en la app.
 
+La demo comercial en pesos colombianos (`../mesaqr-demo`) se genera con `node scripts/build-demo-cop.mjs`; no modifica `app/`.
+
 Si se compila sin las variables de Supabase, la app funciona en **modo demostración**: el menú incluido funciona y los pedidos van a WhatsApp, pero no se guardan.
 
 `.github/workflows/mesaqr-ci.yml`, en el repo `apps`, corre pruebas, tipos y compilación en cada cambio.

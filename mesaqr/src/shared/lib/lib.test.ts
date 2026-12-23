@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { bsLabel, formatBs, formatUsd, toCents, usdToBs } from './money';
+import { bsLabel, formatBs, formatDelta, formatUsd, setCurrency, toCents, usdToBs } from './money';
 import { displayPhone, isValidE164, normalizePhone, waDigits } from './phone';
 import { buildOrderMessage, formatTime, waLink } from './whatsapp';
 import { toApiError } from './errors';
@@ -10,6 +10,14 @@ describe('Moneda', () => {
   it('formatea USD', () => {
     expect(formatUsd(7)).toBe('$7.00');
     expect(formatUsd(1234.5)).toBe('$1,234.50');
+  });
+  it('formatea pesos colombianos cuando el menú lo declara', () => {
+    setCurrency('COP');
+    expect(formatUsd(25000)).toBe('$25.000');
+    expect(formatUsd(1250000)).toBe('$1.250.000');
+    expect(formatDelta(7500)).toBe('+$7.500');
+    setCurrency(undefined);
+    expect(formatUsd(7)).toBe('$7.00');
   });
   it('formatea Bs. al estilo venezolano', () => {
     expect(formatBs(2800)).toBe('Bs. 2.800,00');

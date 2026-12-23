@@ -116,7 +116,7 @@ h1{font-size:clamp(38px,6vw,76px)}
 <dl><div><dt>Arma el plato con el dedo</dt><dd>Cada ingrediente cae en su sitio y el precio se actualiza.</dd></div>
 <div><dt>Ayuda a decidir</dt><dd>Buscador, favoritos de la casa y sugerencias para quien no sabe qué pedir.</dd></div>
 <div><dt>Para llevar, a domicilio o en el local</dt><dd>El cliente elige cómo lo quiere y cómo paga antes de escribirte.</dd></div></dl>
-<div class="acts"><a class="btn r" href="https://onemoreint.github.io/apps/mesaqr-demo/" target="_blank" rel="noopener">Abrir la demo de MesaQR</a><a class="btn o" data-wa="mesaqr" href="https://wa.me/573126387467">Quiero MesaQR</a></div></div>
+<p style="font-weight:700;font-size:18px;margin-top:8px">Cuesta lo mismo que el menú digital: $675.000 en un solo pago o $150.000 al mes.</p><div class="acts"><a class="btn r" href="https://onemoreint.github.io/apps/mesaqr-demo/" target="_blank" rel="noopener">Abrir la demo de MesaQR</a><a class="btn o" data-wa="mesaqr" href="https://wa.me/573126387467">Quiero MesaQR</a></div></div>
 <div class="lab"><h3>Tu burger, tus reglas</h3><div class="plate" id="plate"><div class="stack" id="stack" role="img"><div class="lift" id="lift"></div></div></div>
 <div class="ctl"><div class="seg" id="seg" role="group" aria-label="Proteína"></div><div class="chips" id="chips" role="group" aria-label="Extras"><button type="button" data-x="queso">Queso</button><button type="button" data-x="tocineta">Tocineta</button></div>
 <div class="res" aria-live="polite"><span id="bn"></span><b class="n" id="bp"></b></div></div></div></div></section>
@@ -178,8 +178,11 @@ fieldset{border:0;margin:0 0 22px;padding:0}legend{font-weight:800;font-size:19p
 @media(max-width:820px){.quote{grid-template-columns:minmax(0,1fr)}}
 </style>
 <section class="band" id="precios"><div class="w"><h2>Arma tu cotización</h2><div class="quote">
-<form id="q"><fieldset><legend>¿Cómo prefieres pagar?</legend>
-<label class="op"><input type="radio" name="plan" value="unico" id="p1" checked><span><b>Pago único</b><small>Pagas una sola vez por el menú</small></span><span class="n">$675.000</span></label>
+<form id="q"><fieldset><legend>¿Cuál menú quieres?</legend>
+<label class="op"><input type="radio" name="prod" value="menu" id="m1" checked><span><b>Menú digital</b><small>Para restaurantes, cafés y comida típica</small></span></label>
+<label class="op"><input type="radio" name="prod" value="mesaqr" id="m2"><span><b>MesaQR</b><small>Para comida rápida, con platos para armar</small></span><span class="n">Mismo precio</span></label></fieldset>
+<fieldset><legend>¿Cómo prefieres pagar?</legend>
+<label class="op"><input type="radio" name="plan" value="unico" id="p1" checked><span><b>Pago único</b><small>Pagas una sola vez</small></span><span class="n">$675.000</span></label>
 <label class="op"><input type="radio" name="plan" value="mes" id="p2"><span><b>Mensual</b><small>Empiezas con una cuota más baja</small></span><span class="n">$150.000 al mes</span></label></fieldset>
 <fieldset><legend>¿Le sumamos algo?</legend>
 <label class="op"><input type="checkbox" id="dom"><span><b>Dominio propio</b><small>.com o .net con el nombre de tu negocio</small></span><span class="n">+ $130.000</span></label>
@@ -224,7 +227,7 @@ torta:plate+'<path d="M16 28 52 18l8 12-40 12z" fill="#fff0f0"/><path d="M20 42l
 const B={tipica:{t:'Comida típica',n:'El Fogón de la 80',b:'#ffd23f',bt:'#21100b',d:[['Bandeja paisa','Fríjol, chicharrón, huevo y aguacate',32000,'bandeja'],['Arepa con quesito','Asada al carbón',9000,'arepa'],['Empanadas x 3','Con ají de la casa',7500,'empanada'],['Limonada natural','16 onzas',6000,'limon']]},
 burger:{t:'Hamburguesas',n:'La Esquina Burger',b:'#d42f17',bt:'#fff',d:[['Hamburguesa doble','Doble carne, queso y lechuga',26000,'burger'],['Perro especial','Papita, queso y salsas',17000,'perro'],['Papas a la francesa','Porción para compartir',9500,'papas'],['Gaseosa','400 ml',5000,'cola']]},
 cafe:{t:'Café y postres',n:'Café Mirador',b:'#0f4a34',bt:'#fff',d:[['Capuchino','Café de Antioquia',8500,'cafe'],['Waffle con frutos rojos','Con miel aparte',18000,'waffle'],['Torta de chocolate','Porción',11000,'torta'],['Jugo de mora','En agua o en leche',8000,'mora']]}};
-let S={biz:'tipica',name:'',cart:[1,0,0,2],tk:[{n:41,l:['2 Arepa con quesito','1 Limonada natural'],ok:false}],next:42,sent:false,bg:{p:0,queso:true,tocineta:false},plan:'unico',dom:false,qr:false};
+let S={biz:'tipica',name:'',cart:[1,0,0,2],tk:[{n:41,l:['2 Arepa con quesito','1 Limonada natural'],ok:false}],next:42,sent:false,bg:{p:0,queso:true,tocineta:false},prod:'menu',plan:'unico',dom:false,qr:false};
 const wa=t=>'https://wa.me/573126387467?text='+encodeURIComponent(t),nm=()=>S.name.trim()||B[S.biz].n;
 $('tabs').innerHTML=Object.entries(B).map(([k,v])=>`<button type="button" data-b="${k}">${v.t}</button>`).join('');
 const total=()=>B[S.biz].d.reduce((a,d,i)=>a+d[2]*S.cart[i],0);
@@ -235,9 +238,9 @@ S.cart.forEach((c,i)=>{$('o'+i).textContent=c;document.querySelector(`[data-i="$
 $('tot').textContent=cop(t);$('send').disabled=!t;
 $('msgs').innerHTML=S.sent?`<div class="bub">Hola, ${esc(nm())}. Este es mi pedido:<ul>${S.sent.l.map(x=>`<li><span>${x[0]}</span><span class="n">${cop(x[1])}</span></li>`).join('')}</ul><div class="t"><span>Total</span><span class="n">${cop(S.sent.t)}</span></div></div><div class="bub in new">¡Recibido! Tu pedido #${S.sent.n} ya pasó a cocina.</div>`:t?`<div class="bub">Hola, ${esc(nm())}. Este es mi pedido:<ul>${b.d.map((d,i)=>S.cart[i]?`<li><span>${S.cart[i]} × ${d[0]}</span><span class="n">${cop(d[2]*S.cart[i])}</span></li>`:'').join('')}</ul><div class="t"><span>Total</span><span class="n">${cop(t)}</span></div></div>`:'<div class="bub in">Suma un plato y el mensaje se escribe solo.</div>'};
 const kitchen=an=>{$('kn').textContent=S.tk.filter(t=>!t.ok).length+' en preparación';$('tks').innerHTML=S.tk.map((t,i)=>`<div class="tk ${t.ok?'ok':''} ${an&&!i?'new':''}"><div><span>Pedido #${t.n}</span></div>${t.l.join('<br>')}<button type="button" data-t="${i}" aria-pressed="${t.ok}">${t.ok?'Listo para entregar':'Marcar listo'}</button></div>`).join('')};
-const quote=()=>{const m=S.plan==='mes',r=[[m?'Menú digital, primer mes':'Menú digital',m?150000:675000]];if(S.dom)r.push(['Dominio propio',130000]);if(S.qr)r.push(['QR impreso',70000]);const t=r.reduce((a,x)=>a+x[1],0);
-$('sn').textContent=S.name.trim()?'Menú para '+S.name.trim():'Tu menú digital';$('sl').innerHTML=r.map(x=>`<div><dt>${x[0]}</dt><dd class="n">${cop(x[1])}</dd></div>`).join('');$('st').textContent=cop(t);$('sx').textContent=m?'Luego $150.000 al mes':'Pesos colombianos, pago único';
-$('sw').href=wa(`Hola, JC Soluciones. Quiero un menú digital${S.name.trim()?' para '+S.name.trim():''}.\n${r.map(x=>'- '+x[0]+': '+cop(x[1])).join('\n')}\nPara empezar: ${cop(t)}${m?'\nLuego $150.000 al mes':''}`)};
+const quote=()=>{const m=S.plan==='mes',k=S.prod==='mesaqr'?'MesaQR':'Menú digital',r=[[m?k+', primer mes':k,m?150000:675000]];if(S.dom)r.push(['Dominio propio',130000]);if(S.qr)r.push(['QR impreso',70000]);const t=r.reduce((a,x)=>a+x[1],0);
+$('sn').textContent=S.name.trim()?k+' para '+S.name.trim():S.prod==='mesaqr'?'Tu MesaQR':'Tu menú digital';$('sl').innerHTML=r.map(x=>`<div><dt>${x[0]}</dt><dd class="n">${cop(x[1])}</dd></div>`).join('');$('st').textContent=cop(t);$('sx').textContent=m?'Luego $150.000 al mes':'Pesos colombianos, pago único';
+$('sw').href=wa(`Hola, JC Soluciones. Quiero ${S.prod==='mesaqr'?'MesaQR':'un menú digital'}${S.name.trim()?' para '+S.name.trim():''}.\n${r.map(x=>'- '+x[0]+': '+cop(x[1])).join('\n')}\nPara empezar: ${cop(t)}${m?'\nLuego $150.000 al mes':''}`)};
 document.querySelectorAll('[data-wa]').forEach(a=>a.href=wa(a.dataset.wa==='mesaqr'?'Hola, JC Soluciones. Vi MesaQR y quiero uno para mi negocio.':a.dataset.wa==='comanda'?'Hola, JC Soluciones. Quiero saber más de Comanda Pro para mi restaurante.':'Hola, JC Soluciones. Quiero información del menú digital para mi negocio.'));
 const save=()=>window.claude?.hot?.snapshot?.(()=>S);
 $('tabs').onclick=e=>{const k=e.target.dataset.b;if(!k)return;S.biz=k;S.cart=[1,0,0,2];S.sent=false;dishes();live();save()};
@@ -245,7 +248,7 @@ $('dishes').onclick=e=>{const x=e.target.closest('[data-i]');if(!x)return;S.sent
 $('send').onclick=()=>{const b=B[S.biz],n=S.next++,p=b.d.map((d,i)=>[d,S.cart[i]]).filter(x=>x[1]);S.sent={n,t:total(),l:p.map(([d,c])=>[c+' × '+d[0],d[2]*c])};S.tk=[{n,l:p.map(([d,c])=>c+' '+d[0]),ok:false},...S.tk].slice(0,2);S.cart=[0,0,0,0];live();kitchen(true);save()};
 $('tks').onclick=e=>{const i=e.target.dataset.t;if(i==null)return;S.tk[i].ok=!S.tk[i].ok;kitchen();save()};
 $('neg').oninput=e=>{S.name=e.target.value;live();quote();save()};
-$('q').onchange=()=>{S.plan=$('p2').checked?'mes':'unico';S.dom=$('dom').checked;S.qr=$('qr').checked;quote();save()};
+$('q').onchange=()=>{S.prod=$('m2').checked?'mesaqr':'menu';S.plan=$('p2').checked?'mes':'unico';S.dom=$('dom').checked;S.qr=$('qr').checked;quote();save()};
 $('q').onsubmit=e=>e.preventDefault();
 // MesaQR: mismas capas, medidas y precios de mesaqr-demo
 const LY=[['pan-base',164,910,286,170],['carne',170,902,306,122],['queso',179,898,241,118],['tocineta',155,925,263,88],['tomate',160,919,184,70],['lechuga',115,959,253,110],['pan-tapa',160,915,338,0]],PR=[['Carne',0],['Pollo',0],['Pollo crispy',2.5],['Mixta',2.5]],usd=n=>'US$ '+n.toFixed(2);
@@ -258,7 +261,7 @@ $('seg').onclick=e=>{const b=e.target.closest('[data-p]');if(b){S.bg.p=+b.datase
 $('chips').onclick=e=>{const x=e.target.dataset.x;if(!x)return;const g=S.bg;g[x]=!g[x];if(x==='tocineta'&&g[x])g.queso=true;if(x==='queso'&&!g[x])g.tocineta=false;burger();save()};
 $('plate').onpointermove=e=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;const r=$('plate').getBoundingClientRect();$('stack').style.setProperty('--ry',((e.clientX-r.left)/r.width-.5)*16+'deg');$('stack').style.setProperty('--rx',-((e.clientY-r.top)/r.height-.5)*12+'deg')};
 $('plate').onpointerleave=()=>{$('stack').style.setProperty('--ry','0deg');$('stack').style.setProperty('--rx','0deg')};
-const start=d=>{if(d&&d.biz)S={...S,...d};$('neg').value=S.name;$('p1').checked=S.plan!=='mes';$('p2').checked=S.plan==='mes';$('dom').checked=S.dom;$('qr').checked=S.qr;dishes();live();kitchen();quote();burger()};
+const start=d=>{if(d&&d.biz)S={...S,...d};$('neg').value=S.name;$('m1').checked=S.prod!=='mesaqr';$('m2').checked=S.prod==='mesaqr';$('p1').checked=S.plan!=='mes';$('p2').checked=S.plan==='mes';$('dom').checked=S.dom;$('qr').checked=S.qr;dishes();live();kitchen();quote();burger()};
 start();window.claude?.hot?.ready?.(start);
 // El tiquete se imprime con el scroll
 const pr=$('proceso'),pa=$('paper'),calm=matchMedia('(prefers-reduced-motion:reduce)'),wide=matchMedia('(min-width:761px)');let q=0;

@@ -1,4 +1,5 @@
 import * as M from './motor.js';
+import { local, lote, cerros } from './calle.js';
 
 const DEMO = new URLSearchParams(location.search).has('demo');
 const CLAVE = 'panel-jc';
@@ -9,6 +10,7 @@ let db = M.vacio();
 let danado = false;
 let buscar = '';
 let filtro = 'Pendientes';
+let entrada = true; // anima la llegada solo al abrir una sección, no en cada cambio
 
 function cargar() {
   if (DEMO) { db = M.ejemplo(); return; }
@@ -56,12 +58,19 @@ const dias = (f) => {
   return d < 0 ? `hace ${plural(-d, 'día', 'días')}` : `en ${d} días`;
 };
 const clase = (s) => ({ Vencido: 'mal', 'Vence hoy': 'ojo', Pagado: 'bien', Entregado: 'bien', 'En revisión': 'ojo' }[s] || '');
+const saldo = (id) => db.cobros.filter((k) => k.clienteId === id && !k.pagado).reduce((t, k) => t + k.valor, 0);
+function luzDe(id) {
+  const suyos = db.cobros.filter((k) => k.clienteId === id && !k.pagado);
+  return suyos.some((k) => k.vence < M.hoy()) ? 'vencido' : suyos.length ? 'debe' : 'aldia';
+}
+const textoLuz = (c) => ({ vencido: `Vencido · ${M.pesos(saldo(c.id))}`, debe: `Debe ${M.pesos(saldo(c.id))}`, aldia: 'Al día' }[luzDe(c.id)]);
+const cifra = (clave, n) => `<b class="num" data-num="${clave}" data-valor="${n}">${M.pesos(n)}</b>`;
 const nada = (titulo, texto, boton) => `<div class="nada"><h3>${titulo}</h3><p>${texto}</p>${boton || ''}</div>`;
 
 function filaCobro(c) {
   const cl = cliente(c.clienteId); const est = M.estadoCobro(c); const tel = M.telefono(cl.whatsapp);
   const cuando = c.pagado ? `Pagado el ${M.fechaLarga(c.pagado)}` : `${est === 'Vencido' ? 'Venció' : 'Vence'} ${dias(c.vence)}`;
-  return `<li class="fila">
+  return `<li class="fila ${clase(est)}">
     <button class="quien" data-ficha="cobro" data-id="${e(c.id)}"><strong>${e(cl.nombre)}</strong><small>${e(c.concepto)}${c.mensual && !c.concepto.startsWith('Mensualidad') ? ' · mensual' : ''}</small></button>
     <span class="cuando ${clase(est)}">${cuando}</span>
     <b class="valor">${M.pesos(c.valor)}</b>
@@ -70,17 +79,17 @@ function filaCobro(c) {
       <button class="btn fuerte" data-pagar="${e(c.id)}">Ya pagó</button>`}</span>
   </li>`;
 }
+const PASOS = ['Por iniciar', 'En curso', 'En revisión', 'Entregado'];
 function filaProyecto(p) {
-  const l = url(p.enlace); const abierto = !['Entregado', 'Pausado'].includes(p.estado);
+  const l = url(p.enlace); const abierto = !['Entregado', 'Pausado'].includes(p.estado); const paso = PASOS.indexOf(p.estado);
   const suyos = db.cobros.filter((c) => c.proyectoId === p.id);
   const debe = suyos.filter((c) => !c.pagado).reduce((t, c) => t + c.valor, 0);
   const tarde = abierto && p.entrega && p.entrega < M.hoy();
-  return `<li class="fila">
-    <button class="quien" data-ficha="proyecto" data-id="${e(p.id)}"><strong>${e(p.nombre)}</strong><small>${e(cliente(p.clienteId).nombre)}</small></button>
-    <span class="cuando ${tarde ? 'mal' : ''}">${abierto && p.entrega ? `Entrega ${dias(p.entrega)}` : ''}</span>
-    <b class="valor">${debe ? `${M.pesos(debe)}<small>por cobrar</small>` : suyos.length ? '<small>Al día</small>' : ''}</b>
-    <span class="hacer">${l ? `<a class="btn" href="${e(l)}" target="_blank" rel="noopener">Abrir</a>` : ''}
-      <select data-estado="${e(p.id)}" aria-label="Estado de ${e(p.nombre)}">${M.ESTADOS.map((s) => `<option ${s === p.estado ? 'selected' : ''}>${s}</option>`).join('')}</select></span>
+  return `<li class="proyecto">
+    <button class="quien" data-ficha="proyecto" data-id="${e(p.id)}"><small>${e(cliente(p.clienteId).nombre)}</small><strong>${e(p.nombre)}</strong></button>
+    <div class="pasos" aria-hidden="true">${PASOS.map((_, i) => `<i class="${i <= paso ? 'hecho' : ''}"></i>`).join('')}</div>
+    <p><span class="${tarde ? 'mal' : ''}">${abierto && p.entrega ? `Entrega ${dias(p.entrega)}` : p.estado}</span><span>${debe ? `<b>${M.pesos(debe)}</b> por cobrar` : suyos.length ? 'Pago al día' : ''}</span></p>
+    <span class="hacer"><select data-estado="${e(p.id)}" aria-label="Estado de ${e(p.nombre)}">${M.ESTADOS.map((s) => `<option ${s === p.estado ? 'selected' : ''}>${s}</option>`).join('')}</select>${l ? `<a class="btn" href="${e(l)}" target="_blank" rel="noopener">Abrir</a>` : ''}</span>
   </li>`;
 }
 const cabeza = (titulo, boton = '') => `<div class="cabeza"><h1>${titulo}</h1>${boton}</div>`;
@@ -90,40 +99,40 @@ const coincide = (...t) => plano(t.join(' ')).includes(plano(buscar.trim()));
 
 const vistas = {
   resumen() {
-    if (!db.clientes.length) {
-      return cabeza('Resumen') + nada('Empieza por tu primer cliente', 'Agrega el negocio que ya te dijo que sí. Al crear su proyecto, el panel prepara los cobros.', '<button class="btn fuerte" data-ficha="cliente">Agregar cliente</button> <a class="btn" href="?demo=1">Ver con datos de ejemplo</a>');
-    }
     const r = M.resumen(db); const max = Math.max(...r.meses.map((m) => m.total), 1);
-    const sinCopia = !DEMO && (!db.ultimaCopia || M.diasEntre(db.ultimaCopia, M.hoy()) > 7);
-    return `${cabeza('Resumen', '<button class="btn fuerte" data-ficha="proyecto">Nuevo proyecto</button>')}
+    const sinCopia = !DEMO && db.clientes.length && (!db.ultimaCopia || M.diasEntre(db.ultimaCopia, M.hoy()) > 7);
+    const orden = { vencido: 0, debe: 1, aldia: 2 };
+    const calle = [...db.clientes].sort((x, y) => orden[luzDe(x.id)] - orden[luzDe(y.id)] || x.nombre.localeCompare(y.nombre, 'es'));
+    const cielo = db.clientes.length ? `
+        <div><h1>Te deben</h1>${cifra('debe', r.porCobrar)}<p class="${r.nVencidos ? 'mal' : ''}">${r.nVencidos ? `${M.pesos(r.vencido)} en ${plural(r.nVencidos, 'cobro vencido', 'cobros vencidos')}` : 'Nada vencido. Toda la calle va bien.'}</p></div>
+        <div class="segunda"><h2>Recibido este mes</h2>${cifra('mes', r.recibidoMes)}<p>${plural(r.activos, 'proyecto activo', 'proyectos activos')}</p></div>`
+      : '<div><h1 class="grande">Enciende tu primer local</h1><p>Cada cliente es un negocio en tu calle. Con todo pago, tiene la luz encendida.</p><p><button class="btn fuerte" data-ficha="cliente">Agregar cliente</button> <a class="btn" href="?demo=1">Ver con datos de ejemplo</a></p></div>';
+    return `<section class="escena">${cerros()}<div class="cielo">${cielo}</div>
+      <ul class="calle">${calle.map((c, i) => `<li style="--i:${Math.min(i, 9)}"><button data-calle="${e(c.id)}" data-luz="${luzDe(c.id)}" aria-label="${e(`${c.nombre}: ${textoLuz(c)}`)}">${local(c, luzDe(c.id))}<span class="placa ${luzDe(c.id)}">${textoLuz(c)}</span></button></li>`).join('')}
+        <li style="--i:${Math.min(calle.length, 9)}"><button data-ficha="cliente" aria-label="Agregar cliente">${lote()}<span class="placa">Nuevo cliente</span></button></li></ul></section>
       ${sinCopia ? '<p class="aviso">Tus datos viven solo en este navegador y no tienes una copia reciente. <button data-copia>Descargar copia</button></p>' : ''}
-      <section class="caja">
-        <div class="cifra"><span>Te deben</span><b>${M.pesos(r.porCobrar)}</b>
-          <small class="${r.nVencidos ? 'mal' : ''}">${r.nVencidos ? `${M.pesos(r.vencido)} en ${plural(r.nVencidos, 'cobro vencido', 'cobros vencidos')}` : 'Nada vencido'}</small></div>
-        <div class="cifra"><span>Recibido este mes</span><b>${M.pesos(r.recibidoMes)}</b><small>${plural(r.activos, 'proyecto activo', 'proyectos activos')}</small></div>
-        <figure><figcaption>Recibido por mes</figcaption><div class="barras">${r.meses.map((m) => `<div title="${M.pesos(m.total)}"><small>${m.total ? M.pesos(m.total) : ''}</small><i style="height:${Math.round((m.total / max) * 84)}px"></i><span>${M.mesCorto(m.clave)}</span></div>`).join('')}</div></figure>
-      </section>
-      <section><h2>A quién cobrarle</h2>${r.cobrar.length ? `<ul class="lista">${r.cobrar.map(filaCobro).join('')}</ul>` : nada('Nada por cobrar esta semana', 'Aquí aparecen los cobros vencidos y los que vencen en los próximos 7 días.')}</section>
-      <section><h2>Próximas entregas</h2>${r.entregas.length ? `<ul class="lista">${r.entregas.map(filaProyecto).join('')}</ul>` : nada('Sin entregas pendientes', 'Los proyectos activos con fecha de entrega aparecen aquí.')}</section>`;
+      ${db.clientes.length ? `<div class="dos">
+        <section><div class="titulo"><h2>A quién cobrarle</h2><button class="btn" data-ficha="cobro">Nuevo cobro</button></div>${r.cobrar.length ? `<ul class="lista">${r.cobrar.map(filaCobro).join('')}</ul>` : nada('Nada por cobrar esta semana', 'Aquí aparecen los cobros vencidos y los que vencen en los próximos 7 días.')}</section>
+        <section class="torres"><h2>Recibido por mes</h2><div class="barras">${r.meses.map((m, i) => `<div style="--i:${i}"><small>${m.total ? M.pesos(m.total) : ''}</small><i style="height:${m.total ? Math.max(18, Math.round((m.total / max) * 190)) : 3}px"></i><span>${M.mesCorto(m.clave)}</span></div>`).join('')}</div></section></div>
+      <section><div class="titulo"><h2>Próximas entregas</h2><button class="btn fuerte" data-ficha="proyecto">Nuevo proyecto</button></div>${r.entregas.length ? `<ul class="fichas">${r.entregas.map(filaProyecto).join('')}</ul>` : nada('Sin entregas pendientes', 'Los proyectos activos con fecha de entrega aparecen aquí.')}</section>` : ''}`;
   },
   clientes() {
     const l = db.clientes.filter((c) => coincide(c.nombre, c.tipo, c.municipio, c.contacto)).sort((a, b) => a.nombre.localeCompare(b.nombre, 'es'));
     return `${cabeza('Clientes', '<button class="btn fuerte" data-ficha="cliente">Agregar cliente</button>')}
       ${db.clientes.length ? `<div class="filtros">${buscador('Buscar cliente')}</div>` : ''}
-      ${l.length ? `<ul class="lista">${l.map((c) => {
-        const debe = db.cobros.filter((k) => k.clienteId === c.id && !k.pagado).reduce((t, k) => t + k.valor, 0);
-        const tel = M.telefono(c.whatsapp);
-        return `<li class="fila"><button class="quien" data-ficha="cliente" data-id="${e(c.id)}"><strong>${e(c.nombre)}</strong><small>${e([c.tipo, c.municipio].filter(Boolean).join(' · '))}</small></button>
-          <span class="cuando">${plural(db.proyectos.filter((p) => p.clienteId === c.id).length, 'proyecto', 'proyectos')}</span>
-          <b class="valor">${debe ? `${M.pesos(debe)}<small>por cobrar</small>` : '<small>Al día</small>'}</b>
-          <span class="hacer">${tel ? `<a class="btn" href="https://wa.me/${tel}" target="_blank" rel="noopener">WhatsApp</a>` : ''}<button class="btn" data-ficha="proyecto" data-cliente="${e(c.id)}">Nuevo proyecto</button></span></li>`;
+      ${l.length ? `<ul class="fichas locales">${l.map((c) => {
+        const tel = M.telefono(c.whatsapp); const luz = luzDe(c.id);
+        return `<li class="ficha-local"><div class="fachada">${local(c, luz)}</div><div class="datos">
+          <button class="quien" data-ficha="cliente" data-id="${e(c.id)}"><strong>${e(c.nombre)}</strong><small>${e([c.tipo, c.municipio].filter(Boolean).join(' · '))}</small></button>
+          <span class="placa ${luz}">${textoLuz(c)}</span>
+          <span class="hacer">${tel ? `<a class="btn" href="https://wa.me/${tel}" target="_blank" rel="noopener">WhatsApp</a>` : ''}<button class="btn" data-ficha="proyecto" data-cliente="${e(c.id)}">Nuevo proyecto</button></span></div></li>`;
       }).join('')}</ul>` : db.clientes.length ? nada('Sin resultados', 'Prueba con otro nombre o municipio.') : nada('Todavía no hay clientes', 'Agrega el primero para poder crear proyectos y cobros.')}`;
   },
   proyectos() {
     const l = db.proyectos.filter((p) => coincide(p.nombre, cliente(p.clienteId).nombre, p.estado)).sort((a, b) => M.ESTADOS.indexOf(a.estado) - M.ESTADOS.indexOf(b.estado) || (a.entrega || '9').localeCompare(b.entrega || '9'));
     return `${cabeza('Proyectos', '<button class="btn fuerte" data-ficha="proyecto">Nuevo proyecto</button>')}
       ${db.proyectos.length ? `<div class="filtros">${buscador('Buscar proyecto o cliente')}</div>` : ''}
-      ${M.ESTADOS.map((s) => { const g = l.filter((p) => p.estado === s); return g.length ? `<section><h2>${s} <small>${g.length}</small></h2><ul class="lista">${g.map(filaProyecto).join('')}</ul></section>` : ''; }).join('')
+      ${M.ESTADOS.map((s) => { const g = l.filter((p) => p.estado === s); return g.length ? `<section><h2>${s} <small>${g.length}</small></h2><ul class="fichas">${g.map(filaProyecto).join('')}</ul></section>` : ''; }).join('')
       || (db.proyectos.length ? nada('Sin resultados', 'Prueba con otro nombre.') : nada('Todavía no hay proyectos', 'Al crear uno puedes dejar listos sus cobros.'))}`;
   },
   cobros() {
@@ -146,10 +155,46 @@ const vistas = {
 };
 
 const actual = () => (vistas[location.hash.slice(1)] ? location.hash.slice(1) : 'resumen');
+const quieto = matchMedia('(prefers-reduced-motion: reduce)').matches;
+// Resorte amortiguado que parte del reposo (D3 Motion): p de 0 a 1.
+const resorte = (p, z = 0.62, w = 11) => { if (p >= 1) return 1; const d = w * Math.sqrt(1 - z * z); return 1 - Math.exp(-z * w * p) * (Math.cos(d * p) + ((z * w) / d) * Math.sin(d * p)); };
+document.documentElement.style.setProperty('--resorte', `linear(${Array.from({ length: 41 }, (_, i) => resorte(i / 40).toFixed(4)).join(',')})`);
+
+const vistos = {};
+function rodar() {
+  document.querySelectorAll('[data-num]').forEach((n) => {
+    const fin = Number(n.dataset.valor); const ini = vistos[n.dataset.num] ?? 0; vistos[n.dataset.num] = fin;
+    if (quieto || ini === fin) return;
+    const t0 = performance.now();
+    const paso = (t) => {
+      if (!n.isConnected) return;
+      const p = Math.min(1, (t - t0) / 900);
+      n.textContent = M.pesos(p < 1 ? Math.round((ini + (fin - ini) * (1 - (1 - p) ** 4)) / 1000) * 1000 : fin);
+      if (p < 1) requestAnimationFrame(paso);
+    };
+    n.textContent = M.pesos(ini); requestAnimationFrame(paso);
+  });
+}
 function pintar() {
-  const v = actual();
-  $('#vista').innerHTML = (danado ? '<p class="aviso">No se pudieron leer los datos guardados. Se apartó una copia intacta; restaura tu última copia desde Ajustes.</p>' : '') + vistas[v]();
+  const v = actual(); const vista = $('#vista');
+  const antes = Object.fromEntries([...document.querySelectorAll('[data-calle]')].map((b) => [b.dataset.calle, b.dataset.luz]));
+  const corrido = $('.calle')?.scrollLeft || 0;
+  vista.className = `v-${v}${entrada ? ' entra' : ''}`; entrada = false;
+  vista.innerHTML = (danado ? '<p class="aviso">No se pudieron leer los datos guardados. Se apartó una copia intacta; restaura tu última copia desde Ajustes.</p>' : '') + vistas[v]();
+  if ($('.calle')) $('.calle').scrollLeft = corrido;
+  document.querySelectorAll('[data-calle]').forEach((b) => { if (antes[b.dataset.calle] && antes[b.dataset.calle] !== 'aldia' && b.dataset.luz === 'aldia') b.classList.add('enciende'); });
   document.querySelectorAll('[data-ir]').forEach((b) => (b.dataset.ir === v ? b.setAttribute('aria-current', 'page') : b.removeAttribute('aria-current')));
+  rodar();
+}
+// Los cerros siguen al puntero con un poco de profundidad.
+if (!quieto && matchMedia('(hover: hover)').matches) {
+  let meta = 0; let x = 0; let activo = false;
+  const mover = () => {
+    x += (meta - x) * 0.09;
+    document.querySelectorAll('.capa').forEach((c) => { c.style.transform = `translateX(${(-x * c.dataset.prof).toFixed(2)}px)`; });
+    activo = Math.abs(meta - x) > 0.002 && !!$('.capa'); if (activo) requestAnimationFrame(mover);
+  };
+  addEventListener('pointermove', (ev) => { meta = (ev.clientX / innerWidth) * 2 - 1; if (!activo && $('.capa')) { activo = true; requestAnimationFrame(mover); } }, { passive: true });
 }
 
 // ---------- Fichas ----------
@@ -255,6 +300,7 @@ document.addEventListener('click', (ev) => {
   const b = ev.target.closest('button'); if (!b) return;
   const d = b.dataset;
   if (d.ir) { buscar = ''; location.hash = d.ir; }
+  else if (d.calle) { buscar = cliente(d.calle).nombre; filtro = luzDe(d.calle) === 'aldia' ? 'Todos' : 'Pendientes'; location.hash = 'cobros'; }
   else if (d.ficha) abrir(d.ficha, d.id, d.cliente ? { clienteId: d.cliente } : {});
   else if (d.pagar) { const c = db.cobros.find((x) => x.id === d.pagar); if (c) cambiar(() => M.pagar(db, d.pagar), c.mensual ? 'Pago registrado. El próximo mes quedó programado.' : 'Pago registrado.'); }
   else if (d.anular) cambiar(() => M.anularPago(db, d.anular), 'Pago anulado.');
@@ -283,7 +329,7 @@ document.addEventListener('submit', (ev) => {
   const f = new FormData(ev.target);
   cambiar(() => { for (const k of Object.keys(M.TARIFAS)) db.tarifas[k] = M.aPesos(f.get(k)); }, 'Tarifas guardadas.');
 });
-addEventListener('hashchange', () => { pintar(); scrollTo(0, 0); $('#vista').focus({ preventScroll: true }); });
+addEventListener('hashchange', () => { entrada = true; pintar(); scrollTo(0, 0); $('#vista').focus({ preventScroll: true }); });
 // Si el panel está abierto en otra pestaña, se mantiene al día.
 addEventListener('storage', (ev) => { if (ev.key === CLAVE && !DEMO) { cargar(); pintar(); } });
 

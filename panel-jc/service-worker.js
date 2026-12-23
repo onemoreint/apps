@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el dispositivo para que funcione sin internet.
 // Al publicar una versión nueva, cambie VERSION para que los teléfonos descarguen los cambios.
-const VERSION = 'panel-jc-v1.0.0';
+const VERSION = 'panel-jc-v2.0.0';
 const ARCHIVOS = [
   './',
   './index.html',
@@ -8,6 +8,9 @@ const ARCHIVOS = [
   './css/app.css',
   './js/app.js',
   './js/motor.js',
+  './js/calle.js',
+  './fonts/bricolage.woff2',
+  './fonts/jakarta.woff2',
   './icons/apple-touch-icon.png',
   './icons/favicon-32.png',
   './icons/icon-192.png',

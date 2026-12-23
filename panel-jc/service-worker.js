@@ -1,6 +1,6 @@
 // Service worker: guarda la app en el dispositivo para que funcione sin internet.
 // Al publicar una versión nueva, cambie VERSION para que los teléfonos descarguen los cambios.
-const VERSION = 'panel-jc-v2.0.0';
+const VERSION = 'panel-jc-v2.0.1';
 const ARCHIVOS = [
   './',
   './index.html',
@@ -18,8 +18,9 @@ const ARCHIVOS = [
   './icons/maskable-512.png',
 ];
 
+// 'reload' evita guardar copias viejas que el navegador tenga en su propia caché.
 self.addEventListener('install', (e) => {
-  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(ARCHIVOS)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(VERSION).then((c) => c.addAll(ARCHIVOS.map((a) => new Request(a, { cache: 'reload' })))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener('activate', (e) => {

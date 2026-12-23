@@ -335,4 +335,9 @@ addEventListener('storage', (ev) => { if (ev.key === CLAVE && !DEMO) { cargar();
 
 $('#demo').hidden = !DEMO;
 cargar(); pintar();
-if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('service-worker.js').catch(() => {});
+if ('serviceWorker' in navigator && location.protocol.startsWith('http')) {
+  // Al llegar una versión nueva se recarga sola, salvo que haya una ficha abierta.
+  const habia = !!navigator.serviceWorker.controller;
+  navigator.serviceWorker.addEventListener('controllerchange', () => { if (habia && !$('#ficha').open) location.reload(); });
+  navigator.serviceWorker.register('service-worker.js', { updateViaCache: 'none' }).catch(() => {});
+}

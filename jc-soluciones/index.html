@@ -55,8 +55,8 @@ h1{font-size:clamp(38px,6vw,76px)}
 .menu{background:#fff}
 .mh{background:var(--b);color:var(--bt);padding:18px 20px;display:flex;justify-content:space-between;gap:12px;align-items:center;transition:background .4s}
 .mh b{font-size:22px;font-weight:800;font-stretch:112%;letter-spacing:-.02em;line-height:1.1;overflow-wrap:anywhere}.mh span{font-size:14px;font-weight:600;flex:none}
-.dish{display:grid;grid-template-columns:76px 1fr auto;gap:14px;align-items:center;padding:10px 16px;border-bottom:1px solid #f0e4de}
-.dish svg{width:76px;height:64px;border-radius:14px;background:#fbeee6}
+.dish{display:grid;grid-template-columns:96px 1fr auto;gap:14px;align-items:center;padding:10px 16px;border-bottom:1px solid #f0e4de}
+.pic{position:relative;height:84px;border-radius:16px;overflow:hidden;background:#fbeee6}.pic svg,.pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 .dish b{display:block;line-height:1.2}.dish small{font-size:14px;color:#6b5048;display:block;line-height:1.3}.dish .n{font-weight:700;font-size:15px}
 .qty{display:flex;align-items:center;background:#f7ebe5;border-radius:99px}.qty button{width:44px;height:44px;border-radius:50%;font-size:22px;font-weight:700;line-height:1;transition:transform .25s var(--pop)}.qty button:active{transform:scale(.85)}
 .qty .add{background:var(--b);color:var(--bt)}.qty output{min-width:20px;text-align:center;font-weight:800}
@@ -77,7 +77,7 @@ h1{font-size:clamp(38px,6vw,76px)}
 .note{margin-top:14px;font-size:14px}
 @media(max-width:1000px){.demo{grid-template-columns:minmax(0,1.15fr) minmax(0,1fr)}.menu{grid-row:span 2}}
 @media(max-width:760px){.intro{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:640px){.demo{grid-template-columns:minmax(0,1fr)}.dish{grid-template-columns:60px 1fr auto;padding-inline:12px;gap:10px}.dish svg{width:60px;height:56px}}
+@media(max-width:640px){.demo{grid-template-columns:minmax(0,1fr)}.dish{grid-template-columns:78px 1fr auto;padding-inline:12px;gap:10px}.pic{height:72px}}
 </style>
 <section class="hero" id="inicio"><div class="w">
 <div class="intro"><h1>Tu carta en el celular. El pedido en tu WhatsApp.</h1>
@@ -225,14 +225,17 @@ limon:cup('#cfe38a','#78a836'),mora:cup('#a32852','#f3ddd3'),cola:cup('#4b2015',
 cafe:'<ellipse cx="36" cy="53" rx="28" ry="6" fill="#d9c5bb"/><path d="M52 26q14 0 11 10t-14 8" fill="none" stroke="#fff" stroke-width="5"/><path d="M14 22h42q0 28-14 30H28Q14 50 14 22z" fill="#fff"/><ellipse cx="35" cy="22" rx="21" ry="6" fill="#6e3a1f"/><path d="M27 22q8-5 16 0-8 5-16 0z" fill="#f0d3b0"/>',
 waffle:plate+'<path d="M17 38 38 20l22 14-20 15z" fill="#e0a03a"/><path d="m24 32 23 12M31 26l22 13M27 44l19-18M33 47l20-18" stroke="#a5661a" stroke-width="2"/><circle cx="38" cy="30" r="6" fill="#d42f17"/><circle cx="46" cy="32" r="4" fill="#a32852"/>',
 torta:plate+'<path d="M16 28 52 18l8 12-40 12z" fill="#fff0f0"/><path d="M20 42l40-12v10L20 50z" fill="#8a4a24"/><path d="M20 45l40-12" stroke="#fff0f0" stroke-width="3"/><circle cx="47" cy="19" r="5" fill="#d42f17"/>'};
-const B={tipica:{t:'Comida típica',n:'El Fogón de la 80',b:'#ffd23f',bt:'#21100b',d:[['Bandeja paisa','Fríjol, chicharrón, huevo y aguacate',32000,'bandeja'],['Arepa con quesito','Asada al carbón',9000,'arepa'],['Empanadas x 3','Con ají de la casa',7500,'empanada'],['Limonada natural','16 onzas',6000,'limon']]},
-burger:{t:'Hamburguesas',n:'La Esquina Burger',b:'#d42f17',bt:'#fff',d:[['Hamburguesa doble','Doble carne, queso y lechuga',26000,'burger'],['Perro especial','Papita, queso y salsas',17000,'perro'],['Papas a la francesa','Porción para compartir',9500,'papas'],['Gaseosa','400 ml',5000,'cola']]},
-cafe:{t:'Café y postres',n:'Café Mirador',b:'#0f4a34',bt:'#fff',d:[['Capuchino','Café de Antioquia',8500,'cafe'],['Waffle con frutos rojos','Con miel aparte',18000,'waffle'],['Torta de chocolate','Porción',11000,'torta'],['Jugo de mora','En agua o en leche',8000,'mora']]}};
-let S={biz:'tipica',name:'',cart:[1,0,0,2],tk:[{n:41,l:['2 Arepa con quesito','1 Limonada natural'],ok:false}],next:42,sent:false,bg:{p:0,queso:true,tocineta:false},prod:'menu',plan:'unico',dom:false,qr:false};
+const B={tipica:{t:'Comida típica',n:'El Fogón de la 80',b:'#ffd23f',bt:'#21100b',d:[['Bandeja paisa','Carne, huevo, patacón y aguacate',32000,'bandeja'],['Arepa asada','Al carbón, con mantequilla',9000,'arepa'],['Empanadas x 3','Con ají de la casa',7500,'empanada'],['Limonada natural','16 onzas',6000,'limon']]},
+burger:{t:'Hamburguesas',n:'La Esquina Burger',b:'#d42f17',bt:'#fff',d:[['Hamburguesa doble','Doble carne, queso y cebolla',26000,'burger'],['Perro especial','Con las tres salsas de la casa',17000,'perro'],['Papas a la francesa','Con salsa de la casa',9500,'papas'],['Gaseosa','400 ml',5000,'cola']]},
+cafe:{t:'Café y postres',n:'Café Mirador',b:'#0f4a34',bt:'#fff',d:[['Capuchino','Café de Antioquia',8500,'cafe'],['Waffle con frutos rojos','Con crema batida',18000,'waffle'],['Torta de chocolate','Porción',11000,'torta'],['Jugo de frutos rojos','En agua o en leche',8000,'mora']]}};
+// Fotos de Unsplash (Unsplash License): [id, foco x, foco y, zoom]. Si una no carga, queda el dibujo.
+const F={bandeja:['1723693407562-bb4fcae76797',.5,.62,1.15],arepa:['1587603366933-aa6947174c65',.5,.5,1],empanada:['1769254870299-338bfd99aabd',.5,.5,1.1],limon:['1651993737174-6890c1daef5b',.53,.58,1.9],burger:['1572802419224-296b0aeee0d9',.5,.5,1.3],perro:['1599599810694-b5b37304c041',.5,.65,1.15],papas:['1598679253544-2c97992403ea',.5,.55,1.5],cola:['1629654613528-5d0a2e4166de',.5,.5,1.2],cafe:['1512568400610-62da28bc8a13',.5,.5,1.7],waffle:['1752095809219-5efed353033f',.5,.5,1.7],torta:['1517427294546-5aa121f68e8a',.5,.66,1.8],mora:['1582885225026-fd83adcca406',.57,.57,1.6]};
+const foto=(k,n)=>{const p=F[k],u=w=>`https://images.unsplash.com/photo-${p[0]}?auto=format&fit=crop&crop=focalpoint&fp-x=${p[1]}&fp-y=${p[2]}&fp-z=${p[3]}&q=75&w=${w}&h=${w*7/8}`;return`<img src="${u(192)}" srcset="${u(192)} 2x, ${u(288)} 3x" width="96" height="84" alt="${n}" decoding="async" onerror="this.remove()">`};
+let S={biz:'tipica',name:'',cart:[1,0,0,2],tk:[{n:41,l:['2 Arepa asada','1 Limonada natural'],ok:false}],next:42,sent:false,bg:{p:0,queso:true,tocineta:false},prod:'menu',plan:'unico',dom:false,qr:false};
 const wa=t=>'https://wa.me/573126387467?text='+encodeURIComponent(t),nm=()=>S.name.trim()||B[S.biz].n;
 $('tabs').innerHTML=Object.entries(B).map(([k,v])=>`<button type="button" data-b="${k}">${v.t}</button>`).join('');
 const total=()=>B[S.biz].d.reduce((a,d,i)=>a+d[2]*S.cart[i],0);
-const dishes=()=>{const b=B[S.biz];$('dishes').innerHTML=b.d.map((d,i)=>`<div class="dish"><svg viewBox="0 0 76 64" aria-hidden="true">${A[d[3]]}</svg><div><b>${d[0]}</b><small>${d[1]}</small><span class="n">${cop(d[2])}</span></div><div class="qty"><button type="button" data-i="${i}" data-d="-1" aria-label="Quitar ${d[0]}">−</button><output class="n" id="o${i}"></output><button type="button" class="add" data-i="${i}" data-d="1" aria-label="Agregar ${d[0]}">+</button></div></div>`).join('')};
+const dishes=()=>{const b=B[S.biz];$('dishes').innerHTML=b.d.map((d,i)=>`<div class="dish"><div class="pic"><svg viewBox="0 0 76 64" aria-hidden="true">${A[d[3]]}</svg>${foto(d[3],d[0])}</div><div><b>${d[0]}</b><small>${d[1]}</small><span class="n">${cop(d[2])}</span></div><div class="qty"><button type="button" data-i="${i}" data-d="-1" aria-label="Quitar ${d[0]}">−</button><output class="n" id="o${i}"></output><button type="button" class="add" data-i="${i}" data-d="1" aria-label="Agregar ${d[0]}">+</button></div></div>`).join('')};
 const live=()=>{const b=B[S.biz],t=total();$('demo').style.setProperty('--b',b.b);$('demo').style.setProperty('--bt',b.bt);$('mn').textContent=nm();
 document.querySelectorAll('#tabs button').forEach(x=>x.setAttribute('aria-pressed',x.dataset.b===S.biz));
 S.cart.forEach((c,i)=>{$('o'+i).textContent=c;document.querySelector(`[data-i="${i}"][data-d="-1"]`).style.visibility=c?'':'hidden'});

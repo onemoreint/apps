@@ -37,8 +37,12 @@ section{padding-block:52px 0}.mut{color:var(--mut)}[hidden]{display:none!importa
 .hero h1{font:400 clamp(66px,11vw,128px)/1.02 var(--gv);padding:.08em .16em .12em .06em;margin-left:-.06em}
 .hero .lead{font-size:18px;margin:18px 0 20px;max-width:32ch}
 .hero dl{margin:26px 0 0;display:grid;gap:6px}.hero dt{font-weight:700;float:left;margin-right:.5em}.hero dd{margin:0}
-.hero svg{width:100%;max-height:540px;display:block}
-@media(max-width:640px){.hero .w{grid-template-columns:minmax(0,1fr);gap:0}.hero .txt{padding-bottom:8px}.hero svg{max-height:290px}.hero .lead{margin:12px 0 16px}.hero dl{margin-top:18px}}
+.foto{position:relative;display:grid;justify-items:center;padding-bottom:26px}
+.foto::before{content:"";position:absolute;inset:4% 0 10%;background:radial-gradient(closest-side,#6b7078 0,#3a3e44 45%,transparent)}
+.foto::after{content:"";position:absolute;bottom:12px;width:74%;height:44px;background:radial-gradient(closest-side,#000 20%,transparent)}
+.foto img{position:relative;z-index:1;width:auto;max-width:100%;height:auto;max-height:600px;animation:sube 1s cubic-bezier(.2,1.25,.4,1) both}
+@keyframes sube{from{transform:translateY(46px);opacity:0}}
+@media(max-width:640px){.hero .w{grid-template-columns:minmax(0,1fr);gap:0}.hero .txt{padding-bottom:8px}.foto img{max-height:430px}.foto{margin-top:14px}.hero .lead{margin:12px 0 16px}.hero dl{margin-top:18px}}
 </style>
 <style>
 .nav{background:#0a0a0b;border-bottom:1px solid var(--line);color:#fff}.nav .w{display:flex;gap:4px 22px;overflow-x:auto}.nav a{flex:none;color:#fff;text-decoration:none;font-weight:700;padding:12px 0;min-height:44px}.nav a:hover{text-decoration:underline}
@@ -51,7 +55,8 @@ section{padding-block:52px 0}.mut{color:var(--mut)}[hidden]{display:none!importa
     <a class="btn" href="#servicios">Pedir turno</a>
     <dl><div><dt>Próxima silla libre</dt><dd id="hNext"></dd></div><div><dt>Hoy</dt><dd id="hOpen"></dd></div><div><dt>Dónde</dt><dd id="hDir"></dd></div></dl>
   </div>
-  <div id="hChair"></div>
+  <!-- Silla: imagen generada del modelo "Barber Shop Chair 01" de Fernando Quinn, Poly Haven, licencia CC0 (uso comercial libre) -->
+  <div class="foto"><img src="silla.webp" width="800" height="1100" alt="Silla clásica de barbería en cuero negro, madera y bronce" fetchpriority="high"></div>
 </div></header>
 
 <style>
@@ -247,8 +252,8 @@ const proximo=(b,m=30)=>{for(const k of dias){const[o,c]=C.horario(fecha(k).getD
 const cuando=k=>k===dias[0]?'hoy':k===dias[1]?'mañana':fecha(k).toLocaleDateString('es-CO',{weekday:'short',day:'numeric'});
 
 /* Pintado */
-$('hChair').innerHTML=chair('#c9cdd2',1);$('bChair').innerHTML=chair('#fff');
-const heroUp=spring($('hChair').querySelector('.up'),120,11),barUp=spring($('bChair').querySelector('.up'));
+$('bChair').innerHTML=chair('#fff');
+const barUp=spring($('bChair').querySelector('.up'));
 const marca=()=>{document.documentElement.style.setProperty('--acc',C.color);document.title=C.nombre+' · Reservas';
  $('hName').textContent=$('pName').textContent=C.nombre;$('hDir').textContent=$('pDir').textContent=C.direccion;
  $('nTxt').textContent=C.nosotros;$('nDir').textContent=C.direccion;$('nMap').href='https://www.google.com/maps/search/?api=1&query='+encodeURIComponent(C.direccion);
@@ -322,7 +327,7 @@ $('cForm').onsubmit=e=>{e.preventDefault();let t=$('cTel').value.replace(/\D/g,'
 $('cReset').onclick=()=>{const{nombre,whatsapp,direccion,color}=BASE;Object.assign(C,{nombre,whatsapp,direccion,color});try{localStorage.removeItem(K+'marca')}catch{}marca();$('dCfg').close()};
 
 const campos=['fNom','fTel','fNota','fBus'];
-const start=d=>{if(d?.S){S=d.S;campos.forEach(i=>$(i).value=d[i]||'')}marca();busca();pinta();heroUp(0)};
+const start=d=>{if(d?.S){S=d.S;campos.forEach(i=>$(i).value=d[i]||'')}marca();busca();pinta()};
 const hot=window.claude?.hot;hot?.snapshot?.(()=>({S,...Object.fromEntries(campos.map(i=>[i,$(i).value]))}));
 hot?.ready?hot.ready(start):start(hot?.data);
 }

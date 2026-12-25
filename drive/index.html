@@ -7,7 +7,12 @@
 <meta name="description" content="Cotiza, envía material, registra socios y aprende el negocio ONE MORE desde un solo lugar.">
 <meta name="theme-color" content="#E4EBF8">
 <link rel="icon" href="img/icono.png">
-<link rel="apple-touch-icon" href="img/icono.png">
+<!-- navegador: icono.png (azul). App instalada: app-*.png (ámbar) -->
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="img/app-ios-180.png">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="U-MUVO Hub">
 <link rel="preload" as="image" href="img/logo.png">
 <link rel="preload" as="image" href="img/umuvo-blanco.webp">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -130,6 +135,17 @@ dialog:focus,dialog:focus-visible{outline:0}
 .prod{flex:none;width:148px;flex-direction:column;scroll-snap-align:start;padding:8px 8px 14px;text-align:left}
 .prod img{width:132px;height:132px;border-radius:20px;object-fit:cover}
 .prod span{padding:11px 6px 0;font-weight:600;font-size:15px;line-height:1.2}
+
+/* instalar */
+.inst{width:100%;align-items:center;gap:16px;padding:14px 18px 14px 14px;margin-bottom:7px;text-align:left}
+.inst img{width:64px;height:64px}
+.inst b{display:block;font-weight:800;font-size:18px;line-height:1.2;letter-spacing:-.015em}
+.inst small{display:block;margin-top:4px;font-size:14px;line-height:1.35;color:var(--soft)}
+.inst .i{margin-left:auto;color:var(--link)}
+.appico{width:112px;height:112px;margin:0 auto}
+.how{display:grid;gap:10px;counter-reset:n}
+.how li{counter-increment:n;display:flex;align-items:center;gap:14px;padding:12px 14px;border-radius:22px;background:var(--card);line-height:1.4}
+.how li::before{content:counter(n);flex:none;width:40px;height:40px;border-radius:50%;background:var(--blue);color:#fff;font-weight:800;display:grid;place-items:center}
 
 /* testimonio */
 .testi{display:grid;grid-template-columns:minmax(0,1fr);gap:18px;padding:16px;border-radius:32px;background:var(--card)}
@@ -259,7 +275,7 @@ if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))
   var root=document.documentElement,box=document.getElementById('intro');
   if(!root.classList.contains('intro')){box.remove();return}
   var done=false;
-  function fin(){if(done)return;done=true;root.classList.remove('intro');box.remove();removeEventListener('keydown',fin);removeEventListener('resize',size)}
+  function fin(){if(done)return;done=true;root.classList.remove('intro');box.remove();dispatchEvent(new Event('intro-fin'));removeEventListener('keydown',fin);removeEventListener('resize',size)}
   box.addEventListener('click',fin);addEventListener('keydown',fin);
   setTimeout(fin,7000); // seguro: la página nunca queda tapada
   // la primera vez de cada sesión va completa; después, una versión corta
@@ -424,6 +440,7 @@ if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))
       <a class="key plain" href="#pasos"><svg class="i"><use href="#play"/></svg>Primeros pasos</a>
       <a class="key plain drive" href="https://drive.google.com/drive/folders/1HktID5MEBbULAnFri_OGzXHn28CfnQ3H" target="_blank" rel="noopener"><svg class="i"><use href="#carpeta"/></svg>Abrir Drive</a>
     </div>
+    <button class="key inst" id="instBtn" hidden><img src="img/app-192.png" width="64" height="64" alt=""><span><b>Instala el Hub</b><small>Ábrelo con un toque desde tu pantalla de inicio</small></span><svg class="i"><use href="#sig"/></svg></button>
     <div class="block"><h2>Productos</h2><div class="shelf" id="shelf"></div></div>
     <div class="block"><h2>Testimonio real</h2>
       <div class="testi">
@@ -487,6 +504,11 @@ if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))
     <button class="key" id="pcot"><svg class="i"><use href="#calc"/></svg>Cotizar</button>
     <button class="key green" id="psend"><svg class="i"><use href="#enviar"/></svg>Enviar</button>
   </div>
+</div></dialog>
+<dialog id="instalar" aria-labelledby="hInst"><div class="sheet">
+  <div class="h"><h2 id="hInst">Instala el Hub</h2><button class="round" data-close aria-label="Cerrar"><svg class="i"><use href="#x"/></svg></button></div>
+  <img class="appico" src="img/app-192.png" width="112" height="112" alt="Ícono ámbar de U-MUVO Hub">
+  <div id="instTx" style="display:grid;gap:16px"></div>
 </div></dialog>
 <div id="toasts" role="status"></div>
 
@@ -670,8 +692,31 @@ if(!(window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches))
   window.addEventListener('hashchange',route);
 
   var root=document.documentElement,meta=document.querySelector('meta[name=theme-color]');
-  function paint(){meta.content=root.dataset.theme==='dark'?'#070C1C':'#E4EBF8'}
+  function paint(){meta.content=root.classList.contains('intro')?'#0A1130':root.dataset.theme==='dark'?'#070C1C':'#E4EBF8'}
+  addEventListener('intro-fin',paint);
   $('themeBtn').addEventListener('click',function(){var n=root.dataset.theme==='dark'?'light':'dark';root.dataset.theme=n;paint();try{localStorage.setItem('omh-theme',n)}catch(e){}});
+
+  // instalar como app
+  var PAGE='https://onemoreint.github.io/apps/drive/',UA=navigator.userAgent,ask=null,puesta=false;
+  var iOS=/iPhone|iPad|iPod/.test(UA)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1),droid=/Android/.test(UA);
+  // navegadores que no instalan de verdad: ponen su propio sello sobre el ícono o no lo permiten
+  var otro=droid&&(!!navigator.brave||/Firefox|EdgA|OPR|FBAN|FBAV|Instagram|TikTok|musical_ly|BytedanceWebview|; wv\)/.test(UA));
+  var iosApp=iOS&&/FBAN|FBAV|Instagram|TikTok|musical_ly|BytedanceWebview/.test(UA);
+  function esApp(){return matchMedia('(display-mode: standalone)').matches||navigator.standalone===true}
+  function verInst(){$('instBtn').hidden=esApp()||puesta||!(ask||iOS||droid)}
+  addEventListener('beforeinstallprompt',function(e){e.preventDefault();ask=e;verInst()});
+  addEventListener('appinstalled',function(){ask=null;puesta=true;verInst();if($('instalar').open)$('instalar').close();toast('Listo. Busca el ícono ámbar en tu pantalla de inicio.')});
+  function lista(a){return '<ol class="how">'+a.map(function(x){return '<li><span>'+x+'</span></li>'}).join('')+'</ol>'}
+  $('instBtn').addEventListener('click',function(){
+    if(ask&&!otro){var a=ask;ask=null;a.prompt();a.userChoice.then(verInst,verInst);return}
+    $('instTx').innerHTML=iOS?lista([iosApp?'Copia el enlace y ábrelo en <b>Safari</b>.':'Abre esta página en <b>Safari</b>.','Toca <b>Compartir</b>, el cuadro con la flecha hacia arriba.','Elige <b>Agregar a inicio</b> y confirma.'])+'<button class="key navy cta" id="copiaIns">Copiar enlace</button>'
+      :(otro?'<p>Este navegador no la instala bien o le pone su propio sello al ícono. Hazlo desde Chrome.</p><a class="key blue cta" href="intent://'+PAGE.slice(8)+'#Intent;scheme=https;package=com.android.chrome;end">Abrir en Chrome</a>':'')+
+       lista(['Toca el menú <b>⋮</b> de Chrome, arriba a la derecha.','Elige <b>Agregar a la pantalla principal</b> o <b>Instalar app</b>.','Toca <b>Instalar</b>, no «Crear acceso directo».'])+'<button class="key navy cta" id="copiaIns">Copiar enlace</button>';
+    $('copiaIns').onclick=function(){var b=this;(navigator.clipboard?navigator.clipboard.writeText(PAGE):Promise.reject()).then(function(){b.textContent='Enlace copiado'},function(){b.textContent=PAGE})};
+    $('instalar').showModal();
+  });
+  verInst();
+  if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(function(){});
 
   paint();filters();render();pasos();route();
 })();

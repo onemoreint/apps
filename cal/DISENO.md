@@ -1,5 +1,7 @@
 # Sistema de diseño · Calculadora One More
 
+Vale para `cal/` y `cal1/`. En `cal1/` el pedido ocupa 10 de 24 columnas y los avisos van dentro de la tarjeta, sin tapar botones.
+
 Base: **Apple HIG**. Los demás sistemas solo aportan donde HIG no da un número. Si dos chocan, gana HIG, salvo que otro pida algo más accesible.
 Las variables viven al inicio del `<style>` de `index.html`. No escribas valores sueltos.
 

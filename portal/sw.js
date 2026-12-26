@@ -1,4 +1,4 @@
-const CACHE = 'portal-onemore-v3';
+const CACHE = 'portal-onemore-v4';
 const FILES = ['./', './index.html', './manifest.json', './icon.svg', './app-192.png', './umuvo-blanco.webp', './jose.jpg'];
 
 self.addEventListener('install', e => {

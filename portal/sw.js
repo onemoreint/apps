@@ -1,14 +1,15 @@
-const CACHE = 'portal-onemore-v2';
-const FILES = ['./', './index.html', './manifest.json', './icon.svg'];
+const CACHE = 'portal-onemore-v3';
+const FILES = ['./', './index.html', './manifest.json', './icon.svg', './app-192.png', './umuvo-blanco.webp', './jose.jpg'];
 
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
 });
 
+// Solo borra versiones viejas de esta app: el dominio es compartido con las demás
 self.addEventListener('activate', e => {
   e.waitUntil(
     caches.keys()
-      .then(keys => Promise.all(keys.filter(k => k !== CACHE).map(k => caches.delete(k))))
+      .then(keys => Promise.all(keys.filter(k => k.startsWith('portal-onemore-') && k !== CACHE).map(k => caches.delete(k))))
       .then(() => self.clients.claim())
   );
 });

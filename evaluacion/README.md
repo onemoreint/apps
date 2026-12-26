@@ -15,7 +15,8 @@ No habla de ingresos ni de negocio: así el tráfico de TikTok llega a una pági
 - Sin preguntas de tiempo, experiencia ni meta de ingresos; sin «perfil como socio».
 - Sin video de oportunidad (`CONFIG.videoYoutube` vacío).
 - Aviso legal solo de salud.
-- El mensaje de WhatsApp dice «Evaluación de bienestar (TikTok)» para saber de dónde llegó el prospecto.
+- El mensaje de WhatsApp dice de dónde llegó el prospecto, según el enlace: `?c=tt` TikTok, `?c=ig` Instagram,
+  `?c=wa` WhatsApp, `?c=fb` Facebook. Sin `?c=` cuenta como TikTok. El botón de compartir usa `?c=amigo`.
 - Las tasas de cambio se leen de `../diagnostico-salud-dinero/tasas.json` (no duplica la Action).
 
 Carpeta nueva: no toca `diagnostico-salud-dinero/` ni las Evaluaciones de Bienestar de los distribuidores.

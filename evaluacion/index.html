@@ -240,6 +240,11 @@ const CONFIG = {
   ]
 };
 
+/* De dónde llega la persona: …/evaluacion/?c=ig
+   Sin ?c= (o con uno desconocido) cuenta como TikTok, que es el enlace que ya está en la bio. */
+const CANALES = { __proto__: null, tt: "TikTok", ig: "Instagram", wa: "WhatsApp", fb: "Facebook", amigo: "me la compartió un amigo" };
+const CANAL = CANALES[(new URLSearchParams(location.search).get("c") || "").toLowerCase()] || CANALES.tt;
+
 /* Productos sugeridos según la necesidad principal.
    Texto prudente: apoyo al bienestar, nunca tratamiento. */
 const PRODUCTOS = {
@@ -660,7 +665,7 @@ function vistaResultado(){
 
 function linkWA(temp){
   const r=S.r, L=[];
-  L.push(`Hola ${CONFIG.asesor.split(" ")[0]}, soy ${S.nombre} (${S.pais}). Acabo de hacer la Evaluación de bienestar (TikTok).`);
+  L.push(`Hola ${CONFIG.asesor.split(" ")[0]}, soy ${S.nombre} (${S.pais}). Acabo de hacer la Evaluación de bienestar (${CANAL}).`);
   L.push("");
   L.push(`${temp.e} ${temp.t}`);
   const ruta={salud:"Mejorar mi energía y descanso",dinero:"Generar ingresos extra",ambas:"Salud e ingresos"}[r.ruta];
@@ -685,7 +690,7 @@ function linkWA(temp){
 function txt(id){ const o=Q[id].ops.find(o=>o.v===S.r[id]); return o?o.t:"—"; }
 
 async function compartir(){
-  const url = location.origin+location.pathname;
+  const url = location.origin+location.pathname+"?c=amigo";
   const data = {title:"Evaluación de bienestar", text:"Hice esta evaluación de bienestar gratis en 60 segundos, te puede servir:", url};
   try{
     if(navigator.share){ await navigator.share(data); return; }

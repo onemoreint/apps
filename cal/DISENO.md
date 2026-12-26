@@ -50,7 +50,9 @@ Con menos de 480 px de alto (teléfono acostado) se usa la distribución media. 
 ## Esquinas y movimiento
 - 8 miniaturas · 16 campos y cajas internas · 24 tarjetas · 32 ficha y hojas · píldora para botones.
 - Interior = exterior menos relleno (ficha 32 − 16 = 16; tarjeta 24 − 8 = 16).
-- `prefers-reduced-motion` y «Quitar efectos» apagan las animaciones; `prefers-contrast` refuerza bordes y textos.
+- Agregar un producto lo hace saltar en arco hasta el carrito visible, que rebota al recibirlo.
+- Si el teléfono pide menos movimiento, los efectos empiezan apagados y el carrito solo parpadea. «Activar efectos» lo cambia y se recuerda.
+- `prefers-contrast` refuerza bordes y textos.
 
 ## Antes de publicar
 1. Ningún `px` suelto en `margin`, `padding` o `gap`.

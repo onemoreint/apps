@@ -141,7 +141,7 @@ footer p+p{margin-top:var(--s-8)}footer a{display:inline-block;padding:var(--s-1
 /* barra del pedido: solo aparece cuando hay algo en el pedido */
 .dock{position:fixed;left:max(var(--s-8),env(safe-area-inset-left));right:max(var(--s-8),env(safe-area-inset-right));bottom:max(var(--s-8),env(safe-area-inset-bottom));z-index:20;display:grid;grid-template-columns:1fr auto;align-items:center;gap:0 var(--s-12);padding:var(--s-12) var(--s-12) var(--s-12) var(--s-16);border-radius:var(--r-32);background:var(--navy);color:var(--on-dark);text-align:left;box-shadow:var(--float)}
 .dock .lab{font:400 var(--t-sub) var(--text);color:var(--on-dark-2)}
-.dock .go{grid-row:1/3;grid-column:2;display:grid;place-items:center;min-height:var(--tap);padding:0 var(--s-16);border-radius:var(--r-full);background:var(--cyan);color:var(--deep);font-weight:600}
+.dock .go{grid-row:1/3;grid-column:2;display:flex;align-items:center;gap:var(--s-8);min-height:var(--tap);padding:0 var(--s-16);border-radius:var(--r-full);background:var(--cyan);color:var(--deep);font-weight:600}
 .dock>.biz{grid-column:1/-1;margin-top:var(--s-8)}
 .meter{position:relative;height:8px;border-radius:var(--r-full);background:var(--veil);overflow:hidden}
 .meter i{position:absolute;inset:0;border-radius:var(--r-full);background:var(--cyan);transform-origin:0 50%;transform:scaleX(0);transition:transform var(--slow) var(--out)}
@@ -154,6 +154,8 @@ dialog::backdrop{background:rgba(10,18,48,.68)}
 .sheet{display:grid;gap:var(--s-16);padding:0 var(--margin) max(var(--s-24),env(safe-area-inset-bottom))}
 .stack{display:grid;gap:var(--s-16)}
 .sheet-h{position:sticky;top:0;z-index:3;display:flex;justify-content:space-between;align-items:center;gap:var(--s-12);padding:var(--s-16) 0 var(--s-8);background:var(--card)}
+.cart{flex:none;width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sheet-h h2+*{margin-left:auto}
 .sheet-h h2{font:500 var(--t-title) var(--cond)}
 .x{flex:none;width:var(--tap);height:var(--tap);border-radius:var(--r-full);display:grid;place-items:center;background:var(--bg)}
 .x svg{width:24px;height:24px;fill:none;stroke:currentColor;stroke-width:2.4;stroke-linecap:round}
@@ -207,7 +209,7 @@ details[open]>summary::after{transform:rotate(225deg)}
 .dg{display:inline-block;height:1.1em;overflow:hidden;width:.52em;text-align:center}
 .dg>span{display:block;transition:transform var(--slow) var(--out)}
 .dg>span>i{display:block;height:1.1em;line-height:1.1;font-style:normal}
-.fly{position:fixed;left:0;top:0;z-index:40;width:96px;height:96px;border-radius:var(--r-24);object-fit:cover;pointer-events:none;box-shadow:var(--float)}
+.fly{position:fixed;left:0;top:0;z-index:40;display:grid;place-items:center;background:var(--cyan);color:var(--deep);font:500 var(--t-large) var(--cond);width:96px;height:96px;border-radius:var(--r-24);object-fit:cover;pointer-events:none;box-shadow:var(--float)}
 .toast{position:fixed;left:50%;bottom:calc(var(--s-48)*3);translate:-50% 24px;z-index:50;max-width:88vw;padding:var(--s-12) var(--s-24);border-radius:var(--r-full);background:var(--cyan);color:var(--deep);font-weight:600;opacity:0;pointer-events:none;transition:var(--fast)}
 .toast.show{opacity:1;translate:-50% 0}
 .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
@@ -241,7 +243,7 @@ details[open]>summary::after{transform:rotate(225deg)}
 }
 @media(hover:hover){.btn:not([disabled]):hover,.plus:hover,.dock:hover .go{filter:brightness(1.08)}.chip:not(.active):hover,.types button:not(.active):hover,.x:hover{background:var(--rule)}}
 @media(prefers-contrast:more){:root{--slate:#2B3446;--edge:#111D47;--rule:#758096;--teal:#004E59;--veil:rgba(255,255,255,.28)}.tile,.chip,.types button,.prices>div{outline:1.5px solid var(--edge)}}
-@media(prefers-reduced-motion:reduce){*,*::before{animation:none!important;transition:none!important}}
+/* .calm se activa solo si el teléfono pide menos movimiento, salvo que la persona toque «Activar efectos» */
 .calm *,.calm *::before{animation:none!important;transition:none!important}
 </style>
 </head>
@@ -278,7 +280,7 @@ details[open]>summary::after{transform:rotate(225deg)}
   <button class="btn ghost" id="reload">Actualizar tasa</button>
 </div></dialog>
 <dialog id="dGuide" aria-label="Guía del asesor"><div class="sheet">
-  <div class="sheet-h"><h2>¿Qué te dijo el cliente?</h2><button class="x" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sheet-h"><h2>¿Qué te dijo el cliente?</h2><button class="x" id="guideCart" aria-label="Ver pedido"><svg class="cart" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h3l2.6 12h11l2.4-9H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg></button><button class="x" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <input type="text" id="guideSearch" placeholder="Duermo mal, tengo diabetes…" aria-label="Lo que te dijo el cliente" autocomplete="off">
   <div class="chips" id="guideChips"></div><div id="guideResult" aria-live="polite"></div>
   <details><summary>Respuestas a objeciones comunes</summary><div id="guideObjections"></div></details>
@@ -289,7 +291,7 @@ details[open]>summary::after{transform:rotate(225deg)}
 </div></dialog>
 <dialog id="dOrder" aria-label="Tu pedido"></dialog>
 <div class="hide"><div class="sheet" id="order">
-  <div class="sheet-h"><h2>Tu pedido</h2><button class="x" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+  <div class="sheet-h"><h2>Tu pedido</h2><svg class="cart" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h3l2.6 12h11l2.4-9H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg><button class="x" data-close aria-label="Cerrar"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
   <div id="lines"></div><p class="g-warn" id="gone"></p><div id="ship" class="ship"></div><div id="sum" class="sum"></div><div id="win" class="win biz"></div>
   <div><label for="who">Nombre del cliente (opcional)</label><input id="who" autocomplete="off"></div>
   <button class="btn wa" id="send">Enviar cotización por WhatsApp</button>
@@ -496,7 +498,7 @@ const PHOTO = {"Painless Night Glu": "data:image/jpeg;base64,/9j/4AAQSkZJRgABAQA
 const $ = id => document.getElementById(id);
 const store = { get(k, d) { try { const v = localStorage.getItem("om21-" + k); return v === null ? d : JSON.parse(v); } catch (e) { return d; } }, set(k, v) { try { localStorage.setItem("om21-" + k, JSON.stringify(v)); } catch (e) {} } };
 const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
-let fxOn = !reduce && store.get("fx", true), view = "biz", sel = 0, cart = {}, rate = null, rateReq = 0, list = store.get("list", "store");
+let fxOn = store.get("fx", !reduce), view = "biz", sel = 0, cart = {}, rate = null, rateReq = 0, list = store.get("list", "store");
 let info = { source: "", stale: "", manual: false }, loading = true, veType = VE_DEFAULT_RATE_TYPE, arType = AR_DEFAULT_RATE_TYPE;
 { const s = store.get("cart", {}); if (s && typeof s === "object") products.forEach((p, i) => { const q = Math.floor(Number(s[p.name])); if (q > 0) cart[i] = Math.min(q, 999); }); }
 const FLAG = c => String.fromCodePoint(...[...c].map(x => 127397 + x.charCodeAt(0)));
@@ -581,6 +583,7 @@ function drawGrid() {
   $("others").classList.toggle("hide", !ot.length); if (q && ot.length) $("others").open = true;
   setHtml($("otherList"), ot.map(i => `<div class="row2"><div><b>${products[i].name}</b><small>${money(delivered(i))} con envío, ${products[i].presentation}</small></div>${qtyOf(i) ? stepper(i) : `<button class="plus" data-inc="${i}" aria-label="Agregar ${products[i].name}">+</button>`}</div>`).join(""));
 }
+const CART = `<svg class="cart" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h3l2.6 12h11l2.4-9H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg>`;
 const METER = `<div class="meter"><i></i>${[100, 150, 200].map(t => `<u style="left:${t / 3}%"></u>`).join("")}</div>`;
 function shipText(t) {
   if (!t.n) return "Agrega productos para calcular el envío."; if (t.ship === null) return "Falta la tasa para pasar el envío a euros.";
@@ -600,12 +603,12 @@ function drawOrder() {
   setHtml($("win"), `<span>Tu ganancia</span><b class="num" id="wN"></b><small id="wL"></small>`); roll($("wN"), money(t.gain));
   $("wL").textContent = t.gain === null ? "Falta tu costo de " + t.noCost.join(", ") + "." : (noConv() ? "" : local(t.gain) + ". ") + "Si el cliente paga el envío.";
   const noRate = needRate() && !rate; $("send").disabled = !t.n || noRate; $("sendCost").disabled = !t.n || noRate || t.payMe === null; $("clear").disabled = !Object.keys(cart).length;
-  setHtml($("dock"), `<b class="num" id="dN"></b><span class="lab" id="dL"></span><span class="go" id="dG"></span><span class="biz" id="dM">${METER}</span>`);
+  setHtml($("dock"), `<b class="num" id="dN"></b><span class="lab" id="dL"></span><span class="go">${CART}<span id="dG"></span></span><span class="biz" id="dM">${METER}</span>`);
   roll($("dN"), money(pay)); $("dM").classList.toggle("hide", t.ship === null);
   $("dL").textContent = !t.n ? "Toca + para empezar" : biz ? "Ganas " + money(t.gain) + (t.ship === 0 ? " y envío gratis" : "") : view === "biz" ? "Paga tu cliente" : noConv() ? "Total " + (t.ship === null ? "sin envío" : "con envío") : local(pay);
   $("dock").classList.toggle("hide", !Object.keys(cart).length);
   $("whyOff").textContent = t.n && noRate ? "Para enviar, primero escribe la tasa en «País, precios y tasa»." : ""; $("whyOff").classList.toggle("hide", !(t.n && noRate));
-  $("dG").textContent = t.n ? "Ver pedido (" + t.n + ")" : "Pedido";
+  $("dG").textContent = t.n ? "Pedido (" + t.n + ")" : "Pedido";
   document.querySelectorAll(".meter i").forEach(m => { m.style.transform = `scaleX(${Math.min(t.qv / 300, 1)})`; }); drawGoal();
 }
 function drawGoal() {
@@ -655,17 +658,27 @@ const go = d => { const s = shown(); choose(s[(s.indexOf(sel) + d + s.length) % 
 $("prev").onclick = () => go(-1); $("next").onclick = () => go(1);
 reel.addEventListener("keydown", e => { if (e.key === "ArrowRight" || e.key === "ArrowLeft") { e.preventDefault(); go(e.key === "ArrowRight" ? 1 : -1); } });
 reel.addEventListener("click", e => { const s = e.target.closest(".slide"); if (s) choose(Number(s.dataset.slide)); });
-function fly(i, from) {
-  const src = PHOTO[products[i].name], target = wide.matches ? $("order") : $("dock"); if (!fxOn || !from || !src) return;
-  const a = from.getBoundingClientRect(), r = target.getBoundingClientRect(), b = r.width ? r : { left: 16, top: innerHeight - 96 }, el = new Image(); el.src = src; el.alt = ""; el.className = "fly"; (document.querySelector("dialog[open]") || document.body).appendChild(el);
-  const x0 = a.left + a.width / 2 - 48, y0 = a.top - 48, x1 = b.left + 30, y1 = b.top - 10;
-  el.animate([{ transform: `translate(${x0}px,${y0}px) scale(.6)` }, { transform: `translate(${(x0 + x1) / 2}px,${Math.min(y0, y1) - 90}px) scale(1.1) rotate(-8deg)`, offset: .45 }, { transform: `translate(${x1}px,${y1}px) scale(.25) rotate(10deg)` }], { duration: 620, easing: "cubic-bezier(.45,0,.4,1)" }).onfinish = () => { el.remove(); if (!wide.matches) target.animate([{ transform: "scale(1)" }, { transform: "scale(1.03,.96)" }, { transform: "scale(1)" }], { duration: 380, easing: "cubic-bezier(.34,1.56,.64,1)" }); };
+// Desde dónde salta: la foto del producto tocado; si no se ve, el propio botón
+function flyStart(i, from) {
+  if (!from) return null; const box = from.closest(".tile,.line,.g-prod"), pic = from.closest("#cta") ? reel.querySelector(`[data-slide="${i}"]`) : box && box.querySelector("img,.th");
+  const p = pic && pic.getBoundingClientRect(), a = p && p.bottom > 40 && p.top < innerHeight - 40 ? p : from.getBoundingClientRect();
+  return { x: a.left + a.width / 2, y: a.top + a.height / 2, k: Math.min(Math.max(a.width / 96, .7), 1.6) };
+}
+// El producto salta en arco y cae dentro del carrito visible. Con efectos apagados, el carrito solo parpadea
+function fly(i, a) {
+  const open = document.querySelector("dialog[open]"), cart = (open || (wide.matches ? $("aside") : $("dock"))).querySelector(".cart"); if (!a || !cart) return;
+  if (!fxOn) { cart.animate([{ opacity: 1 }, { opacity: .3 }, { opacity: 1 }], 400); return; }
+  const c = cart.getBoundingClientRect(), x1 = c.left + c.width / 2, y1 = Math.min(Math.max(c.top + c.height / 2, 24), innerHeight - 24), src = PHOTO[products[i].name];
+  const el = document.createElement(src ? "img" : "span"); if (src) { el.src = src; el.alt = ""; } else { el.textContent = products[i].name[0]; el.setAttribute("aria-hidden", "true"); } el.className = "fly"; (open || document.body).appendChild(el);
+  const up = Math.max(Math.min(a.y, y1) - 120, 56), N = 24, frames = [], h0 = Math.sqrt(Math.max(a.y - up, 0)), h1 = Math.sqrt(Math.max(y1 - up, 0)), m = h0 / (h0 + h1 || 1);
+  for (let n = 0; n <= N; n++) { const t = n / N, y = t < m ? up + (a.y - up) * (1 - t / m) ** 2 : up + (y1 - up) * ((t - m) / (1 - m || 1)) ** 2, k = a.k + (.25 - a.k) * t * t; frames.push({ transform: `translate(${a.x + (x1 - a.x) * t - 48}px,${y - 48}px) scale(${k}) rotate(${t * 20 - Math.sin(t * Math.PI) * 24}deg)`, opacity: n === N ? .4 : 1 }); }
+  el.animate(frames, { duration: 850, easing: "linear" }).onfinish = () => { el.remove(); cart.animate([{ transform: "scale(1)" }, { transform: "scale(1.5) rotate(-14deg)" }, { transform: "scale(.9) rotate(8deg)" }, { transform: "scale(1)" }], { duration: 450, easing: "ease-out" }); };
 }
 // ================= ACCIONES =================
 function toast(m) { const t = $("toast"); t.textContent = m; t.classList.add("show"); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove("show"), 4000); }
 function setQty(i, q, from) {
-  const before = totals().ship; if (q > qtyOf(i)) fly(i, from); q = Math.max(0, Math.min(999, q)); if (q) cart[i] = q; else delete cart[i];
-  const s = {}; Object.entries(cart).forEach(([k, n]) => { s[products[k].name] = n; }); store.set("cart", s); drawStage(); drawGrid(); drawOrder();
+  const before = totals().ship; const start = q > qtyOf(i) ? flyStart(i, from) : null; q = Math.max(0, Math.min(999, q)); if (q) cart[i] = q; else delete cart[i];
+  const s = {}; Object.entries(cart).forEach(([k, n]) => { s[products[k].name] = n; }); store.set("cart", s); drawStage(); drawGrid(); drawOrder(); fly(i, start);
   const t = totals(); if (t.n && t.ship === 0 && before !== 0) toast("¡Envío gratis!");
 }
 document.addEventListener("click", e => {
@@ -681,6 +694,7 @@ document.addEventListener("click", e => {
 });
 document.querySelectorAll("dialog").forEach(d => d.addEventListener("click", e => { if (e.target === d) d.close(); }));
 $("src").onclick = () => $("dRate").showModal(); $("askBtn").onclick = () => { renderGuide(); $("dGuide").showModal(); }; $("dock").onclick = () => $("dOrder").showModal();
+$("guideCart").onclick = () => { $("dGuide").close(); if (!wide.matches) $("dOrder").showModal(); };
 $("find").oninput = drawGrid; $("goal").oninput = drawGoal; $("clear").onclick = () => { if (!confirm("¿Vaciar todo el pedido?")) return; cart = {}; store.set("cart", {}); drawAll(); }; $("fx").onclick = () => { fxOn = !fxOn; store.set("fx", fxOn); drawAll(); };
 // ================= TASAS =================
 async function fetchJson(u) { const c = new AbortController(), t = setTimeout(() => c.abort(), 9000); try { const r = await fetch(u, { signal: c.signal }); if (!r.ok) throw new Error("API"); return await r.json(); } finally { clearTimeout(t); } }

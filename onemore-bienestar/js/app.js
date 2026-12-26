@@ -10,7 +10,7 @@ const PAGE_T0=Date.now();
 
 /* ================= CONFIGURACIÓN ================= */
 const WA = "573126387467";
-const STORE = "https://onemore.global/!aasespr";      // Enlace de afiliado: tienda + registro automático
+const STORE = "https://umuvoglobal.com/!aasespr";      // Enlace de afiliado: tienda + registro automático
 const VIDEO_ID = "34RSPX_I7AI";
 const SHIP = [[0,12],[100,10],[150,8],[200,6],[300,0]];
 

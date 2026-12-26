@@ -273,7 +273,7 @@ textarea::placeholder{color:var(--muted)}
 </div>
 
 <script>
-const BUY = 'https://onemore.global/!aasespa';
+const BUY = 'https://umuvoglobal.com/!aasespa';
 const API = 'https://ybatnimglmstcsaotntn.supabase.co/functions/v1/asistente-onemore';
 const WA = 'https://wa.me/573126387467';
 
@@ -353,12 +353,14 @@ const turns = []; let busy = false, offline = false, KB = null;
 for (const id of ['buyTop','buyHero']) $(id).href = BUY;
 
 const URL_RE = /(https?:\/\/[^\s)]+)/g;
+// Enlace de compra: cualquier versión (dominio viejo o nuevo) abre siempre BUY
+const esCompra = u => /onemore\.global|umuvoglobal\.com\/!/.test(u);
 function inline(el, text){
   for (const part of text.split(/(\*\*[^*]+\*\*)/g)){
     if (/^\*\*[^*]+\*\*$/.test(part)){ const b = document.createElement('strong'); b.textContent = part.slice(2,-2); el.appendChild(b); continue; }
     for (const seg of part.replace(/\*\*/g,'').split(URL_RE)){
       if (!seg) continue;
-      if (/^https?:\/\//.test(seg)){ const a = document.createElement('a'); a.href = seg.replace(/[.,]+$/,''); a.target = '_blank'; a.rel = 'noopener'; a.textContent = seg.includes('onemore.global') ? 'Comprar / afiliarme en ONE MORE' : seg; el.appendChild(a); }
+      if (/^https?:\/\//.test(seg)){ const a = document.createElement('a'); a.href = esCompra(seg) ? BUY : seg.replace(/[.,]+$/,''); a.target = '_blank'; a.rel = 'noopener'; a.textContent = esCompra(seg) ? 'Comprar / afiliarme en ONE MORE' : seg; el.appendChild(a); }
       else el.appendChild(document.createTextNode(seg));
     }
   }
@@ -375,7 +377,7 @@ function render(el, md){
   }
 }
 const down = () => chat.scrollTop = chat.scrollHeight;
-const plain = t => t.replace(/\*\*/g,'').replace(URL_RE, m => m.includes('onemore.global') ? BUY : m);
+const plain = t => t.replace(/\*\*/g,'').replace(URL_RE, m => esCompra(m) ? BUY : m);
 const svg = d => `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${d}</svg>`;
 
 function startChat(){ $('hero')?.remove(); }

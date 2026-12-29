@@ -8,14 +8,15 @@ Distribuidora en el parque principal de La Estrella: desechables, carnes frías,
 ## Letras
 Sofia Sans Extra Condensed 800 (títulos y precios, como rótulo de caja) y Sofia Sans (texto, 17 px).
 ## Formas e iconos
-Esquinas de 6 px, renglones de remisión en vez de tarjetas, dibujos planos propios sin marcas.
+Esquinas de 6 px, renglones de remisión en vez de tarjetas, fotos reales con fondo de estudio claro (blanco a #E2E7F1) y sombra de apoyo.
 ## Composición
 Cabecera con el corte diagonal de la tarjeta; listas por negocio; surtido en renglones por categoría.
 ## Elemento memorable
-La carretilla: se carga de cajas con cada producto agregado.
+La carretilla: metal y cartón realistas; se carga de cajas con la foto de cada producto agregado.
 ## Diales
 Variedad 6, movimiento 4, densidad 5.
 ## Lo que aquí no se hace
-Fotos o marcas de terceros sin permiso; decir "abierto" o "cerrado" mientras el horario no esté confirmado.
+Fotos sin licencia o sin crédito en creditos.html; decir "abierto" o "cerrado" mientras el horario no esté confirmado.
 ## Cambios
 - 2026-12-29: primera versión de la propuesta.
+- 2026-12-29: fotos reales con licencia libre, portada con el surtido y carretilla realista, a pedido de José.

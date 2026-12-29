@@ -1,6 +1,6 @@
 (() => {
   const $ = (s, r = document) => r.querySelector(s), app = $("#app"), hoja = $("#hoja"), aviso = $("#aviso"), barra = $("#barra");
-  const CLAVE = "distribuidor-estrella-demo";
+  const CLAVE = "distribuidor-estrella-demo2";
   const base = { carro: {}, pres: {}, agotados: [], precios: {}, pedidos: [], cliente: {}, mayor: false };
   let S; try { S = { ...base, ...JSON.parse(localStorage.getItem(CLAVE) || "{}") }; } catch { S = { ...base }; }
   const guardar = () => { try { localStorage.setItem(CLAVE, JSON.stringify(S)); } catch { /* sin almacenamiento: sigue en memoria */ } };
@@ -12,7 +12,7 @@
   const hay = id => !S.agotados.includes(id);
   const lineas = () => Object.entries(S.carro).map(([k, q]) => { const [id, i] = k.split(":"); return { k, p: P[id], i: +i, q, pr: P[id].p[i], sub: q * precio(P[id], +i) }; });
   const total = () => lineas().reduce((s, l) => s + l.sub, 0);
-  const bultos = () => lineas().flatMap(l => Array.from({ length: Math.min(l.q, 6) }, () => ({ color: C[l.p.cat].color, caja: l.pr.caja }))).sort((a, b) => b.caja - a.caja);
+  const bultos = () => lineas().flatMap(l => Array.from({ length: Math.min(l.q, 2) }, () => ({ foto: l.p.foto, caja: l.pr.caja }))).sort((a, b) => b.caja - a.caja);
   let q = "", ptab = "pedidos", tToast;
   const toast = t => { const e = $("#toast"); e.textContent = t; e.classList.add("ver"); clearTimeout(tToast); tToast = setTimeout(() => e.classList.remove("ver"), 2200); };
 
@@ -21,7 +21,7 @@
     const i = S.pres[p.id] || 0, pr = p.p[i], v = precio(p, i), n = S.carro[p.id + ":" + i] || 0;
     const u0 = p.p[0], ah = i && u0.u && pr.u ? Math.round((1 - (v / pr.u) / (precio(p, 0) / u0.u)) * 100) : 0;
     const cu = pr.u > 1 ? `${cop(v / pr.u)} por unidad` : "";
-    return `${dibujo(p.dibujo, p.op)}<div><h3>${p.nombre}</h3><div class="pres">${p.p.map((x, j) => `<button data-a="pres" data-id="${p.id}" data-i="${j}" aria-pressed="${i === j}">${x.n}</button>`).join("")}</div></div>
+    return `${foto(p, `loading="lazy"`)}<div><h3>${p.nombre}</h3><div class="pres">${p.p.map((x, j) => `<button data-a="pres" data-id="${p.id}" data-i="${j}" aria-pressed="${i === j}">${x.n}</button>`).join("")}</div></div>
     <div class="pie"><div><span class="num precio">${cop(v)}</span><div class="cu">${cu}${ah > 0 ? ` <span class="ahorro">ahorra ${ah} %</span>` : ""}</div></div>
     ${!hay(p.id) ? `<span class="noh">Agotado</span>` : n ? `<div class="cant"><button data-a="menos" data-id="${p.id}" aria-label="Quitar uno de ${p.nombre}">−</button><output>${n}</output><button data-a="sumar" data-id="${p.id}" aria-label="Agregar otro de ${p.nombre}">+</button></div>` : `<button class="mas" data-a="sumar" data-id="${p.id}" aria-label="Agregar ${p.nombre}">Agregar</button>`}</div>`;
   }
@@ -35,15 +35,15 @@
     }
     const ult = S.pedidos[0];
     return `${ult ? `<div class="ancho"><button class="repetir" data-a="repetir"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.400" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 12a8 8 0 0 1 14-5.300L20 9M20 4v5h-5M20 12a8 8 0 0 1-14 5.300L4 15M4 20v-5h5"/></svg><span><b>Repetir mi último pedido</b>${ult.items.length} ${ult.items.length === 1 ? "producto" : "productos"}, listo en un toque</span></button></div>` : ""}
-    <section class="sec"><div class="ancho"><h2>¿Qué negocio va a surtir?</h2><p>Empiece con una lista armada y ajuste cantidades.</p><div class="listas">${LISTAS.map(l => `<button data-a="lista" data-id="${l.id}">${dibujo(l.dibujo)}${l.nombre}</button>`).join("")}</div></div></section>` +
+    <section class="sec"><div class="ancho"><h2>¿Qué negocio va a surtir?</h2><p>Empiece con una lista armada y ajuste cantidades.</p><div class="listas">${LISTAS.map(l => `<button data-a="lista" data-id="${l.id}">${foto(l.foto)}<span>${l.nombre}</span></button>`).join("")}</div></div></section>` +
       CATEGORIAS.map(c => `<section class="sec" id="c-${c.id}"><div class="ancho"><h2>${c.nombre}</h2></div><ul class="prods ancho">${PRODUCTOS.filter(p => p.cat === c.id).map(li).join("")}</ul>${c.adultos ? `<div class="ancho">${LEGAL}</div>` : ""}</section>`).join("");
   }
   function catalogo() {
-    app.innerHTML = `<header class="cab"><div class="ancho"><h1 class="marca" style="font-family:inherit">Distribuidor de la<b>Estrella ${estrella()}</b></h1><p>Arme su pedido y llega listo por WhatsApp.</p><div class="carro">${carretilla([1, 1, 1, 0, 0].map((c, i) => ({ caja: !!c, color: CATEGORIAS[i].color })), 5, 160, false)}</div></div></header>
+    app.innerHTML = `<header class="cab"><div class="ancho"><h1 class="marca" style="font-family:inherit">Distribuidor de la<b>Estrella ${estrella()}</b></h1><p>Arme su pedido y llega listo por WhatsApp.</p><img class="surtido" src="img/portada.webp" width="900" height="800" alt="Carretilla con cajas y productos del surtido" fetchpriority="high"></div></header>
     <div class="buscar"><div class="ancho"><label><svg viewBox="0 0 24 24" fill="none" stroke-width="2.600" stroke-linecap="round" aria-hidden="true"><circle cx="10.500" cy="10.500" r="6.500"/><path d="M15.500 15.500 21 21"/></svg><input id="q" type="search" placeholder="Buscar vasos, salchicha, salsa…" aria-label="Buscar productos" autocomplete="off" value="${esc(q)}"></label></div></div>
     <nav class="tabs" aria-label="Categorías"><div>${CATEGORIAS.map(c => `<button data-a="cat" data-id="${c.id}">${c.nombre}</button>`).join("")}</div></nav>
     <main id="lista">${seccionesHTML()}</main>
-    <footer><p>${NEGOCIO.direccion}</p><a href="#panel">Ver el panel del administrador</a><p>Demo preparada por JC Soluciones Tecnológicas</p></footer>`;
+    <footer><p>${NEGOCIO.direccion}</p><a href="#panel">Ver el panel del administrador</a><a href="creditos.html">Créditos de las fotos</a><p>Demo preparada por JC Soluciones Tecnológicas</p></footer>`;
     pintarBarra(); marcar();
   }
   const refrescar = () => { $("#lista").innerHTML = seccionesHTML(); };
@@ -56,7 +56,7 @@
 
   function pintarBarra(nuevos = 0) {
     const n = lineas().length; barra.hidden = !n || location.hash === "#panel"; if (!n) { barra.innerHTML = ""; return; }
-    const b = bultos().slice(0, 12);
+    const b = bultos().slice(0, 8);
     barra.innerHTML = `<div class="in"><div class="carro">${carretilla(b, Math.min(nuevos, b.length), 110)}</div><div class="tot"><b>${cop(total())}</b>${n} ${n === 1 ? "producto" : "productos"}</div><button class="pri" data-a="ver">Ver pedido</button></div>`;
   }
   function sumar(id, d) {
@@ -91,8 +91,8 @@
   const op = (n, t, v, act) => `<fieldset class="op"><legend>${t}</legend><div>${v.map(x => `<label><input type="radio" name="${n}" value="${x}" ${x === act ? "checked" : ""}><span>${x}</span></label>`).join("")}</div></fieldset>`;
   function verPedido() {
     const L = lineas(), c = S.cliente; if (!L.length) return cerrar();
-    const b = bultos().slice(0, 16), ent = c.entrega || "Domicilio";
-    abrir(hcab("Su pedido") + `<form class="hc" novalidate><div class="carga">${carretilla(b, b.length, 170, false)}<p><b>${cop(total())}</b>${L.length} ${L.length === 1 ? "producto" : "productos"}. El domicilio lo confirma el negocio.</p></div>
+    const b = bultos().slice(0, 9), ent = c.entrega || "Domicilio";
+    abrir(hcab("Su pedido") + `<form class="hc" novalidate><div class="carga">${carretilla(b, b.length, 170)}<p><b>${cop(total())}</b>${L.length} ${L.length === 1 ? "producto" : "productos"}. El domicilio lo confirma el negocio.</p></div>
     ${L.map(l => `<div class="lin"><div>${l.p.nombre}<small>${l.pr.n} · ${cop(l.sub)}</small></div><div class="cant"><button type="button" data-a="l-menos" data-k="${l.k}" aria-label="Quitar uno de ${l.p.nombre}">−</button><output>${l.q}</output><button type="button" data-a="l-mas" data-k="${l.k}" aria-label="Agregar otro de ${l.p.nombre}">+</button></div></div>`).join("")}
     <label class="campo">Su nombre<input name="nombre" autocomplete="name" value="${esc(c.nombre)}"><span class="err" id="e-nombre"></span></label>
     <label class="campo">Nombre del negocio (opcional)<input name="negocio" autocomplete="organization" value="${esc(c.negocio)}"></label>
@@ -122,7 +122,7 @@
     const w = window.open(`https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(t)}`, "_blank", "noopener");
     S.pedidos.unshift({ num, fecha: Date.now(), cliente: c, total: total(), listo: false, items: lineas().map(l => [l.p.id, l.i, l.q]) });
     S.pedidos = S.pedidos.slice(0, 30); S.carro = {}; S.cliente.nota = ""; q = ""; $("#q").value = ""; guardar();
-    abrir(hcab(`Pedido #${num}`) + `<div class="hc"><div class="carga">${carretilla([1, 1, 0].map((x, i) => ({ caja: !!x, color: CATEGORIAS[i].color })), 3, 120, false)}<p><b>Listo para enviar</b></p></div><p>Toque enviar dentro de WhatsApp para terminar. La próxima vez puede repetir este pedido con un toque.</p><button class="pri ancha" data-a="cerrar">Volver al catálogo</button><button class="sec2" data-a="ir-panel">Ver cómo lo recibe el administrador</button></div>`);
+    abrir(hcab(`Pedido #${num}`) + `<div class="hc"><div class="carga">${carretilla(["tomate", "salchi", "vaso7"].map((f, i) => ({ caja: i < 2, foto: f })), 3, 120)}<p><b>Listo para enviar</b></p></div><p>Toque enviar dentro de WhatsApp para terminar. La próxima vez puede repetir este pedido con un toque.</p><button class="pri ancha" data-a="cerrar">Volver al catálogo</button><button class="sec2" data-a="ir-panel">Ver cómo lo recibe el administrador</button></div>`);
     refrescar(); pintarBarra();
   }
 
@@ -130,7 +130,7 @@
   function panel() {
     const cont = ptab === "pedidos"
       ? (S.pedidos.length ? S.pedidos.map((o, i) => `<article class="ped${o.listo ? " listo" : ""}"><h3><span>#${o.num} ${esc(o.cliente.negocio || o.cliente.nombre)}</span><span>${cop(o.total)}</span></h3><p>${new Date(o.fecha).toLocaleTimeString("es-CO", { hour: "numeric", minute: "2-digit" })} · ${esc(o.cliente.entrega)}${o.cliente.entrega === "Domicilio" ? ` · ${esc(o.cliente.direccion)}` : ""} · ${esc(o.cliente.pago)}</p><ul>${o.items.map(([id, p, n]) => `<li>${n} × ${P[id].nombre} (${P[id].p[p].n})</li>`).join("")}</ul><button class="estado" data-a="listo" data-i="${i}">${o.listo ? "Despachado. Deshacer" : "Marcar despachado"}</button></article>`).join("") : `<p class="vacio">Todavía no hay pedidos. Haga uno de prueba en el catálogo y aparecerá aquí.</p>`)
-      : CATEGORIAS.map(c => `<h2 style="font-size:30px;color:var(--azul);margin:22px 0 8px">${c.nombre}</h2>` + PRODUCTOS.filter(p => p.cat === c.id).map(p => `<div class="pp" id="pp-${p.id}">${dibujo(p.dibujo, p.op)}<b>${p.nombre}</b><button class="sw" role="switch" aria-checked="${hay(p.id)}" data-a="stock" data-id="${p.id}" aria-label="${p.nombre} disponible"><span>${hay(p.id) ? "Hay" : "Agotado"}</span><i></i></button><div class="pre">${p.p.map((x, i) => `<label>${x.n}<input inputmode="numeric" data-precio="${p.id}:${i}" value="${precio(p, i).toLocaleString("es-CO")}"></label>`).join("")}</div></div>`).join("")).join("");
+      : CATEGORIAS.map(c => `<h2 style="font-size:30px;color:var(--azul);margin:22px 0 8px">${c.nombre}</h2>` + PRODUCTOS.filter(p => p.cat === c.id).map(p => `<div class="pp" id="pp-${p.id}">${foto(p, `loading="lazy"`)}<b>${p.nombre}</b><button class="sw" role="switch" aria-checked="${hay(p.id)}" data-a="stock" data-id="${p.id}" aria-label="${p.nombre} disponible"><span>${hay(p.id) ? "Hay" : "Agotado"}</span><i></i></button><div class="pre">${p.p.map((x, i) => `<label>${x.n}<input inputmode="numeric" data-precio="${p.id}:${i}" value="${precio(p, i).toLocaleString("es-CO")}"></label>`).join("")}</div></div>`).join("")).join("");
     app.innerHTML = `<header class="pcab"><div class="ancho"><a href="#">Volver al catálogo</a><h1>Panel del administrador</h1><p>Demo: los cambios solo se guardan en este celular.</p><div class="ptabs"><button data-a="ptab" data-id="pedidos" aria-current="${ptab === "pedidos"}">Pedidos</button><button data-a="ptab" data-id="productos" aria-current="${ptab === "productos"}">Productos y precios</button></div></div></header><main class="ancho" style="padding-top:10px">${cont}</main>`;
     barra.hidden = true;
   }

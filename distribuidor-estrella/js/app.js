@@ -121,7 +121,7 @@
     const num = numero(), t = mensaje(num), c = { ...S.cliente };
     const w = window.open(`https://wa.me/${NEGOCIO.whatsapp}?text=${encodeURIComponent(t)}`, "_blank", "noopener");
     S.pedidos.unshift({ num, fecha: Date.now(), cliente: c, total: total(), listo: false, items: lineas().map(l => [l.p.id, l.i, l.q]) });
-    S.pedidos = S.pedidos.slice(0, 30); S.carro = {}; S.cliente.nota = ""; guardar();
+    S.pedidos = S.pedidos.slice(0, 30); S.carro = {}; S.cliente.nota = ""; q = ""; $("#q").value = ""; guardar();
     abrir(hcab(`Pedido #${num}`) + `<div class="hc"><div class="carga">${carretilla([1, 1, 0].map((x, i) => ({ caja: !!x, color: CATEGORIAS[i].color })), 3, 120, false)}<p><b>Listo para enviar</b></p></div><p>Toque enviar dentro de WhatsApp para terminar. La próxima vez puede repetir este pedido con un toque.</p><button class="pri ancha" data-a="cerrar">Volver al catálogo</button><button class="sec2" data-a="ir-panel">Ver cómo lo recibe el administrador</button></div>`);
     refrescar(); pintarBarra();
   }

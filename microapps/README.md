@@ -35,6 +35,13 @@ El perfil del negocio (nombre, logo, NIT, moneda) se comparte entre todas las mi
 
 Los valores legales de nómina y horas extra (Colombia y Venezuela) están en `src/apps/nomina/app.js` y `src/apps/horas-extras/app.js`, vigentes a octubre de 2026, y cada usuario puede editarlos desde la app.
 
+### Costo de Receta: cómo calcula
+
+- La mano de obra y los servicios del mes se dividen entre las horas de cocina y se reparten según los minutos de cada receta.
+- El punto de equilibrio cubre todos los gastos fijos con la ganancia bruta (precio sin impuesto menos ingredientes e indirectos), así la nómina no se cuenta dos veces.
+- Una preparación base (salsa, masa) se usa como ingrediente de otras recetas; `calc` evita ciclos.
+- Los datos guardados con versiones anteriores se completan al abrir, sin cambiar resultados.
+
 ## Versión «con tu marca» (licencias)
 
 `src/marca.py` genera en minutos la copia personalizada de un cliente: su logo, colores y nombre en todas las pantallas, ícono propio al instalarla, datos guardados aparte de la demo pública, número de licencia en el pie y `noindex` para buscadores.

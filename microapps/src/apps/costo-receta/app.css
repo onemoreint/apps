@@ -1,0 +1,72 @@
+/* En celular cada fila editable se apila para que valor y costo queden a la vista. */
+#items,#gastos,#q-items{--g:8px}
+@media(max-width:640px){
+  table:has(>#items) thead,table:has(>#gastos) thead,table:has(>#q-items) thead{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+  table:has(>#items),table:has(>#gastos),table:has(>#q-items),#items,#gastos,#q-items{display:block}
+  #items tr,#gastos tr,#q-items tr{display:grid;gap:6px var(--g);padding:10px;border-bottom:1px solid var(--line);align-items:end}
+  #items tr:last-child,#gastos tr:last-child,#q-items tr:last-child{border-bottom:0}
+  #items td,#gastos td,#q-items td{border:0;padding:0;min-width:0}
+  #items td .input,#gastos td .input,#q-items td .input{min-height:44px}
+  #items [data-del],#gastos [data-del],#q-items [data-del]{width:44px;min-height:44px}
+  #items tr[data-k]{grid-template-columns:1fr 1.1fr 1.1fr 40px}
+  #items tr[data-k] td:nth-child(1){grid-column:1/4;grid-row:1}
+  #items tr[data-k] td:nth-child(6){grid-column:4;grid-row:1}
+  #items tr[data-k] td:nth-child(4),#items tr[data-k] td:nth-child(5),#q-items td[data-t]{align-self:center;font-weight:600}
+  #gastos tr[data-k]{grid-template-columns:1fr 1fr 44px}
+  #gastos tr[data-k] td:nth-child(1){grid-column:1/3;grid-row:1}
+  #gastos tr[data-k] td:nth-child(4){grid-column:3;grid-row:1}
+  #gastos tr[data-k] td:nth-child(3){grid-column:2/4}
+  #q-items tr[data-k]{grid-template-columns:.8fr 1.1fr 1.2fr}
+  #q-items tr[data-k] td:nth-child(1){grid-column:1/3;grid-row:1}
+  #q-items tr[data-k] td:nth-child(5){grid-column:3;grid-row:1;justify-self:end}
+  #q-items tr[data-k] td:nth-child(2)::before{content:"Cantidad"}
+  #q-items tr[data-k] td:nth-child(3)::before{content:"Precio unidad"}
+  #q-items tr[data-k] td:nth-child(4)::before{content:"Total"}
+  #q-items tr[data-k] td::before{display:block;font-size:.8rem;font-weight:550;color:var(--ink-2);margin-bottom:3px;text-align:left}
+  #q-items td[data-t]::before{text-align:right!important}
+}
+
+/* ---- Aros: la hornilla encendida ----
+   Anillo de puntos de llama + arco. El halo sale del color de la marca, así las copias con licencia lo heredan. */
+:root{--brasa:color-mix(in srgb,var(--accent) 45%,#F0A030);--llama:#F0A030}
+.aro{margin:0;display:grid;align-content:start;justify-items:center;gap:10px;text-align:center;min-width:0;--rc:var(--accent)}
+.aro.mid{--rc:var(--warn)}.aro.bad{--rc:var(--neg)}
+.aro-disco{position:relative;width:104px;aspect-ratio:1;isolation:isolate}
+.aro.grande .aro-disco{width:min(260px,68vw)}
+.aro-disco svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.aro-disco svg circle{fill:none;transform:rotate(-90deg);transform-origin:50px 50px}
+.aro-riel{stroke:color-mix(in srgb,var(--rc) 13%,var(--paper));stroke-width:7}
+.aro-arc{stroke-dasharray:0 200}
+.aro-arc.trazo{stroke:var(--rc);stroke-width:7;stroke-linecap:round}
+.aro-tic{stroke:var(--line-2);stroke-width:3.2;stroke-dasharray:1.6 3.4}
+.aro-tic.on{stroke:var(--brasa)}
+.aro-meta{stroke:var(--ink);stroke-width:1.8;stroke-linecap:round}
+.aro-halo{position:absolute;inset:-3%;border-radius:50%;z-index:-1;opacity:.6;filter:blur(11px);
+  background:conic-gradient(from 0deg,transparent 0 12%,var(--brasa) 34%,var(--llama) 46%,var(--rc) 58%,transparent 80%);
+  -webkit-mask:radial-gradient(closest-side,transparent 62%,#000 72%);mask:radial-gradient(closest-side,transparent 62%,#000 72%);animation:giro 7s linear infinite}
+.aro:not(.grande) .aro-halo{filter:blur(6px);opacity:.5;animation-duration:9s}
+.aro.vacio .aro-halo{opacity:.18}
+@keyframes giro{to{transform:rotate(1turn)}}
+.aro-num{position:absolute;inset:0;display:grid;align-content:center;justify-items:center}
+.aro-num b{font-family:var(--f-head);font-weight:750;font-size:1.4rem;letter-spacing:-.03em;line-height:1;font-variant-numeric:tabular-nums}
+.aro.grande .aro-num b{font-size:clamp(2.6rem,12vw,3.5rem)}
+.aro-num span{font-size:.86rem;color:var(--ink-2);margin-top:4px}
+.aro figcaption{display:grid;justify-items:center;gap:5px;font-size:.88rem}
+.aro figcaption strong{font-weight:650}
+.aro.grande figcaption strong{font-family:var(--f-head);font-size:1.1rem}
+.aro figcaption small{color:var(--ink-2);font-size:.82rem}
+.aros{display:grid;gap:20px 12px;grid-template-columns:repeat(3,minmax(0,1fr))}
+.aros.dos{grid-template-columns:repeat(2,minmax(0,1fr));padding:16px 0 18px;border-top:1.5px dashed var(--line-2)}
+.aro-centro{padding:12px 0 14px}.aro-centro .aro.grande .aro-disco{width:200px}.aro-centro .aro.grande .aro-num b{font-size:2.5rem}
+.pulso{display:grid;gap:26px;padding:26px 18px}
+@media(min-width:820px){.pulso{grid-template-columns:320px 1fr;align-items:center;padding:30px}}
+@media(max-width:480px){.aros:not(.dos) .aro-disco{width:min(88px,100%)}.aros:not(.dos) .aro-num b{font-size:1.2rem}}
+.tips{display:grid}
+.tip{display:grid;grid-template-columns:104px 1fr auto;gap:12px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.tip:first-child{border-top:0;padding-top:0}.tip .pill{justify-self:start}.tip .btn{min-height:44px}
+@media(max-width:640px){.tip{grid-template-columns:1fr auto}.tip p{grid-column:1/-1;grid-row:2}}
+.mini{display:none}
+@media(max-width:899px){.mini:not([hidden]){display:grid;grid-template-columns:1fr 1fr;gap:12px;position:sticky;bottom:calc(10px + env(safe-area-inset-bottom));z-index:20;margin-top:16px;
+  padding:10px 16px;border-radius:14px;background:var(--ink);color:var(--paper);box-shadow:0 10px 26px -10px rgba(23,33,43,.6)}
+  .mini span{display:block;font-size:.8rem;opacity:.8}.mini b{font-family:var(--f-head);font-size:1.15rem}}
+@media print{.aro-halo{display:none}}

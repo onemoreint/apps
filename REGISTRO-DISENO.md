@@ -1,0 +1,7 @@
+# Registro de diseño
+
+Una fila por proyecto, para no repetir colores, letras ni elemento memorable entre clientes.
+
+| Proyecto | Colores | Letras | Composición | Elemento memorable | Fecha |
+|---|---|---|---|---|---|
+| microapps/costo-receta | Panela #7A4B2A, llama #F0A030 | Bricolage Grotesque, Instrument Sans | Resumen con aro principal; edición y tiquete | Hornilla encendida: aro con puntos de llama y halo que gira | 2026-12-29 |

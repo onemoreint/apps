@@ -1,3 +1,12 @@
+<section class="panel" data-panel="res">
+  <div class="card pulso">
+    <div class="pulso-main" id="res-main"></div>
+    <div class="pulso-side"><div class="card-head"><div><h2>Así va tu cocina este mes</h2><p id="res-sub"></p></div></div>
+      <div class="aros" id="res-aros"></div></div>
+  </div>
+  <div class="card" style="margin-top:16px"><div class="card-head"><div><h2>Qué revisar hoy</h2><p>Sale de tus precios, gastos y ventas registradas.</p></div></div><div id="res-tips" class="tips"></div></div>
+</section>
+
 <section class="panel" data-panel="rec">
   <div class="row no-print" style="margin-bottom:16px">
     <select class="input" id="sel-rec" style="max-width:320px" aria-label="Receta"></select>
@@ -11,12 +20,15 @@
         <div class="fields">
           <label class="field" style="grid-column:1/-1"><span>Nombre del plato o producto</span><input class="input" id="r-n"></label>
           <label class="field"><span>Categoría</span><input class="input" id="r-cat" list="dl-cat"><datalist id="dl-cat"></datalist></label>
-          <label class="field"><span>La receta rinde</span><div class="input-group"><input class="input num" id="r-porc" inputmode="decimal"><span class="addon">porciones</span></div></label>
-          <label class="field"><span>Precio de venta actual</span><input class="input num" id="r-precio" inputmode="decimal" placeholder="Opcional"><small class="hint">Con impuesto incluido, como aparece en la carta.</small></label>
+          <label class="field"><span>La receta rinde</span><div class="input-group"><input class="input num" id="r-porc" inputmode="decimal"><span class="addon" id="r-porc-l">porciones</span><select class="input" id="r-rund" aria-label="Unidad de rendimiento" style="border-radius:0 8px 8px 0;border-left:0;width:auto" hidden></select></div></label>
+          <label class="field"><span>Tiempo de trabajo</span><div class="input-group"><input class="input num" id="r-min" inputmode="decimal" placeholder="0"><span class="addon">minutos</span></div><small class="hint" id="r-min-h"></small></label>
+          <label class="field" id="f-mg"><span>Ganancia deseada</span><div class="input-group"><input class="input num" id="r-mg" inputmode="decimal"><span class="addon">%</span></div><small class="hint">Vacío usa la general.</small></label>
+          <label class="field" id="f-precio"><span>Precio de venta actual</span><input class="input num" id="r-precio" inputmode="decimal" placeholder="Opcional"><small class="hint">Con impuesto incluido, como aparece en la carta.</small></label>
+          <label class="check" style="grid-column:1/-1;min-height:40px"><input type="checkbox" id="r-base"><span>Es una preparación base (salsa, masa, relleno) que uso dentro de otras recetas</span></label>
         </div>
       </div>
       <div class="card">
-        <div class="card-head"><div><h2>Ingredientes</h2><p>Cantidades para toda la receta. El costo ya incluye la merma de cada insumo.</p></div></div>
+        <div class="card-head"><div><h2>Ingredientes</h2><p>Cantidades para toda la receta. El costo ya incluye la merma. También puedes agregar tus preparaciones base.</p></div></div>
         <div class="table-wrap"><table class="t t-edit"><thead><tr><th style="min-width:170px">Insumo</th><th class="r" style="width:110px">Cantidad</th><th style="width:96px">Unidad</th><th class="r">Costo</th><th class="r">%</th><th></th></tr></thead><tbody id="items"></tbody></table></div>
         <div class="row" style="margin-top:10px"><button class="btn sm" id="add-item" type="button"></button><button class="btn ghost sm" id="add-ins" type="button">Crear insumo nuevo</button></div>
       </div>
@@ -27,6 +39,7 @@
     <aside class="stack sticky"><div class="ticket" id="ticket"></div>
       <button class="btn no-print" id="btn-ficha" type="button"></button></aside>
   </div>
+  <div class="mini no-print" id="mini"></div>
 </section>
 
 <section class="panel" data-panel="ins">
@@ -37,8 +50,61 @@
   </div>
 </section>
 
+<section class="panel" data-panel="gas">
+  <div class="grid-2">
+    <div class="stack">
+      <div class="card">
+        <div class="card-head"><div><h2>Gastos fijos del mes</h2><p>Lo que pagas aunque no vendas nada. La mano de obra y los servicios se reparten en las recetas según sus minutos.</p></div></div>
+        <div class="table-wrap"><table class="t t-edit"><thead><tr><th style="min-width:150px">Concepto</th><th style="min-width:150px">Tipo</th><th class="r" style="min-width:120px">Valor al mes</th><th></th></tr></thead><tbody id="gastos"></tbody></table></div>
+        <div class="row" style="margin-top:10px"><button class="btn sm" id="add-gasto" type="button"></button></div>
+      </div>
+      <div class="card">
+        <div class="fields">
+          <label class="field"><span>Horas de cocina al mes</span><input class="input num" id="g-horas" inputmode="decimal"><small class="hint">Suma las horas de todo el equipo de cocina.</small></label>
+          <label class="field"><span>Días que abres al mes</span><input class="input num" id="g-dias" inputmode="decimal"></label>
+        </div>
+        <p class="small" id="g-tarifa" style="margin-top:12px"></p>
+      </div>
+      <div class="card"><div class="card-head"><div><h2>En qué se va el gasto</h2></div></div><div class="bars" id="g-bars"></div></div>
+    </div>
+    <aside class="stack sticky"><div class="ticket" id="pe"></div></aside>
+  </div>
+  <div class="card" style="margin-top:20px"><div class="card-head"><div><h2>Equilibrio plato por plato</h2><p>Cuántas unidades tendrías que vender al mes si solo vendieras ese plato.</p></div></div><div id="pe-platos"></div></div>
+</section>
+
+<section class="panel" data-panel="cot">
+  <div class="grid-2">
+    <div class="stack">
+      <div class="card">
+        <div class="card-head" style="flex-wrap:wrap"><div><h2 id="q-tit"></h2><p>El cliente ve productos y precios. Tus costos no salen en el documento.</p></div><button class="btn ghost sm" id="q-nueva" type="button">Empezar otra</button></div>
+        <div class="fields">
+          <label class="field"><span>Cliente</span><input class="input" id="q-cli" autocomplete="off"></label>
+          <label class="field"><span>WhatsApp del cliente</span><input class="input" id="q-tel" inputmode="tel" type="tel" autocomplete="off" placeholder="57 300 000 0000"></label>
+        </div>
+      </div>
+      <div class="card">
+        <div class="card-head"><div><h2>Productos</h2></div></div>
+        <div class="table-wrap"><table class="t t-edit"><thead><tr><th style="min-width:170px">Producto</th><th class="r" style="min-width:80px">Cantidad</th><th class="r" style="min-width:110px">Precio unidad</th><th class="r">Total</th><th></th></tr></thead><tbody id="q-items"></tbody></table></div>
+        <div class="row" style="margin-top:10px"><button class="btn sm" id="q-add" type="button"></button></div>
+      </div>
+      <div class="card"><div class="fields">
+        <label class="field"><span>Descuento</span><div class="input-group"><input class="input num" id="q-desc" inputmode="decimal"><span class="addon">%</span></div></label>
+        <label class="field"><span>Anticipo</span><div class="input-group"><input class="input num" id="q-ant" inputmode="decimal"><span class="addon">%</span></div></label>
+        <label class="field"><span>Válida por</span><div class="input-group"><input class="input num" id="q-val" inputmode="numeric"><span class="addon">días</span></div></label>
+        <label class="field" style="grid-column:1/-1"><span>Condiciones</span><textarea class="input" id="q-notas" rows="3" placeholder="Entrega, forma de pago, lo que incluye."></textarea></label>
+      </div></div>
+    </div>
+    <aside class="stack sticky"><div class="ticket" id="q-ticket"></div>
+      <button class="btn primary no-print" id="q-pdf" type="button"></button>
+      <button class="btn no-print" id="q-wa" type="button"></button>
+      <button class="btn ghost no-print" id="q-logo" type="button"></button></aside>
+  </div>
+  <div class="card" style="margin-top:20px"><div class="card-head"><div><h2>Cotizaciones guardadas</h2></div></div><div id="q-lista"></div></div>
+</section>
+
 <section class="panel" data-panel="menu">
   <div class="kpis" id="menu-kpis" style="margin-bottom:16px"></div>
+  <div class="card" style="margin-bottom:16px"><div class="card-head"><div><h2>Los que más dejan al mes</h2><p>Ganancia bruta por las unidades que vendes.</p></div></div><div class="bars" id="menu-bars"></div></div>
   <div class="card">
     <div class="card-head" style="flex-wrap:wrap"><div><h2>Rentabilidad del menú</h2><p>Escribe cuántas unidades vendes al mes de cada plato para clasificarlos por popularidad y ganancia.</p></div>
       <div class="row no-print"><button class="btn ghost sm" id="btn-csv" type="button"></button><button class="btn sm" id="btn-print" type="button"></button></div></div>
@@ -51,8 +117,10 @@
   <div class="card" style="max-width:820px">
     <div class="card-head"><div><h2>Cómo se calcula el precio sugerido</h2><p>Se aplica a todas las recetas.</p></div></div>
     <div class="fields">
-      <label class="field"><span>Costo de alimentos objetivo</span><div class="input-group"><input class="input num" id="c-fc" inputmode="decimal"><span class="addon">% del precio</span></div><small class="hint">Restaurantes suelen trabajar entre 25% y 35%.</small></label>
-      <label class="field"><span>Costos indirectos</span><div class="input-group"><input class="input num" id="c-ind" inputmode="decimal"><span class="addon">% del costo</span></div><small class="hint">Gas, condimentos, servilletas, desechables.</small></label>
+      <label class="field" style="grid-column:1/-1"><span>Calcular el precio según</span><select class="input" id="c-met"><option value="fc">El costo de alimentos (como en restaurantes)</option><option value="mg">La ganancia que quiero, contando mano de obra y servicios</option></select></label>
+      <label class="field" id="f-cmg"><span>Ganancia deseada</span><div class="input-group"><input class="input num" id="c-mg" inputmode="decimal"><span class="addon">% del precio</span></div><small class="hint">Con 40%, de cada 10.000 sin impuesto te quedan 4.000 para gastos fijos restantes y utilidad.</small></label>
+      <label class="field" id="f-cfc"><span>Costo de alimentos objetivo</span><div class="input-group"><input class="input num" id="c-fc" inputmode="decimal"><span class="addon">% del precio</span></div><small class="hint">Restaurantes suelen trabajar entre 25% y 35%.</small></label>
+      <label class="field"><span>Costos indirectos</span><div class="input-group"><input class="input num" id="c-ind" inputmode="decimal"><span class="addon">% del costo</span></div><small class="hint">Condimentos, servilletas, desechables. El gas y la energía van en «Gastos y equilibrio».</small></label>
       <label class="field"><span>Impuesto en el precio de venta</span><div class="input-group"><input class="input num" id="c-imp" inputmode="decimal"><span class="addon">%</span></div><small class="hint">Colombia: impuesto al consumo 8%. Venezuela: IVA 16%. Pon 0 si no aplica.</small></label>
       <label class="field"><span>Redondear el precio hacia arriba a</span><select class="input" id="c-red"><option value="0">Sin redondeo</option><option value="0.5">0,50</option><option value="1">1</option><option value="50">50</option><option value="100">100</option><option value="500">500</option><option value="1000">1.000</option></select></label>
     </div>

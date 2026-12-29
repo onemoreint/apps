@@ -12,4 +12,4 @@ No hay base de datos ni inicio de sesión: pedidos, precios y agotados se guarda
 
 Antes de abrir al público: autorización del negocio, logo original, fotos, marcas, catálogo y precios reales, horario, zona y costo de domicilio, formas de pago, WhatsApp del negocio, base de datos con acceso para el administrador, revisar los avisos legales de licores y quitar `noindex` y la cinta de propuesta.
 
-Al cambiar archivos, subir la versión en `sw.js`.
+Al cambiar archivos, subir la versión en `sw.js` y los `?v=` de `index.html` y `creditos.html`. Sin eso, quien ya visitó la página puede verla en blanco.

@@ -5,3 +5,4 @@ Una fila por proyecto, para no repetir colores, letras ni elemento memorable ent
 | Proyecto | Colores | Letras | Composición | Elemento memorable | Fecha |
 |---|---|---|---|---|---|
 | microapps/costo-receta | Panela #7A4B2A, llama #F0A030 | Bricolage Grotesque, Instrument Sans | Resumen con aro principal; edición y tiquete | Hornilla encendida: aro con puntos de llama y halo que gira | 2026-12-29 |
+| distribuidor-estrella | Azul #1A2160, amarillo #F7C81C, cartón #E2BC85 | Sofia Sans Extra Condensed, Sofia Sans | Corte diagonal de su tarjeta; surtido en renglones de remisión | Carretilla que se carga de cajas con cada producto | 2026-12-29 |

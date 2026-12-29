@@ -1,0 +1,136 @@
+@font-face{font-family:"Sofia Sans";src:url(../fonts/sofia-sans.woff2) format("woff2");font-weight:100 900;font-display:swap}
+@font-face{font-family:"Sofia XC";src:url(../fonts/sofia-sans-xc.woff2) format("woff2");font-weight:100 900;font-display:swap}
+:root{--azul:#1A2160;--azul2:#2B3590;--amarillo:#F7C81C;--carton:#E2BC85;--fondo:#F3F5FB;--papel:#fff;--linea:#D5DBEA;--texto:#1B2040;--suave:#565E80;--verde:#1C7A4C;--rojo:#B3261E;--r:6px;
+--resorte:linear(0,.009,.035 2.1%,.141,.281 6.7%,.723 12.9%,.938 16.7%,1.017,1.077,1.121,1.149 24.3%,1.163,1.154 29.9%,1.129 32.8%,1.051 39.6%,1.017 43.1%,.991,.977 51%,.974 53.8%,.997 69.8%,1.003 76.9%,1)}
+*{box-sizing:border-box;margin:0}
+html{scroll-padding-top:128px;-webkit-text-size-adjust:100%}
+body{font:400 17px/1.4 "Sofia Sans",system-ui,sans-serif;color:var(--texto);background:var(--fondo);padding-bottom:120px;overflow-x:hidden}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none;touch-action:manipulation}
+:focus-visible{outline:3px solid var(--azul2);outline-offset:2px}
+h1,h2,h3,.num{font-family:"Sofia XC","Arial Narrow",sans-serif;font-weight:800;line-height:1;text-wrap:balance}
+.ancho{max-width:1080px;margin:0 auto;padding:0 16px}
+.cinta{background:var(--amarillo);color:var(--azul);font-size:14px;font-weight:600;text-align:center;padding:6px 12px}
+/* Cabecera: el corte diagonal de su tarjeta */
+.cab{position:relative;background:var(--azul);color:#fff;overflow:hidden}
+.cab::before{content:"";position:absolute;inset:0;background:var(--amarillo);clip-path:polygon(78% 0,100% 0,100% 100%,58% 100%)}
+.cab .ancho{position:relative;padding-top:22px;padding-bottom:20px;min-height:236px}
+.marca{font-size:20px;font-weight:500;line-height:1.1}
+.marca b{display:flex;align-items:center;gap:6px;font:800 58px/.9 "Sofia XC";letter-spacing:-.5px}
+.marca svg{width:30px;height:30px}
+.cab p{max-width:215px;margin-top:12px;font-size:17px;line-height:1.25}
+.cab .carro{position:absolute;right:14px;bottom:0;width:112px}
+.cab .carro svg{display:block;width:100%}
+.buscar{position:sticky;top:0;z-index:5;background:var(--azul);padding:10px 0}
+.buscar label{display:flex;align-items:center;gap:10px;background:#fff;border-radius:var(--r);padding:0 14px;height:50px}
+.buscar svg{width:22px;flex:none;stroke:var(--azul)}
+.buscar input{border:0;outline:0;flex:1;min-width:0;background:none;height:100%}
+.buscar label:focus-within{box-shadow:0 0 0 3px var(--amarillo)}
+.tabs{position:sticky;top:70px;z-index:4;background:var(--fondo);border-bottom:2px solid var(--azul);overflow-x:auto;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs div{display:flex;gap:2px;padding:0 10px;max-width:1080px;margin:auto}
+.tabs button{flex:none;height:50px;padding:0 13px;font-weight:600;white-space:nowrap}
+.tabs button[aria-current=true]{background:var(--azul);color:#fff}
+.sec{padding-top:26px}
+.sec h2{font-size:34px;color:var(--azul)}
+.sec>.ancho>p{color:var(--suave);margin-top:4px}
+.listas{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin-top:14px}
+.listas button{display:flex;align-items:center;gap:8px;text-align:left;background:#fff;border:1.5px solid var(--linea);border-radius:var(--r);padding:8px 10px 8px 6px;min-height:76px;font:700 21px/1 "Sofia XC";color:var(--azul)}
+.listas svg{width:48px;flex:none}
+.repetir{display:flex;align-items:center;gap:12px;width:100%;text-align:left;background:var(--carton);border-radius:var(--r);padding:12px 14px;margin-top:20px;color:var(--azul)}
+.repetir b{display:block;font:800 25px/1 "Sofia XC"}
+.repetir svg{width:34px;flex:none}
+/* Lista de surtido: renglones, como una remisión */
+.prods{list-style:none;padding:0;margin-top:12px;background:#fff;border-top:1.5px solid var(--azul)}
+.prod{display:grid;grid-template-columns:84px 1fr;gap:4px 12px;padding:14px 12px 14px 10px;border-bottom:1px solid var(--linea)}
+.prod>svg{width:84px;height:84px}
+.prod h3{font:600 18px/1.2 "Sofia Sans"}
+.pres{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.pres button{min-height:48px;padding:4px 11px;border:1.5px solid #8089A8;border-radius:var(--r);font-size:15px;font-weight:600;line-height:1.1}
+.pres button[aria-pressed=true]{background:var(--azul);border-color:var(--azul);color:#fff}
+.pie{grid-column:1/-1;display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:4px}
+.precio{font-size:32px;color:var(--azul)}
+.cu{font-size:15px;color:var(--suave)}
+.ahorro{color:var(--verde);font-weight:700}
+.mas{background:var(--amarillo);color:var(--azul);font-weight:700;border-radius:var(--r);height:48px;padding:0 20px;transition:transform .12s}
+.mas:active,.pri:active{transform:scale(.96)}
+.cant{display:flex;align-items:center;background:var(--azul);color:#fff;border-radius:var(--r);height:48px}
+.cant button{width:48px;height:48px;font-size:26px;line-height:1}
+.cant output{min-width:26px;text-align:center;font:800 25px/1 "Sofia XC"}
+.agotado>svg,.agotado h3{opacity:.45}
+.noh{background:#E4E7F0;color:var(--suave);font-weight:700;border-radius:var(--r);height:48px;padding:12px 16px}
+.legal{font-size:15px;color:var(--suave);padding:12px 16px 0}
+.vacio{padding:40px 16px;text-align:center}
+footer{margin-top:40px;padding:26px 16px;background:var(--azul);color:#fff;text-align:center}
+footer a{color:var(--amarillo);font-weight:700;display:inline-block;padding:13px 8px}
+/* Barra con la carretilla */
+#barra{position:fixed;left:0;right:0;bottom:0;z-index:10;background:var(--azul);color:#fff;padding:10px 14px calc(10px + env(safe-area-inset-bottom));box-shadow:0 -2px 0 var(--amarillo)}
+#barra .in{max-width:1050px;margin:auto;display:flex;align-items:center;gap:10px;height:54px}
+#barra .carro{align-self:flex-end;width:74px;height:54px;position:relative;flex:none}
+#barra .carro svg{position:absolute;bottom:-6px;left:-4px;width:74px;filter:drop-shadow(0 1px 0 rgba(26,33,96,.6))}
+#barra .tot{flex:1;line-height:1.1;font-size:15px}
+#barra .tot b{display:block;font:800 30px/1 "Sofia XC"}
+.nuevo{animation:caer .75s var(--resorte) both}
+@keyframes caer{from{transform:translateY(-70px);opacity:0}25%{opacity:1}to{transform:none;opacity:1}}
+.pri{background:var(--amarillo);color:var(--azul);font-weight:800;border-radius:var(--r);min-height:52px;padding:0 20px;font-size:18px;transition:transform .12s}
+.pri.ancha{width:100%}
+.sec2{min-height:50px;font-weight:700;color:var(--azul2);width:100%;text-decoration:underline;text-underline-offset:3px}
+/* Hoja de pedido */
+dialog{border:0;padding:0;color:inherit}
+dialog::backdrop{background:rgba(16,20,60,.6)}
+.hoja{width:100%;max-width:560px;height:100dvh;max-height:100dvh;margin:auto 0 0 auto;background:#fff}
+.hoja[open]{animation:sube .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes sube{from{transform:translateY(60px);opacity:0}}
+.hcab{position:sticky;top:0;z-index:3;background:var(--azul);color:#fff;display:flex;align-items:center;justify-content:space-between;padding:8px 6px 8px 16px}
+.hcab h2{font-size:30px}
+.hcab button{width:50px;height:50px;font-size:30px;line-height:1}
+.hc{padding:16px 16px 28px}
+.carga{display:flex;align-items:flex-end;gap:16px;border-bottom:4px solid var(--azul);margin-bottom:8px}
+.carga svg{width:130px;flex:none;margin-bottom:-2px}
+.carga p{padding-bottom:16px}
+.carga b{display:block;font:800 44px/.95 "Sofia XC";color:var(--azul)}
+.lin{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--linea)}
+.lin small{display:block;color:var(--suave);font-size:15px}
+.lin .num{font-size:24px;color:var(--azul)}
+.campo{display:block;margin-top:16px;font-weight:700}
+.campo input,.campo textarea{display:block;width:100%;margin-top:6px;border:1.5px solid #8089A8;border-radius:var(--r);padding:12px;font-weight:400;min-height:50px;background:#fff}
+.err{color:var(--rojo);font-size:15px;font-weight:600}
+.op{border:0;padding:0;margin-top:16px}.op legend{font-weight:700;margin-bottom:6px;padding:0}
+.op div{display:flex;flex-wrap:wrap;gap:8px}
+.op label{position:relative}
+.op input{position:absolute;opacity:0;inset:0;width:100%;height:100%;cursor:pointer}
+.op span{display:grid;place-items:center;min-height:50px;padding:0 16px;border:1.5px solid #8089A8;border-radius:var(--r);font-weight:600}
+.op input:checked+span{background:var(--azul);color:#fff;border-color:var(--azul)}
+.op input:focus-visible+span{outline:3px solid var(--azul2);outline-offset:2px}
+.hc>.pri{margin-top:22px}
+.nota{color:var(--suave);font-size:15px;margin-top:10px}
+.chat{background:#E6E0D6;border-radius:var(--r);padding:18px 12px;margin:14px 0}
+.chat pre{font:400 16px/1.42 "Sofia Sans";white-space:pre-wrap;overflow-wrap:anywhere;background:#fff;border-radius:3px 12px 12px 12px;padding:12px 14px;max-width:94%;box-shadow:0 1px 1px rgba(0,0,0,.12)}
+.aviso{margin:auto;width:min(92vw,380px);border-radius:var(--r);padding:24px 20px;text-align:center}
+.aviso h2{font-size:34px;color:var(--azul);margin-bottom:8px}.aviso p{margin-bottom:18px}
+#toast{position:fixed;left:50%;bottom:100px;transform:translate(-50%,20px);background:var(--texto);color:#fff;border-radius:var(--r);padding:12px 18px;opacity:0;pointer-events:none;transition:.25s;z-index:20;width:max-content;max-width:88vw}
+#toast.ver{opacity:1;transform:translate(-50%,0)}
+/* Panel */
+.pcab{background:var(--azul);color:#fff;padding:18px 0 0}
+.pcab h1{font-size:38px}
+.pcab a{color:var(--amarillo);font-weight:700;display:inline-block;padding:12px 0}
+.ptabs{display:flex;gap:2px;margin-top:4px}
+.ptabs button{height:52px;padding:0 18px;color:#fff;font-weight:700}
+.ptabs button[aria-current=true]{background:var(--fondo);color:var(--azul)}
+.ped{background:#fff;border-left:6px solid var(--amarillo);padding:14px;margin-top:14px}
+.ped h3{font-size:27px;color:var(--azul);display:flex;justify-content:space-between}
+.ped ul{padding-left:18px;margin:8px 0}
+.estado{min-height:48px;border:1.5px solid var(--azul);border-radius:var(--r);padding:0 16px;font-weight:700;color:var(--azul)}
+.ped.listo{border-color:var(--verde)}
+.pp{display:grid;grid-template-columns:52px 1fr auto;align-items:center;gap:6px 12px;padding:12px;background:#fff;border-bottom:1px solid var(--linea)}
+.pp svg{width:52px}
+.pp .pre{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.pp .pre label{font-size:14px;color:var(--suave)}
+.pp .pre input{width:100%;height:48px;border:1.5px solid #8089A8;border-radius:var(--r);padding:0 10px;color:var(--texto);font-weight:600;font-size:17px}
+.sw{display:flex;align-items:center;gap:8px;min-height:48px;font-weight:700;font-size:15px}
+.sw i{width:50px;height:28px;border-radius:14px;background:#8089A8;position:relative;transition:background .2s}
+.sw i::after{content:"";position:absolute;width:22px;height:22px;border-radius:50%;background:#fff;top:3px;left:3px;transition:transform .35s var(--resorte)}
+.sw[aria-checked=true] i{background:var(--verde)}.sw[aria-checked=true] i::after{transform:translateX(22px)}
+@media(min-width:800px){.cab .ancho{min-height:270px}.cab .carro{width:140px;right:60px}.marca b{font-size:84px}.marca svg{width:44px;height:44px}.cab p{max-width:380px;font-size:20px}.listas{grid-template-columns:repeat(4,1fr)}.prods{display:grid;grid-template-columns:1fr 1fr}.prod{border-right:1px solid var(--linea)}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+.campo input,.campo textarea{scroll-margin-top:120px}

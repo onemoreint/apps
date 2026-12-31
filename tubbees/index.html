@@ -282,7 +282,9 @@ img{display:block;width:100%;height:auto;-webkit-user-drag:none}position:relativ
 @media (max-width:560px){.ventana{margin:auto 0 0;width:100%;border-radius:var(--r-g) var(--r-g) 0 0}}
 
 /* ===== VIDEO (solo aparece si CONFIG.video tiene un archivo) ===== */
-.video-sec{padding-top:64px}
+.video-sec{padding-top:56px}
+.video-sec__ir{display:inline-flex;align-items:center;min-height:48px;margin-top:10px;color:var(--profundo);font-weight:600;text-decoration:underline;text-underline-offset:4px}
+@media (min-width:860px){.video-sec{display:grid;grid-template-columns:1fr 1fr;gap:48px;align-items:center}.video-sec__txt{justify-self:end;max-width:380px}.video-sec video{margin:0!important;max-width:330px!important}}
 .video-sec video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:contain;max-width:420px;max-height:78vh;margin:22px auto 0;border-radius:var(--r-g);background:var(--tinta)}
 
 /* ===== 8. PASOS ===== */
@@ -413,6 +415,13 @@ img{display:block;width:100%;height:auto;-webkit-user-drag:none}position:relativ
 
 <div class="cinta" aria-hidden="true"><div id="cinta"></div></div>
 
+<!-- ===== VIDEO: se oculta si CONFIG.video está vacío ===== -->
+<section class="marco video-sec" id="video-sec" aria-labelledby="t-video" hidden>
+  <div class="video-sec__txt"><h2 id="t-video">Míralos de cerca</h2>
+    <p class="intro">Los 13 aromas en 15 segundos. Toca el parlante para oír la música.</p>
+    <a class="video-sec__ir" href="#t-aromas">Elegir mis aromas</a></div>
+</section>
+
 <div class="marco compra">
   <div class="compra__col">
 
@@ -474,11 +483,6 @@ img{display:block;width:100%;height:auto;-webkit-user-drag:none}position:relativ
     <p class="oculto" id="aviso" aria-live="polite"></p>
   </section>
 </div>
-
-<!-- ===== VIDEO: oculto hasta que pongas el archivo en CONFIG.video ===== -->
-<section class="marco video-sec" id="video-sec" aria-labelledby="t-video" hidden>
-  <h2 id="t-video">Míralos de cerca</h2>
-</section>
 
 <!-- ===== CÓMO PEDIR ===== -->
 <section class="marco pasos-sec" aria-labelledby="t-pasos">
@@ -1075,6 +1079,16 @@ function ponerVideo() {
   v.setAttribute("aria-label", "Video de los perfumes TUBBEES");
   $("#video-sec").append(v);
   $("#video-sec").hidden = false;
+  /* Arranca en silencio al verse y se pausa al salir. Si el cliente lo pausa, se respeta. */
+  if (quieto || !("IntersectionObserver" in window)) return;
+  v.muted = true; v.loop = true;
+  let auto = false, parado = false;
+  v.addEventListener("pause", () => { if (!auto && !v.ended) parado = true; auto = false; });
+  v.addEventListener("play", () => { parado = false; });
+  new IntersectionObserver(([x]) => {
+    if (x.isIntersecting) { if (!parado && v.paused) v.play().catch(() => {}); }
+    else if (!v.paused) { auto = true; v.pause(); }
+  }, { threshold: .4 }).observe(v);
 }
 
 /* ===== EVENTOS ===== */

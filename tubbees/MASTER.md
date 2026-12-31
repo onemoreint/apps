@@ -26,3 +26,4 @@ En `index.html`, objeto `CONFIG`: WhatsApp, `precioUnidad`, `abonoPorcentaje`, `
 - 2026-12-31: cuenta de ahorros Bancolombia con botón de copiar en el pago (CONFIG.pagos, campo ahorros).
 - 2026-12-31: precio corregido a $67.500 por perfume; Dúo $135.000 y Trío $202.500 (unidades x precio).
 - 2026-12-31: video propio de 15 s (tubbees.mp4) en Míralos de cerca. Lleva escrito el precio, el WhatsApp y el 50%: si cambian, hay que rehacerlo.
+- 2026-12-31: el video sube debajo del inicio; arranca solo en silencio al verse y se pausa al salir.

@@ -568,7 +568,7 @@ const CONFIG = {
      en PAGOS_QR (al final del archivo): el QR lleva la llave por dentro. */
   pagos: [
     { banco: "Nequi",       qr: "nequi",       titular: "Jaqueline Cataño", numero: "3126387467", llave: "@3126387467" },
-    { banco: "Bancolombia", qr: "bancolombia", titular: "Jaqueline Cataño", llave: "@jaquelinec1587" }
+    { banco: "Bancolombia", qr: "bancolombia", titular: "Jaqueline Cataño", ahorros: "34465534488", llave: "@jaquelinec1587" }
   ],
   kitsActivos: false,           // true = vuelve a mostrar “Quiero venderlos” y los kits
   maximoPorAroma: 50,
@@ -1024,7 +1024,7 @@ function dibujarPago() {
   $$("#pago-bancos button").forEach((b, i) => b.setAttribute("aria-pressed", i === banco));
   $("#pago-qr").innerHTML = `<svg viewBox="0 0 ${lado} ${lado}" width="272" height="272" role="img" aria-label="Código QR Bre-B de ${p.banco} a nombre de ${p.titular}" shape-rendering="crispEdges"><path fill="#43102A" transform="translate(${m} ${m})" d="${q.d}"/></svg>`;
   const fila = (t, v, copia) => `<div><dt>${t}</dt><dd>${v}</dd>${copia ? `<button type="button" class="copiar" data-copia="${copia}" aria-label="Copiar ${t}">Copiar</button>` : ""}</div>`;
-  $("#pago-datos").innerHTML = (p.numero ? fila("Número Nequi", p.numero.replace(/(\d{3})(\d{3})(\d+)/, "$1 $2 $3"), p.numero) : "") + fila("Llave Bre-B", p.llave, p.llave) + fila("A nombre de", p.titular);
+  $("#pago-datos").innerHTML = (p.numero ? fila("Número Nequi", p.numero.replace(/(\d{3})(\d{3})(\d+)/, "$1 $2 $3"), p.numero) : "") + (p.ahorros ? fila("Cuenta de ahorros Bancolombia", p.ahorros.replace(/(\d{3})(\d{6})(\d{2})/, "$1-$2-$3"), p.ahorros) : "") + fila("Llave Bre-B", p.llave, p.llave) + fila("A nombre de", p.titular);
 }
 async function copiar(texto) {
   try { await navigator.clipboard.writeText(texto); return true; } catch (e) {}

@@ -8,7 +8,7 @@ Baloo 2 (titulares), Poppins (texto).
 ## Formas e iconos
 La mancha irregular de las etiquetas TUBBEES; radios de 28 px; iconos SVG.
 ## Composición
-Carrusel giratorio con los ocho perfumes; catálogo y packs junto a una caja de regalo que resume el pedido.
+Carrusel giratorio con los trece perfumes; catálogo y packs junto a una caja de regalo que resume el pedido.
 ## Elemento memorable
 La caja de regalo que se llena con los frascos elegidos.
 ## Diales
@@ -19,3 +19,4 @@ No prometer envío gratis, contraentrega, duración en horas, originalidad certi
 En `index.html`, objeto `CONFIG`: WhatsApp, `precioUnidad` (los packs se calculan solos), aromas y `video`. Si cambia el precio, actualizar también título, descripciones y `portada.jpg`.
 ## Cambios
 - 2026-12-31: primera publicación. Precio $67.500 por unidad.
+- 2026-12-31: catálogo de 8 a 13 aromas (nuevos: Dreamy Treats, Lychee Lush, Cookies & Cream, Cherry Luxe, Chocolate Fudge) y fotos nuevas en todos.

@@ -22,3 +22,4 @@ En `index.html`, objeto `CONFIG`: WhatsApp, `precioUnidad`, `abonoPorcentaje`, `
 - 2026-12-31: catálogo de 8 a 13 aromas (nuevos: Dreamy Treats, Lychee Lush, Cookies & Cream, Cherry Luxe, Chocolate Fudge) y fotos nuevas en todos.
 - 2026-12-31: venta por encargo con anticipo de $25.000 por perfume; precio $49.900, Dúo $94.900, Trío $139.900; kits de emprendedor ocultos.
 - 2026-12-31: el abono pasa a ser el 50% del total; el otro 50% se paga al recibir.
+- 2026-12-31: pago del abono dentro del pedido, con QR Bre-B de Nequi y Bancolombia (CONFIG.pagos y PAGOS_QR). Si cambia una llave, hay que cambiar también su QR.

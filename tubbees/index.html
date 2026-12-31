@@ -6,7 +6,7 @@
 
 <!-- ===== SEO ===== -->
 <title>Perfumes TUBBEES 50 ml en Colombia | COP 49.900 por WhatsApp</title>
-<meta name="description" content="Perfumes TUBBEES Eau de Parfum de 50 ml a COP 49.900. 13 aromas dulces por encargo para Reyes, cumpleaños y San Valentín. Separa con $25.000 por WhatsApp.">
+<meta name="description" content="Perfumes TUBBEES Eau de Parfum de 50 ml a COP 49.900. 13 aromas dulces por encargo para Reyes, cumpleaños y San Valentín. Separa con el 50% por WhatsApp.">
 <meta name="theme-color" content="#C2185B">
 
 <!-- ===== OPEN GRAPH ===== -->
@@ -360,7 +360,7 @@ img{display:block;width:100%;height:auto;-webkit-user-drag:none}position:relativ
 
   <div class="marco hero__in">
     <div class="hero__txt">
-      <p class="insignia"><svg aria-hidden="true"><use href="#i-estrella"/></svg>Separa con <span data-anticipo>$25.000</span></p>
+      <p class="insignia"><svg aria-hidden="true"><use href="#i-estrella"/></svg>Separa con el&nbsp;<span data-abono>50%</span></p>
       <h1><span>¡Empieza el año </span><span>oliendo rico con </span><span class="marca">TUBBEES!</span></h1>
       <p class="hero__sub">Perfumes dulces y llamativos de 50 ml, ideales para regalar o darte un gusto</p>
       <p class="precio">COP <span data-precio>49.900</span> <small>c/u</small></p>
@@ -441,7 +441,7 @@ img{display:block;width:100%;height:auto;-webkit-user-drag:none}position:relativ
   <h2 id="t-pasos">Así de fácil es pedir</h2>
   <ol class="pasos">
     <li><h3>Elige tus aromas</h3><p>Suma unidades sueltas o escoge un pack.</p></li>
-    <li><h3>Confirma y separa</h3><p>Tu pedido llega a WhatsApp. Te confirmamos aromas y fecha de entrega, y lo separas con <span data-anticipo>$25.000</span> por perfume.</p></li>
+    <li><h3>Confirma y separa</h3><p>Tu pedido llega a WhatsApp. Te confirmamos aromas y fecha de entrega, y lo separas con el <span data-abono>50%</span>.</p></li>
     <li><h3>Recibe y paga el saldo</h3><p>Pagas el resto cuando lo tengas en tus manos.</p></li>
   </ol>
 </section>
@@ -452,8 +452,8 @@ img{display:block;width:100%;height:auto;-webkit-user-drag:none}position:relativ
   <details><summary>¿De qué tamaño son?</summary><p>Todos vienen en presentación de 50 ml, Eau de Parfum.</p></details>
   <details><summary>¿Cómo elijo mi aroma?</summary><p>Si te gusta lo cremoso, mira Strawberry Cheesecake, Pistachio Kunafa, Cookies &amp; Cream o Unicorn Vanilla. Si prefieres algo frutal, Bubble Gum, Tropical Island, Pink Sugar, Lychee Lush o Cherry Luxe. Para algo bien dulce, Cotton Candy, Candy Pop, Dreamy Treats o Chocolate Fudge. ¿Es un regalo? Cuéntanos por WhatsApp cómo es la persona y te orientamos.</p></details>
   <details><summary>¿Hacen envíos a mi ciudad?</summary><p>Escríbenos tu ciudad por WhatsApp. Según el destino te confirmamos si llegamos, cuánto cuesta el envío y el tiempo de entrega. El envío no está incluido en el precio.</p></details>
-  <details><summary>¿Cómo separo mi pedido?</summary><p>Primero te confirmamos por WhatsApp los aromas y la fecha de entrega. Después lo separas con <span data-anticipo>$25.000</span> por perfume y pagas el saldo al recibir. El envío se paga aparte.</p></details>
-  <details><summary>¿Por qué es por encargo?</summary><p>Traemos tu perfume cuando lo separas. Si no podemos entregártelo, te devolvemos el anticipo completo.</p></details>
+  <details><summary>¿Cómo separo mi pedido?</summary><p>Primero te confirmamos por WhatsApp los aromas y la fecha de entrega. Después lo separas con el <span data-abono>50%</span> y pagas el resto al recibir. El envío se paga aparte.</p></details>
+  <details><summary>¿Por qué es por encargo?</summary><p>Traemos tu perfume cuando lo separas. Si no podemos entregártelo, te devolvemos el abono completo.</p></details>
   <details data-kits><summary>¿Cómo funciona el kit emprendedor?</summary><p>Escoges un kit de 3, 6 u 8 unidades y los aromas que quieres llevar. Revende a tu ritmo y define tu precio según tu mercado.</p></details>
   <details><summary>¿Todos los aromas están disponibles?</summary><p>La disponibilidad cambia. Te la confirmamos por WhatsApp antes de cerrar tu pedido.</p></details>
 </div></section>
@@ -519,7 +519,7 @@ const CONFIG = {
   whatsapp: "573022917846",
   video: "",                    // ejemplo: "tubbees.mp4" (súbelo junto a este archivo). Vacío = no se muestra
   precioUnidad: 49900,
-  anticipoPorUnidad: 25000,     // con esto el cliente separa cada perfume
+  abonoPorcentaje: 50,          // parte del total que el cliente paga para separar
   kitsActivos: false,           // true = vuelve a mostrar “Quiero venderlos” y los kits
   maximoPorAroma: 50,
 
@@ -572,6 +572,7 @@ Object.values(CONFIG.packs).forEach(g => g.lista.forEach(p => { p.precio ??= p.u
 const $ = s => document.querySelector(s);
 const $$ = s => [...document.querySelectorAll(s)];
 const miles = n => String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ".");
+const abonoDe = total => Math.round(total * CONFIG.abonoPorcentaje / 100);
 const pesos = n => "$" + miles(n);
 const plural = (n, uno, varios) => n + " " + (n === 1 ? uno : varios);
 const quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -728,9 +729,9 @@ function actualizar(nuevo = -1) {
   $("#vaciar").hidden = !c.unidades;
 
   // Totales y enlaces
-  const anticipo = c.unidades * CONFIG.anticipoPorUnidad;
+  const abono = abonoDe(c.total);
   $("#separa").hidden = !c.unidades;
-  $("#separa").textContent = $("#recibo-separa").textContent = `Separas con ${pesos(anticipo)} y pagas ${pesos(c.total - anticipo)} al recibir.`;
+  $("#separa").textContent = $("#recibo-separa").textContent = `Abonas ${pesos(abono)} (${CONFIG.abonoPorcentaje}%) y pagas ${pesos(c.total - abono)} al recibir.`;
   const mejor = packMejor(c);
   $("#ahorro").hidden = !mejor;
   if (mejor) $("#ahorro span").textContent = `Con el ${mejor.nombre} pagas ${pesos(mejor.precio + (c.unidades - mejor.unidades) * CONFIG.precioUnidad)}.`;
@@ -926,7 +927,7 @@ function mensajePedido(d) {
   CONFIG.aromas.forEach((a, i) => { if (estado.cantidades[i]) l.push(`• ${estado.cantidades[i]} ${a.nombre}`); });
   if (c.extras) l.push(`${plural(c.extras, "unidad adicional", "unidades adicionales")}: ${pesos(c.extras * CONFIG.precioUnidad)}`);
   if (c.faltan) l.push(`(${c.faltan === 1 ? "Falta" : "Faltan"} ${plural(c.faltan, "aroma", "aromas")} por elegir)`);
-  l.push("", `*Total: ${pesos(c.total)}* (${plural(c.unidades, "perfume", "perfumes")}, envío por confirmar)`, `Anticipo: ${pesos(c.unidades * CONFIG.anticipoPorUnidad)} · Saldo al recibir: ${pesos(c.total - c.unidades * CONFIG.anticipoPorUnidad)}`, "", `Nombre: ${d.nombre}`, `Ciudad: ${d.ciudad}`);
+  l.push("", `*Total: ${pesos(c.total)}* (${plural(c.unidades, "perfume", "perfumes")}, envío por confirmar)`, `Abono ${CONFIG.abonoPorcentaje}%: ${pesos(abonoDe(c.total))} · Al recibir: ${pesos(c.total - abonoDe(c.total))}`, "", `Nombre: ${d.nombre}`, `Ciudad: ${d.ciudad}`);
   if (d.direccion) l.push(`Dirección: ${d.direccion}`);
   if (d.regalo) l.push("Es para regalo: sí");
   if (estado.audiencia === "emprendedor") l.push("Compra para revender: sí");
@@ -1035,7 +1036,7 @@ else $("#fija").classList.remove("escondida");
 /* ===== INICIO ===== */
 function iniciar() {
   $$("[data-kits]").forEach(e => e.hidden = !CONFIG.kitsActivos);
-  $$("[data-anticipo]").forEach(e => e.textContent = pesos(CONFIG.anticipoPorUnidad));
+  $$("[data-abono]").forEach(e => e.textContent = CONFIG.abonoPorcentaje + "%");
   $$("[data-precio]").forEach(e => e.textContent = miles(CONFIG.precioUnidad));
   dibujarFotos();
   dibujarAromas();

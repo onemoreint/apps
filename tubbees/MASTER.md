@@ -16,8 +16,9 @@ Variedad 8, movimiento 8, densidad 4.
 ## Lo que aquí no se hace
 No prometer envío gratis, contraentrega, duración en horas, originalidad certificada ni ganancias. No mostrar costos ni márgenes.
 ## Cómo editar
-En `index.html`, objeto `CONFIG`: WhatsApp, `precioUnidad`, `anticipoPorUnidad`, `kitsActivos` (true muestra “Quiero venderlos”), precio especial de cada pack, aromas y `video`. Si cambia el precio o el anticipo, actualizar también título, descripciones y `portada.jpg`.
+En `index.html`, objeto `CONFIG`: WhatsApp, `precioUnidad`, `abonoPorcentaje`, `kitsActivos` (true muestra “Quiero venderlos”), precio especial de cada pack, aromas y `video`. Si cambia el precio o el abono, actualizar también título, descripciones y `portada.jpg`.
 ## Cambios
 - 2026-12-31: primera publicación. Precio $67.500 por unidad.
 - 2026-12-31: catálogo de 8 a 13 aromas (nuevos: Dreamy Treats, Lychee Lush, Cookies & Cream, Cherry Luxe, Chocolate Fudge) y fotos nuevas en todos.
 - 2026-12-31: venta por encargo con anticipo de $25.000 por perfume; precio $49.900, Dúo $94.900, Trío $139.900; kits de emprendedor ocultos.
+- 2026-12-31: el abono pasa a ser el 50% del total; el otro 50% se paga al recibir.

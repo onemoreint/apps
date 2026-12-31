@@ -283,7 +283,7 @@ img{display:block;width:100%;height:auto;-webkit-user-drag:none}position:relativ
 
 /* ===== VIDEO (solo aparece si CONFIG.video tiene un archivo) ===== */
 .video-sec{padding-top:64px}
-.video-sec video{display:block;width:100%;max-width:420px;max-height:78vh;margin:22px auto 0;border-radius:var(--r-g);background:var(--tinta)}
+.video-sec video{display:block;width:100%;height:auto;aspect-ratio:9/16;object-fit:contain;max-width:420px;max-height:78vh;margin:22px auto 0;border-radius:var(--r-g);background:var(--tinta)}
 
 /* ===== 8. PASOS ===== */
 .pasos-sec,.faq{padding-top:64px}
@@ -561,7 +561,7 @@ img{display:block;width:100%;height:auto;-webkit-user-drag:none}position:relativ
    ================================================================== */
 const CONFIG = {
   whatsapp: "573022917846",
-  video: "",                    // ejemplo: "tubbees.mp4" (súbelo junto a este archivo). Vacío = no se muestra
+  video: "tubbees.mp4",                    // archivo junto a esta página; su portada se llama igual con "-portada.jpg". Vacío = no se muestra
   precioUnidad: 67500,
   abonoPorcentaje: 50,          // parte del total que el cliente paga para separar
   /* Cuentas para el abono. Si cambias una llave, cambia también su QR
@@ -1071,7 +1071,7 @@ function prepararPago() {
 function ponerVideo() {
   if (!CONFIG.video) return;
   const v = document.createElement("video");
-  Object.assign(v, { src: CONFIG.video, controls: true, playsInline: true, preload: "metadata" });
+  Object.assign(v, { src: CONFIG.video, poster: CONFIG.video.replace(/\.\w+$/, "-portada.jpg"), width: 720, height: 1280, controls: true, playsInline: true, preload: "metadata" });
   v.setAttribute("aria-label", "Video de los perfumes TUBBEES");
   $("#video-sec").append(v);
   $("#video-sec").hidden = false;

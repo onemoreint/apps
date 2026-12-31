@@ -1,0 +1,21 @@
+# MASTER — TUBBEES
+## Ficha
+Landing de venta por WhatsApp de perfumes TUBBEES (Eau de Parfum, 50 ml), al público y a emprendedores en Colombia. Acción única: pedir por WhatsApp.
+## Colores
+Fucsia #E91E63, rosa intenso #D81B60 (botones), rosa claro #FFF0F6 (fondo), dorado #D4AF37 (insignias), ciruela #43102A (texto). Cada aroma usa el color de mancha de su empaque.
+## Letras
+Baloo 2 (titulares), Poppins (texto).
+## Formas e iconos
+La mancha irregular de las etiquetas TUBBEES; radios de 28 px; iconos SVG.
+## Composición
+Carrusel giratorio con los ocho perfumes; catálogo y packs junto a una caja de regalo que resume el pedido.
+## Elemento memorable
+La caja de regalo que se llena con los frascos elegidos.
+## Diales
+Variedad 8, movimiento 8, densidad 4.
+## Lo que aquí no se hace
+No prometer envío gratis, contraentrega, duración en horas, originalidad certificada ni ganancias. No mostrar costos ni márgenes.
+## Cómo editar
+En `index.html`, objeto `CONFIG`: WhatsApp, `precioUnidad` (los packs se calculan solos), aromas y `video`. Si cambia el precio, actualizar también título, descripciones y `portada.jpg`.
+## Cambios
+- 2026-12-31: primera publicación. Precio $67.500 por unidad.

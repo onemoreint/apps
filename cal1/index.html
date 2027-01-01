@@ -135,7 +135,46 @@ footer{padding:var(--s-32) var(--margin) calc(var(--s-48)*3);text-align:center;f
 @media(hover:hover){.btn:hover,.dock:hover .go{filter:brightness(1.08)}.btn-ghost:hover,.btn-red:hover,.x:hover{background:var(--rule)}}
 @media(prefers-contrast:more){:root{--slate:#2B3446;--edge:#111D47;--rule:#758096;--teal:#004E59;--veil:rgba(255,255,255,.28)}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
-@media print{body,html{background:#fff}.header{padding:0;background:none;color:#111}.header-fx,.dock,.toast,.p5,.no-print,.col{display:none!important}.page{display:block;margin:0}.card{box-shadow:none}.total-box{background:none;color:#111;border:1px solid #111}.total-box strong,.total-box .detail,.subtitle{color:#111}}
+
+/* ===== Efectos tipo cal (U-MUVO): resplandor, ganancia, medidor y cifras vivas ===== */
+.header{background:linear-gradient(160deg,var(--deep) 0,var(--navy) 55%,#1B2A66 100%)}
+.header::before{content:"";position:absolute;inset:-40% -20%;z-index:-1;background:radial-gradient(38% 42% at 22% 30%,rgba(28,195,214,.5),transparent 70%),radial-gradient(34% 40% at 82% 18%,rgba(0,112,127,.55),transparent 70%),radial-gradient(30% 36% at 68% 88%,rgba(28,195,214,.28),transparent 70%);filter:blur(28px);animation:aurora 14s ease-in-out infinite alternate}
+.header::after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(rgba(10,18,48,.25),transparent 45%,rgba(10,18,48,.45))}
+.header .pad{position:relative;z-index:1}
+.header h1{letter-spacing:.01em;text-shadow:0 2px 24px rgba(28,195,214,.45)}
+.region-btn{display:inline-flex;align-items:center;justify-content:center;gap:var(--s-8)}
+.region-btn .flag{font-size:1.15rem;line-height:1}
+.region-btn.active{box-shadow:0 6px 18px rgba(10,18,48,.35)}
+@keyframes aurora{from{transform:translate3d(-3%,-2%,0) scale(1)}to{transform:translate3d(3%,3%,0) scale(1.12)}}
+body.js-reveal .card{opacity:0;transform:translateY(18px)}
+body.js-reveal .card.in{opacity:1;transform:none;transition:opacity var(--slow) var(--out),transform var(--slow) var(--out)}
+.tile{transition:transform var(--fast) var(--out),box-shadow var(--fast)}
+.tile:focus-within{box-shadow:0 0 0 3px var(--teal)}
+.tile.gain-tile{background:var(--navy);color:var(--on-dark)}
+.tile.gain-tile strong{color:var(--cyan)}
+.selected-title.swap{animation:swap var(--slow) var(--spring)}
+@keyframes swap{from{opacity:0;transform:translateY(10px) scale(.98)}}
+#addBtn{position:relative;overflow:hidden}
+#addBtn::after{content:"";position:absolute;inset:0;background:linear-gradient(105deg,transparent 35%,rgba(255,255,255,.55) 50%,transparent 65%);transform:translateX(-120%);animation:shine 3.6s ease-in-out infinite;pointer-events:none}
+@keyframes shine{0%,55%{transform:translateX(-120%)}85%,100%{transform:translateX(120%)}}
+.total-box{background:linear-gradient(150deg,var(--deep),var(--navy) 60%,#1B2A66);box-shadow:0 14px 34px rgba(17,29,71,.35),inset 0 0 0 1px rgba(28,195,214,.35)}
+.qv-meter{position:relative;flex:1 1 100%;height:10px;border-radius:var(--r-full);background:var(--rule);overflow:hidden}
+.qv-meter i{position:absolute;inset:0;border-radius:var(--r-full);background:linear-gradient(90deg,var(--teal),var(--cyan));transform-origin:0 50%;transform:scaleX(0);transition:transform var(--slow) var(--out)}
+.qv-meter u{position:absolute;top:0;bottom:0;width:2px;background:var(--card)}
+.qv-scale{flex:1 1 100%;display:flex;justify-content:space-between;font:500 var(--t-foot) var(--text);color:var(--slate);margin-top:calc(-1*var(--s-8))}
+.qv-panel.free{box-shadow:inset 0 0 0 2px var(--cyan);animation:freePulse 1.2s ease-in-out 2}
+.qv-panel.free .ship-info strong{color:var(--teal)}
+@keyframes freePulse{50%{box-shadow:inset 0 0 0 2px var(--cyan),0 0 0 8px rgba(28,195,214,.18)}}
+.dock-meter{position:relative;flex:1 1 100%;height:8px;border-radius:var(--r-full);background:var(--veil);overflow:hidden}
+.dock-meter i{position:absolute;inset:0;border-radius:var(--r-full);background:var(--cyan);transform-origin:0 50%;transform:scaleX(0);transition:transform var(--slow) var(--out)}
+.dock-meter u{position:absolute;top:0;bottom:0;width:2px;background:var(--navy)}
+.txt{min-height:var(--tap);padding:0 var(--s-16);font-weight:500;text-decoration:underline;text-underline-offset:3px}
+select#product{text-overflow:ellipsis}
+@media(hover:hover){.tile:hover{transform:translateY(-2px)}}
+body.calm *,body.calm *::before,body.calm *::after{animation:none!important;transition:none!important}
+body.calm .header-fx{display:none}
+body.calm.js-reveal .card{opacity:1;transform:none}
+@media print{body,html{background:#fff}.header{padding:0;background:none;color:#111}.header-fx,.dock,.toast,.p5,.no-print,.col,#fxBtn,.qv-meter,.qv-scale{display:none!important}.page{display:block;margin:0}.card{box-shadow:none}.total-box{background:none;color:#111;border:1px solid #111}.total-box strong,.total-box .detail,.subtitle{color:#111}}
 </style>
 <base target="_blank">
 </head>
@@ -144,7 +183,7 @@ footer{padding:var(--s-32) var(--margin) calc(var(--s-48)*3);text-align:center;f
   <canvas class="header-fx" id="headerFx" aria-hidden="true"></canvas>
   <div class="pad"><h1>Calculadora One More</h1>
   <p class="subtitle">Precios, tratamiento semanal y cotización para Venezuela, Colombia y Europa.</p>
-  <div class="region-switch" role="group" aria-label="Región y moneda"><button type="button" class="region-btn" data-region="VE">Venezuela</button><button type="button" class="region-btn" data-region="CO">Colombia</button><button type="button" class="region-btn" data-region="EU">Europa</button></div></div>
+  <div class="region-switch" role="group" aria-label="Región y moneda"><button type="button" class="region-btn" data-region="VE"><span class="flag" aria-hidden="true">🇻🇪</span>Venezuela</button><button type="button" class="region-btn" data-region="CO"><span class="flag" aria-hidden="true">🇨🇴</span>Colombia</button><button type="button" class="region-btn" data-region="EU"><span class="flag" aria-hidden="true">🇪🇺</span>Europa</button></div></div>
 </header>
 <main class="page">
   <div class="col">
@@ -169,7 +208,7 @@ footer{padding:var(--s-32) var(--margin) calc(var(--s-48)*3);text-align:center;f
       <button class="btn" id="addBtn">Agregar al pedido</button>
       <div class="p5" id="p5" role="status" aria-live="polite"><div class="p5-body"><b id="p5Title">Ahorra en el envío</b><span id="p5Text"></span><small id="p5Example"></small></div><button type="button" class="x" id="p5Close" aria-label="Cerrar aviso"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
       <div class="selected-title" id="selectedName" aria-live="polite">-</div>
-      <div class="tiles"><div class="tile"><span>Tú pagas</span><strong id="selectedDist">$0</strong></div><div class="tile"><span>Precio público</span><strong class="public" id="selectedPublic">$0</strong></div><div class="tile patch-only"><span>Parches por paquete</span><strong id="selectedPz">0</strong></div><div class="tile patch-only"><span>Costo por parche</span><strong id="selectedPatchCost">$0</strong></div></div>
+      <div class="tiles"><div class="tile"><span>Tú pagas</span><strong id="selectedDist">$0</strong></div><div class="tile"><span>Precio público</span><strong class="public" id="selectedPublic">$0</strong></div><div class="tile gain-tile"><span>Ganas por unidad</span><strong id="selectedGain">$0</strong></div><div class="tile patch-only"><span>Parches por paquete</span><strong id="selectedPz">0</strong></div><div class="tile patch-only"><span>Costo por parche</span><strong id="selectedPatchCost">$0</strong></div></div>
       <div class="treatment-section" id="treatmentSection">
         <h3>Tratamiento de 1 semana</h3>
         <div class="week-dots" id="weekDots" role="img" aria-label="Días de la semana con parche"><div class="week-dot"><i></i>L</div><div class="week-dot"><i></i>M</div><div class="week-dot"><i></i>X</div><div class="week-dot"><i></i>J</div><div class="week-dot"><i></i>V</div><div class="week-dot"><i></i>S</div><div class="week-dot"><i></i>D</div></div>
@@ -184,6 +223,8 @@ footer{padding:var(--s-32) var(--margin) calc(var(--s-48)*3);text-align:center;f
     <div class="qv-panel">
       <div class="qv-gauge" role="img" id="qvGauge" aria-label="0 de 300 QV para envío gratis"><svg viewBox="0 0 160 160" aria-hidden="true"><circle class="gauge-track" cx="80" cy="80" r="66" fill="none" stroke-width="14"/><circle class="gauge-arc" id="qvArc" cx="80" cy="80" r="66" fill="none" stroke-width="14" stroke-dasharray="414.69" stroke-dashoffset="414.69"/></svg><div class="qv-gauge-center"><b id="totalQv">0 QV</b><span>de 300 QV</span></div></div>
       <div class="ship-info"><strong id="shippingRule">Envío pendiente</strong><div id="shippingHelp"></div><div class="hint" id="shippingHint"></div></div>
+      <div class="qv-meter" aria-hidden="true"><i id="qvMeterFill"></i><u style="left:33.33%"></u><u style="left:66.66%"></u></div>
+      <div class="qv-scale" aria-hidden="true"><span>0</span><span>100</span><span>200</span><span>300 · gratis</span></div>
     </div>
     <div class="total-box"><small>Total para cobrar al cliente</small><strong id="finalLoc">0,00</strong><div class="detail" id="finalHelp">Precio público + envío, en moneda local.</div></div>
     <div class="sum"><div><span>Unidades</span><strong id="totalUnits"></strong></div><div><span>Subtotal público (USD)</span><strong id="publicUsd"></strong></div><div><span id="shipLabel">Envío</span><strong id="shippingLoc"></strong></div><div><span>Total público (USD)</span><strong id="finalUsd"></strong></div><div><span>Tasa aplicada</span><strong id="rateUsed"></strong></div><div><span>Subtotal distribuidor (USD)</span><strong id="distUsd"></strong></div><div><span>Tu costo con envío</span><strong id="distLoc"></strong></div><div class="gain"><span>Ganas (USD)</span><strong id="marginUsd"></strong></div><div class="gain"><span>Ganas (moneda local)</span><strong id="marginLoc"></strong></div></div>
@@ -191,8 +232,8 @@ footer{padding:var(--s-32) var(--margin) calc(var(--s-48)*3);text-align:center;f
     <button class="btn btn-red no-print" id="clearBtn">Vaciar pedido</button>
   </section>
 </main>
-<footer>Verifica la tasa oficial vigente antes de cerrar cada operación.</footer>
-<button class="dock hidden" id="dock"><span><b id="dockTotal"></b><small id="dockGain"></small></span><span class="go"><svg class="cart" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h3l2.6 12h11l2.4-9H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg><span id="dockN"></span></span></button>
+<footer>Verifica la tasa oficial vigente antes de cerrar cada operación.<br><button type="button" class="txt no-print" id="fxBtn" aria-pressed="true">Quitar efectos</button></footer>
+<button class="dock hidden" id="dock"><span><b id="dockTotal"></b><small id="dockGain"></small></span><span class="go"><svg class="cart" viewBox="0 0 24 24" aria-hidden="true"><path d="M2 3h3l2.6 12h11l2.4-9H6"/><circle cx="9" cy="20" r="1.4"/><circle cx="17" cy="20" r="1.4"/></svg><span id="dockN"></span></span><span class="dock-meter" aria-hidden="true"><i id="dockMeterFill"></i><u style="left:33.33%"></u><u style="left:66.66%"></u></span></button>
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 <script>
 // Precio público: se usa el más alto entre las dos calculadoras (cal y cal1).
@@ -244,6 +285,29 @@ const moneyLoc=v=>{
   return"Bs "+bs.format(Number(v||0));
 };
 
+
+// Efectos tipo cal: se pueden quitar y se recuerda la elección
+const reduceMotion=matchMedia("(prefers-reduced-motion:reduce)");
+let fxOn=true;
+try{const saved=localStorage.getItem("cal1-fx");fxOn=saved===null?!reduceMotion.matches:saved==="1";}catch(e){fxOn=!reduceMotion.matches;}
+function applyFx(){
+  document.body.classList.toggle("calm",!fxOn);
+  const b=$("fxBtn");if(b){b.textContent=fxOn?"Quitar efectos":"Activar efectos";b.setAttribute("aria-pressed",String(fxOn));}
+}
+function animateValue(el,to,format){
+  const from=Number(el.dataset.v||0);el.dataset.v=to;
+  if(!fxOn||reduceMotion.matches||from===to){el.textContent=format(to);return;}
+  cancelAnimationFrame(el._raf);const t0=performance.now(),dur=350;
+  const step=now=>{const k=Math.min(1,(now-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=format(from+(to-from)*e);if(k<1)el._raf=requestAnimationFrame(step);};
+  el._raf=requestAnimationFrame(step);
+}
+function revealCards(){
+  if(!fxOn||reduceMotion.matches||!("IntersectionObserver" in window))return;
+  document.body.classList.add("js-reveal");
+  const io=new IntersectionObserver(es=>es.forEach(e=>{if(e.isIntersecting){e.target.classList.add("in");io.unobserve(e.target);}}),{threshold:.08});
+  document.querySelectorAll(".card").forEach(c=>io.observe(c));
+}
+
 function init(){
   products.forEach((p,i)=>{
     const o=document.createElement("option");
@@ -269,6 +333,8 @@ function init(){
   $("copyBtn").addEventListener("click",copyQuote);
   $("waBtn").addEventListener("click",sendWhatsApp);
   $("p5Close").addEventListener("click",hideP5);
+  $("fxBtn").addEventListener("click",()=>{fxOn=!fxOn;try{localStorage.setItem("cal1-fx",fxOn?"1":"0");}catch(e){}applyFx();if(fxOn)revealCards();});
+  applyFx();revealCards();
   $("dock").addEventListener("click",()=>{hideP5();$("order").scrollIntoView();});
   $("patchDays").value=products[0].defaultDays||1;
   updateCountry();
@@ -318,9 +384,11 @@ function updateSelected(){
   const p=products[Number($("product").value)||0];
   const region=$("country").value;
   const exRate=Number($("rate").value||0)+(region==="VE"?Number($("extra").value||0):0);
-  $("selectedName").textContent=p.name;
+  if($("selectedName").textContent!==p.name){$("selectedName").textContent=p.name;$("selectedName").classList.remove("swap");void $("selectedName").offsetWidth;$("selectedName").classList.add("swap");}
+  $("product").title=p.name;
   $("selectedDist").textContent=moneyUsd(p.dist);
   $("selectedPublic").textContent=moneyUsd(p.public);
+  $("selectedGain").textContent=moneyUsd(p.public-p.dist);
   const patchEls=document.querySelectorAll('.patch-only');
   if(p.isPack){
     patchEls.forEach(el=>el.style.display='none');
@@ -390,24 +458,26 @@ const GAUGE_LEN=2*Math.PI*66;
 function render(){
   updateSelected();
   const t=totals();
-  $("saleRate").textContent=moneyLoc(t.saleRate);
+  animateValue($("saleRate"),t.saleRate,moneyLoc);
   $("totalQv").textContent=t.qv+" QV";
   $("totalUnits").textContent=t.units;
   $("distUsd").textContent=moneyUsd(t.dist);
   $("publicUsd").textContent=moneyUsd(t.pub);
   $("shippingLoc").textContent=t.shipRule.usd===0?"GRATIS":moneyLoc(t.shipLoc);
-  $("marginUsd").textContent=moneyUsd(t.marginUsd);
+  animateValue($("marginUsd"),t.marginUsd,moneyUsd);
   $("shippingRule").textContent=t.shipRule.label;
   $("shippingHelp").textContent=t.qv?t.shipRule.detail:"El envío se determina por los QV totales del pedido.";
-  $("finalLoc").textContent=moneyLoc(t.finalLoc);
+  animateValue($("finalLoc"),t.finalLoc,moneyLoc);
   $("finalUsd").textContent=moneyUsd(t.finalUsd);
   $("distLoc").textContent=moneyLoc(t.distLoc);
-  $("marginLoc").textContent=moneyLoc(t.marginLoc);
+  animateValue($("marginLoc"),t.marginLoc,moneyLoc);
   $("rateUsed").textContent=moneyLoc(t.saleRate);
   // Medidor circular de QV
   const pct=Math.min(t.qv/300,1);
   $("qvArc").style.strokeDashoffset=String(GAUGE_LEN*(1-pct));
   $("qvGauge").setAttribute("aria-label",t.qv+" de 300 QV para envío gratis");
+  $("qvMeterFill").style.transform="scaleX("+pct+")";
+  document.querySelector(".qv-panel").classList.toggle("free",t.qv>=300);
   const tip=shippingTip(t.qv);
   $("shippingHint").textContent=tip?`Faltan ${tip.missing} QV para ${tip.nextLabel}`:"";
   if(!state.cart.length){
@@ -416,13 +486,13 @@ function render(){
     $("cartBox").innerHTML=state.cart.map((x,i)=>`<div class="line"><span class="th" aria-hidden="true">${x.name[0]}</span><div><b>${x.name}</b><small>${x.qty} und, ${x.qv*x.qty} QV, ${moneyUsd(x.public*x.qty)}</small></div><button class="x no-print" onclick="removeItem(${i})" aria-label="Quitar ${x.name}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>`).join("");
   }
   $("dock").classList.toggle("hidden",!state.cart.length);
-  $("dockTotal").textContent=moneyLoc(t.finalLoc);$("dockGain").textContent="Ganas "+moneyUsd(t.marginUsd);$("dockN").textContent="Pedido ("+t.units+")";
+  animateValue($("dockTotal"),t.finalLoc,moneyLoc);$("dockMeterFill").style.transform="scaleX("+pct+")";$("dockGain").textContent="Ganas "+moneyUsd(t.marginUsd);$("dockN").textContent="Pedido ("+t.units+")";
 }
 
 // El producto salta en arco y cae en el carrito visible. Con movimiento reducido, el carrito solo parpadea
 function fly(name){
   const wide=matchMedia("(min-width:840px) and (min-height:480px)").matches,cart=(wide?$("order"):$("dock")).querySelector(".cart");
-  if(matchMedia("(prefers-reduced-motion:reduce)").matches){cart.animate([{opacity:1},{opacity:.3},{opacity:1}],400);return;}
+  if(!fxOn||matchMedia("(prefers-reduced-motion:reduce)").matches){cart.animate([{opacity:1},{opacity:.3},{opacity:1}],400);return;}
   const f=$("addBtn").getBoundingClientRect(),c=cart.getBoundingClientRect(),x0=f.left+f.width/2,y0=f.top+f.height/2,x1=c.left+c.width/2,y1=Math.min(Math.max(c.top+c.height/2,24),innerHeight-24);
   const el=document.createElement("span");el.className="fly";el.textContent=name[0];el.setAttribute("aria-hidden","true");document.body.appendChild(el);
   const up=Math.max(Math.min(y0,y1)-120,56),h0=Math.sqrt(Math.max(y0-up,0)),h1=Math.sqrt(Math.max(y1-up,0)),m=h0/(h0+h1||1),k=[];
